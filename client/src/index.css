@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Subtle handmade paper grain & floating dust particles for About Us */
+.paper-grain {
+  background-image: radial-gradient(rgba(42, 37, 34, 0.045) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+@keyframes float-dust {
+  0%,
+  100% {
+    transform: translateY(0px) translateX(0px);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateY(-16px) translateX(6px);
+    opacity: 0.55;
+  }
+}
+
+.dust-particle {
+  animation: float-dust 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dust-particle {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,299 @@
+import { useEffect, useState } from 'react';
+import api from '../api/api';
+import { useAuth } from '../context/AuthContext';
+import InteractiveHoverButton from '../components/ui/interactive-hover-button';
+
+function Admin() {
+  const { user } = useAuth();
+  const [pendingArtisans, setPendingArtisans] = useState([]);
+  const [pendingProducts, setPendingProducts] = useState([]);
+  const [flags, setFlags] = useState([]);
+  const [inquiries, setInquiries] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+
+  const loadAll = async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [pendingRes, flagsRes, bulkRes] = await Promise.all([
+        api.get('/admin/pending'),
+        api.get('/admin/flags'),
+        api.get('/bulk'),
+      ]);
+      setPendingArtisans(pendingRes.data.artisans || []);
+      setPendingProducts(pendingRes.data.products || []);
+      setFlags(flagsRes.data || []);
+      setInquiries(bulkRes.data || []);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to load admin data');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadAll();
+  }, []);
+
+  const handleDecision = async (id, type, action) => {
+    setMessage('');
+    setError('');
+    try {
+      const { data } = await api.put(`/admin/approve/${id}`, { type, action });
+      setMessage(data.message || 'Updated successfully');
+      await loadAll();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Action failed');
+    }
+  };
+
+  const updateInquiryStatus = async (id, status) => {
+    try {
+      await api.put(`/bulk/${id}`, { status });
+      await loadAll();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to update inquiry');
+    }
+  };
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span className="text-xs font-semibold uppercase tracking-widest text-indigo">
+            Admin Dashboard
+          </span>
+          <h1 className="font-serif text-3xl font-bold text-ink mt-1">
+            Welcome, {user?.name}
+          </h1>
+          <p className="text-sm text-muted mt-1">
+            Review artisan registrations, approve AI Studio products, check
+            duplicate photo flags, and manage bulk inquiries.
+          </p>
+        </div>
+        <InteractiveHoverButton
+          type="button"
+          size="sm"
+          onClick={loadAll}
+          text="Refresh"
+        />
+      </div>
+
+      {/* Summary Cards */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="bg-white border border-sand rounded-2xl p-5">
+          <p className="text-xs text-muted">Pending Products</p>
+          <p className="font-serif text-3xl font-bold text-terracotta mt-1">
+            {pendingProducts.length}
+          </p>
+        </div>
+        <div className="bg-white border border-sand rounded-2xl p-5">
+          <p className="text-xs text-muted">Pending Artisans</p>
+          <p className="font-serif text-3xl font-bold text-indigo mt-1">
+            {pendingArtisans.length}
+          </p>
+        </div>
+        <div className="bg-white border border-sand rounded-2xl p-5">
+          <p className="text-xs text-muted">Duplicate Photo Flags</p>
+          <p className="font-serif text-3xl font-bold text-red-600 mt-1">
+            {flags.length}
+          </p>
+        </div>
+        <div className="bg-white border border-sand rounded-2xl p-5">
+          <p className="text-xs text-muted">Bulk Inquiries</p>
+          <p className="font-serif text-3xl font-bold text-forest mt-1">
+            {inquiries.length}
+          </p>
+        </div>
+      </div>
+
+      {message && (
+        <div className="p-3.5 rounded-xl bg-forest/10 border border-forest/20 text-sm text-forest font-medium">
+          {message}
+        </div>
+      )}
+      {error && (
+        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
+      {loading ? (
+        <p className="text-sm text-muted">Loading dashboard...</p>
+      ) : (
+        <div className="space-y-8">
+          {/* 1. Pending Products */}
+          <section className="bg-white border border-sand rounded-3xl p-6 space-y-4">
+            <h2 className="font-serif text-xl font-bold text-ink">
+              Pending Products ({pendingProducts.length})
+            </h2>
+            {pendingProducts.length === 0 ? (
+              <p className="text-sm text-muted">No products waiting for approval.</p>
+            ) : (
+              <div className="space-y-3">
+                {pendingProducts.map((prod) => (
+                  <div
+                    key={prod._id}
+                    className="p-4 rounded-2xl bg-cream border border-sand flex flex-wrap items-center justify-between gap-4"
+                  >
+                    <div className="flex items-center gap-4">
+                      <img
+                        src={prod.images?.ai || prod.images?.raw}
+                        alt={prod.title}
+                        className="w-16 h-16 rounded-xl object-cover border border-sand"
+                      />
+                      <div>
+                        <h3 className="font-serif text-base font-semibold text-ink">
+                          {prod.title}
+                        </h3>
+                        <p className="text-xs text-muted">
+                          By {prod.artisanId?.displayName || 'Artisan'} ({prod.state}) • ₹
+                          {prod.price?.total} • Passport: {prod.passportCode || 'Pending'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <InteractiveHoverButton
+                        type="button"
+                        size="sm"
+                        onClick={() => handleDecision(prod._id, 'product', 'approve')}
+                        text="Approve (Go Live)"
+                      />
+                      <InteractiveHoverButton
+                        type="button"
+                        size="sm"
+                        onClick={() => handleDecision(prod._id, 'product', 'reject')}
+                        text="Reject"
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* 2. Pending Artisans */}
+          <section className="bg-white border border-sand rounded-3xl p-6 space-y-4">
+            <h2 className="font-serif text-xl font-bold text-ink">
+              Pending Artisans ({pendingArtisans.length})
+            </h2>
+            {pendingArtisans.length === 0 ? (
+              <p className="text-sm text-muted">All registered artisans are approved.</p>
+            ) : (
+              <div className="space-y-3">
+                {pendingArtisans.map((art) => (
+                  <div
+                    key={art._id}
+                    className="p-4 rounded-2xl bg-cream border border-sand flex flex-wrap items-center justify-between gap-4"
+                  >
+                    <div>
+                      <h3 className="font-serif text-base font-semibold text-ink">
+                        {art.displayName}
+                      </h3>
+                      <p className="text-xs text-muted">
+                        {art.craft} • {art.city ? `${art.city}, ` : ''}
+                        {art.state}
+                      </p>
+                    </div>
+                    <InteractiveHoverButton
+                      type="button"
+                      size="sm"
+                      onClick={() => handleDecision(art._id, 'artisan', 'approve')}
+                      text="Approve Artisan"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* 3. Flagged Duplicate Photos */}
+          <section className="bg-white border border-sand rounded-3xl p-6 space-y-4">
+            <h2 className="font-serif text-xl font-bold text-ink">
+              Flagged Duplicate Photos ({flags.length})
+            </h2>
+            {flags.length === 0 ? (
+              <p className="text-sm text-muted">No duplicate photo flags detected.</p>
+            ) : (
+              <div className="space-y-3">
+                {flags.map((flag) => (
+                  <div
+                    key={flag._id}
+                    className="p-4 rounded-2xl bg-red-50/70 border border-red-200 flex flex-wrap items-center justify-between gap-4"
+                  >
+                    <div>
+                      <p className="text-sm font-semibold text-red-800">
+                        ⚠ {flag.productId?.title || 'Product'} (Passport: {flag.code})
+                      </p>
+                      <p className="text-xs text-red-700">
+                        Artisan: {flag.artisanId?.displayName} • Photo Hash:{' '}
+                        <code className="font-mono">{flag.photoHash}</code>
+                      </p>
+                    </div>
+                    {flag.productId?._id && flag.productId?.status !== 'rejected' && (
+                      <button
+                        onClick={() =>
+                          handleDecision(flag.productId._id, 'product', 'reject')
+                        }
+                        className="px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-semibold"
+                      >
+                        Reject Duplicate
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* 4. Bulk Inquiries */}
+          <section className="bg-white border border-sand rounded-3xl p-6 space-y-4">
+            <h2 className="font-serif text-xl font-bold text-ink">
+              Bulk Inquiries ({inquiries.length})
+            </h2>
+            {inquiries.length === 0 ? (
+              <p className="text-sm text-muted">No bulk inquiries yet.</p>
+            ) : (
+              <div className="space-y-3">
+                {inquiries.map((inq) => (
+                  <div
+                    key={inq._id}
+                    className="p-4 rounded-2xl bg-cream border border-sand flex flex-wrap items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1">
+                      <p className="font-semibold text-sm text-ink">
+                        {inq.company} ({inq.email})
+                      </p>
+                      <p className="text-xs text-muted">
+                        {inq.productId?.title || 'Craft'} • Qty: {inq.quantity} • Est:{' '}
+                        {inq.estimatedDays} days • Quote: ₹
+                        {inq.quote?.toLocaleString('en-IN')}
+                        {inq.sampleRequested ? ' • Sample Requested' : ''}
+                      </p>
+                    </div>
+                    <select
+                      value={inq.status}
+                      onChange={(e) => updateInquiryStatus(inq._id, e.target.value)}
+                      className="px-3 py-1.5 rounded-xl border border-sand bg-white text-xs font-semibold"
+                    >
+                      <option value="new">new</option>
+                      <option value="quoted">quoted</option>
+                      <option value="accepted">accepted</option>
+                      <option value="in_production">in_production</option>
+                      <option value="shipped">shipped</option>
+                    </select>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default Admin;

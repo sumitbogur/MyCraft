@@ -1,0 +1,176 @@
+[
+  {
+    "id": "hof-1",
+    "image": "/images/legends/legend-1.jpg",
+    "name": {
+      "en": "Sita Devi",
+      "kn": "ಸೀತಾ ದೇವಿ",
+      "hi": "सीता देवी"
+    },
+    "craft": {
+      "en": "Madhubani (Mithila) Painting",
+      "kn": "ಮಧುಬನಿ (ಮಿಥಿಲಾ) ಚಿತ್ರಕಲೆ",
+      "hi": "मधुबनी (मिथिला) पेंटिंग"
+    },
+    "state": {
+      "en": "Bihar",
+      "kn": "ಬಿಹಾರ",
+      "hi": "बिहार"
+    },
+    "honor": {
+      "en": "Padma Shri (1981)",
+      "kn": "ಪದ್ಮಶ್ರೀ (1981)",
+      "hi": "पद्म श्री (1981)"
+    },
+    "contribution": {
+      "en": "Pioneered bringing traditional Mithila wall art onto handmade paper, earning global recognition and empowering village women artists.",
+      "kn": "ಸಾಂಪ್ರದಾಯಿಕ ಮಿಥಿಲಾ ಗೋಡೆ ಚಿತ್ರಕಲೆಯನ್ನು ಕಾಗದಕ್ಕೆ ತಂದು ಜಾಗತಿಕ ಮನ್ನಣೆ ಮತ್ತು ಗ್ರಾಮೀಣ ಮಹಿಳೆಯರಿಗೆ ಉದ್ಯೋಗ ನೀಡಿದರು.",
+      "hi": "पारंपरिक मिथिला भित्ति चित्रकला को कागज पर लाकर वैश्विक पहचान दिलाई और गांव की महिलाओं को सशक्त बनाया।"
+    }
+  },
+  {
+    "id": "hof-2",
+    "image": "/images/legends/legend-2.jpg",
+    "name": {
+      "en": "Kripal Singh Shekhawat",
+      "kn": "ಕೃಪಾಲ್ ಸಿಂಗ್ ಶೇಖಾವತ್",
+      "hi": "कृपाल सिंह शेखावत"
+    },
+    "craft": {
+      "en": "Jaipur Blue Pottery",
+      "kn": "ಜೈಪುರ ಬ್ಲೂ ಪಾಟರಿ",
+      "hi": "जयपुर ब्लू पॉटरी"
+    },
+    "state": {
+      "en": "Rajasthan",
+      "kn": "ರಾಜಸ್ಥಾನ",
+      "hi": "राजस्थान"
+    },
+    "honor": {
+      "en": "Padma Shri (1974)",
+      "kn": "ಪದ್ಮಶ್ರೀ (1974)",
+      "hi": "पद्म श्री (1974)"
+    },
+    "contribution": {
+      "en": "Revived Jaipur's fading Blue Pottery tradition in the 1960s and introduced iconic cobalt-blue floral motifs.",
+      "kn": "1960ರ ದಶಕದಲ್ಲಿ ಕ್ಷೀಣಿಸುತ್ತಿದ್ದ ಜೈಪುರ ಬ್ಲೂ ಪಾಟರಿ ಕಲೆಯನ್ನು ಪುನರುಜ್ಜೀವನಗೊಳಿಸಿ ಕೋಬಾಲ್ಟ್ ನೀಲಿ ವಿನ್ಯಾಸಗಳನ್ನು ಜನಪ್ರಿಯಗೊಳಿಸಿದರು.",
+      "hi": "1960 के दशक में लुप्त होती जयपुर ब्लू पॉटरी को पुनर्जीवित किया और प्रसिद्ध कोबाल्ट नीले फूलों की शैली विकसित की।"
+    }
+  },
+  {
+    "id": "hof-3",
+    "image": "/images/legends/legend-3.jpg",
+    "name": {
+      "en": "Bhimavva Shillekyathara",
+      "kn": "ಭೀಮವ್ವ ಶಿಳ್ಳೆಕ್ಯಾತರ",
+      "hi": "भीमव्वा शिलेक्याथर"
+    },
+    "craft": {
+      "en": "Togalu Gombeyatta (Leather Puppetry)",
+      "kn": "ತೊಗಲು ಗೊಂಬೆಯಾಟ",
+      "hi": "तोगलु गोम्बेयट्टा (चमड़ा कठपुतली)"
+    },
+    "state": {
+      "en": "Karnataka",
+      "kn": "ಕರ್ನಾಟಕ",
+      "hi": "कर्नाटक"
+    },
+    "honor": {
+      "en": "Padma Shri (2025)",
+      "kn": "ಪದ್ಮಶ್ರೀ (2025)",
+      "hi": "पद्म श्री (2025)"
+    },
+    "contribution": {
+      "en": "Dedicated over seven decades to preserving Karnataka's traditional shadow leather puppetry and folk storytelling.",
+      "kn": "ಏಳು ದಶಕಗಳಿಗೂ ಹೆಚ್ಚು ಕಾಲ ಕರ್ನಾಟಕದ ಸಾಂಪ್ರದಾಯಿಕ ತೊಗಲು ಗೊಂಬೆಯಾಟ ಮತ್ತು ಜಾನಪದ ಕಥನವನ್ನು ಉಳಿಸಿ ಬೆಳೆಸಿದ್ದಾರೆ.",
+      "hi": "सात दशकों से अधिक समय तक कर्नाटक की पारंपरिक चमड़ा छाया कठपुतली कला और लोक कथाओं को जीवित रखा।"
+    }
+  },
+  {
+    "id": "hof-4",
+    "image": "/images/legends/legend-4.jpg",
+    "name": {
+      "en": "Ismail Khatri",
+      "kn": "ಇಸ್ಮಾಯಿಲ್ ಖತ್ರಿ",
+      "hi": "इस्माइल खत्री"
+    },
+    "craft": {
+      "en": "Bagh Hand-Block Printing",
+      "kn": "ಬಾಗ್ ಕೈ-ಬ್ಲಾಕ್ ಮುದ್ರಣ",
+      "hi": "बाग हैंड-ब्लॉक प्रिंटिंग"
+    },
+    "state": {
+      "en": "Madhya Pradesh",
+      "kn": "ಮಧ್ಯಪ್ರದೇಶ",
+      "hi": "मध्य प्रदेश"
+    },
+    "honor": {
+      "en": "National Master Craftsman",
+      "kn": "ರಾಷ್ಟ್ರೀಯ ಮಾಸ್ಟರ್ ಕಲಾವಿದ",
+      "hi": "राष्ट्रीय मास्टर शिल्पकार"
+    },
+    "contribution": {
+      "en": "Transformed Bagh natural-dye block printing into an internationally admired heritage textile craft using alum and madder.",
+      "kn": "ನೈಸರ್ಗಿಕ ಬಣ್ಣಗಳ ಬಾಗ್ ಬ್ಲಾಕ್ ಮುದ್ರಣವನ್ನು ಅಂತಾರಾಷ್ಟ್ರೀಯ ಮಟ್ಟದಲ್ಲಿ ಗೌರವಿಸುವ ಪಾರಂಪರಿಕ ಜವಳಿ ಕಲೆಯನ್ನಾಗಿ ಬೆಳೆಸಿದರು.",
+      "hi": "प्राकृतिक रंगों वाली बाग ब्लॉक प्रिंटिंग को फिटकरी और मजीठ के प्रयोग से विश्व स्तर पर पहचान दिलाई।"
+    }
+  },
+  {
+    "id": "hof-5",
+    "image": "/images/legends/legend-5.jpg",
+    "name": {
+      "en": "Ganga Devi",
+      "kn": "ಗಂಗಾ ದೇವಿ",
+      "hi": "गंगा देवी"
+    },
+    "craft": {
+      "en": "Kachni Style Madhubani Art",
+      "kn": "ಕಚ್ನಿ ಶೈಲಿಯ ಮಧುಬನಿ ಕಲೆ",
+      "hi": "कचनी शैली मधुबनी कला"
+    },
+    "state": {
+      "en": "Bihar",
+      "kn": "ಬಿಹಾರ",
+      "hi": "बिहार"
+    },
+    "honor": {
+      "en": "Padma Shri (1984)",
+      "kn": "ಪದ್ಮಶ್ರೀ (1984)",
+      "hi": "पद्म श्री (1984)"
+    },
+    "contribution": {
+      "en": "Elevated fine-line Kachni Mithila painting to international museums and inspired generations of folk artists.",
+      "kn": "ಸೂಕ್ಷ್ಮ ರೇಖೆಗಳ ಕಚ್ನಿ ಮಿಥಿಲಾ ಚಿತ್ರಕಲೆಯನ್ನು ಅಂತಾರಾಷ್ಟ್ರೀಯ ವಸ್ತುಸಂಗ್ರಹಾಲಯಗಳಿಗೆ ಕೊಂಡೊಯ್ದು ಹಲವು ಪೀಳಿಗೆಗಳಿಗೆ ಸ್ಫೂರ್ತಿಯಾದರು.",
+      "hi": "बारीक रेखाओं वाली कचनी मिथिला चित्रकला को अंतरराष्ट्रीय संग्रहालयों तक पहुंचाया और अनेक पीढ़ियों को प्रेरित किया।"
+    }
+  },
+  {
+    "id": "hof-6",
+    "image": "/images/legends/legend-6.jpg",
+    "name": {
+      "en": "Tayeb Khan",
+      "kn": "ತಯ್ಯಬ್ ಖಾನ್",
+      "hi": "तैयब खान"
+    },
+    "craft": {
+      "en": "Bandhani & Leheriya Tie-Dye",
+      "kn": "ಬಂಧನಿ ಮತ್ತು ಲೆಹೆರಿಯಾ ಬಣ್ಣಗಾರಿಕೆ",
+      "hi": "बंधनी और लहरिया टाई-डाई"
+    },
+    "state": {
+      "en": "Rajasthan",
+      "kn": "ರಾಜಸ್ಥಾನ",
+      "hi": "राजस्थान"
+    },
+    "honor": {
+      "en": "Padma Shri (2010)",
+      "kn": "ಪದ್ಮಶ್ರೀ (2010)",
+      "hi": "पद्म श्री (2010)"
+    },
+    "contribution": {
+      "en": "Master of traditional Rajasthani Bandhani and Leheriya tie-dye, training hundreds of artisans in natural dyeing.",
+      "kn": "ರಾಜಸ್ಥಾನದ ಸಾಂಪ್ರದಾಯಿಕ ಬಂಧನಿ ಮತ್ತು ಲೆಹೆರಿಯಾ ಕಲೆಯಲ್ಲಿ ಪರಿಣತರಾಗಿ ನೂರಾರು ಕಲಾವಿದರಿಗೆ ನೈಸರ್ಗಿಕ ಬಣ್ಣಗಾರಿಕೆ ತರಬೇತಿ ನೀಡಿದ್ದಾರೆ.",
+      "hi": "राजस्थानी बंधनी और लहरिया टाई-डाई के उस्ताद, जिन्होंने सैकड़ों कारीगरों को प्राकृतिक रंगाई का प्रशिक्षण दिया।"
+    }
+  }
+]

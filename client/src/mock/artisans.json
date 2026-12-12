@@ -1,0 +1,58 @@
+[
+  {
+    "id": "art-1",
+    "displayName": "Ramesh Kumar Prajapati",
+    "craft": "Jaipur Blue Pottery",
+    "state": "Rajasthan",
+    "city": "Jaipur",
+    "generations": 4,
+    "dailyCapacity": 12,
+    "approved": true,
+    "isGI": true,
+    "avatar": "/images/artisan-1.svg",
+    "bio": "Fourth-generation Blue Pottery artisan from Sanganer, Jaipur. Uses quartz stone powder, powdered glass, and natural cobalt oxide pigments with zero clay.",
+    "lineage": "Learned the glazing secret from his grandfather Shri Narayan Prajapati in 1998. Currently trains 6 young artisans in his courtyard workshop."
+  },
+  {
+    "id": "art-2",
+    "displayName": "Meera Devi",
+    "craft": "Madhubani Painting",
+    "state": "Bihar",
+    "city": "Madhubani",
+    "generations": 3,
+    "dailyCapacity": 5,
+    "approved": true,
+    "isGI": true,
+    "avatar": "/images/artisan-2.svg",
+    "bio": "National-award-nominated Mithila artist painting folk tales using natural turmeric, indigo, and neem-bark pigments on handmade cotton paper.",
+    "lineage": "Passed down through three generations of women in Jitwarpur village, preserving traditional Kachni and Bharni line work."
+  },
+  {
+    "id": "art-3",
+    "displayName": "Siddappa Acharya",
+    "craft": "Channapatna Wooden Toys",
+    "state": "Karnataka",
+    "city": "Channapatna",
+    "generations": 5,
+    "dailyCapacity": 20,
+    "approved": true,
+    "isGI": true,
+    "avatar": "/images/artisan-3.svg",
+    "bio": "Crafts child-safe, eco-friendly lacquered toys from soft ivory wood (Hale Mara) using vegetable dyes like Kumkum, turmeric, and indigo.",
+    "lineage": "His family has turned wood on hand lathes in Channapatna for over a century, supplying heirloom toys across South India."
+  },
+  {
+    "id": "art-4",
+    "displayName": "Khatri Abdul Jabbar",
+    "craft": "Kutch Bandhani & Ajrakh",
+    "state": "Gujarat",
+    "city": "Bhuj",
+    "generations": 6,
+    "dailyCapacity": 8,
+    "approved": true,
+    "isGI": true,
+    "avatar": "/images/artisan-4.svg",
+    "bio": "Master block-printer and tie-dye weaver from Bhujodi, working exclusively with organic cotton, madder root, and natural indigo vats.",
+    "lineage": "Sixth-generation Khatri craftsperson keeping 16-step resist-dyeing alive in the Kutch desert."
+  }
+]

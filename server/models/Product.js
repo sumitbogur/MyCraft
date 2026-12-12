@@ -1,0 +1,45 @@
+const mongoose = require('mongoose');
+
+/**
+ * Handmade craft product with multilingual story, raw vs AI photos,
+ * transparent price breakdown, and approval workflow status.
+ */
+const productSchema = new mongoose.Schema(
+  {
+    artisanId: { type: mongoose.Schema.Types.ObjectId, ref: 'Artisan', required: true },
+    title: { type: String, required: true, trim: true },
+    story: {
+      en: { type: String, default: '' },
+      hi: { type: String, default: '' },
+      local: { type: String, default: '' },
+    },
+    category: { type: String, required: true, trim: true },
+    occasion: { type: String, default: 'Festive', trim: true },
+    craft: { type: String, required: true, trim: true },
+    state: { type: String, required: true, trim: true },
+    isGI: { type: Boolean, default: false },
+    materials: [{ type: String }],
+    images: {
+      raw: { type: String, required: true },
+      ai: { type: String, default: '' },
+      workshop: { type: String, default: '' },
+    },
+    price: {
+      total: { type: Number, required: true },
+      artisanShare: { type: Number, default: 0 },
+      material: { type: Number, default: 0 },
+      packaging: { type: Number, default: 0 },
+      platformFee: { type: Number, default: 0 },
+    },
+    status: {
+      type: String,
+      enum: ['draft', 'pending', 'live', 'rejected'],
+      default: 'draft',
+    },
+    passportCode: { type: String, default: '' },
+    editionNo: { type: String, default: '01 / 25' },
+  },
+  { timestamps: true }
+);
+
+module.exports = mongoose.model('Product', productSchema);
