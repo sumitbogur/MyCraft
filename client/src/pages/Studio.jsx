@@ -145,7 +145,14 @@ function Studio() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-10">
+    <div className="relative min-h-[calc(100vh-4rem)] bg-cream overflow-hidden">
+      <img
+        src="/images/bg-studio-mandala.jpg"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none select-none fixed inset-0 w-full h-full object-cover opacity-[0.35] mix-blend-multiply z-0"
+      />
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-10">
       {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -447,6 +454,7 @@ function Studio() {
             ))}
           </div>
         )}
+      </div>
       </div>
     </div>
   );

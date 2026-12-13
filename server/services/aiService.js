@@ -3,22 +3,21 @@ const path = require('path');
 
 /**
  * All AI code lives in this file.
- * - When AI_API_KEY is empty: runs in MOCK MODE (returns realistic fake data).
- * - When AI_API_KEY is set: calls Gemini (gemini-2.5-flash) for real vision
- *   extraction, story writing, and translation.
+ * - When GEMINI_API_KEY / AI_API_KEY is empty: runs in MOCK MODE.
+ * - When set: calls Gemini (gemini-flash-latest / gemini-3-flash-preview) for
+ *   real vision extraction, story writing, and translation.
  * - AI NEVER publishes a product or sets the final price.
  */
 
-const GEMINI_MODEL = 'gemini-3.5-flash-lite';
-const isMockMode = () => !process.env.AI_API_KEY || !process.env.AI_API_KEY.trim();
+const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-3-flash-preview'];
+const getApiKey = () => (process.env.GEMINI_API_KEY || process.env.AI_API_KEY || '').trim();
+const isMockMode = () => !getApiKey();
 
 /**
  * Helper: call Gemini generateContent API with text and optional local image.
  */
 async function callGemini(prompt, rawUrl = null) {
-  const apiKey = process.env.AI_API_KEY.trim();
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
-
+  const apiKey = getApiKey();
   const parts = [{ text: prompt }];
 
   // Attach uploaded image as base64 if it exists locally
@@ -32,23 +31,28 @@ async function callGemini(prompt, rawUrl = null) {
     }
   }
 
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts }],
-      generationConfig: { temperature: 0.4 },
-    }),
-  });
+  let lastError = null;
+  for (const model of GEMINI_MODELS) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts }],
+        generationConfig: { temperature: 0.4 },
+      }),
+    });
 
-  if (!res.ok) {
+    if (res.ok) {
+      const json = await res.json();
+      return json.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    }
+
     const errText = await res.text();
-    throw new Error(`Gemini API ${res.status}: ${errText}`);
+    lastError = new Error(`Gemini API ${res.status} (${model}): ${errText}`);
   }
 
-  const json = await res.json();
-  const text = json.candidates?.[0]?.content?.parts?.[0]?.text || '';
-  return text;
+  throw lastError;
 }
 
 /**

@@ -151,8 +151,14 @@ function ArtisanVerifyOtp() {
   const otpComplete = digits.join('').length === 6;
 
   return (
-    <section className="min-h-[calc(100vh-4rem)] bg-cream py-8 sm:py-12 px-4 sm:px-6">
-      <div className="max-w-[980px] mx-auto space-y-8">
+    <section className="relative overflow-hidden min-h-screen bg-cream py-8 sm:py-12 px-4 sm:px-6">
+      <img
+        src="/images/bg-auth-mandala.jpg"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover opacity-[0.22] mix-blend-multiply"
+      />
+      <div className="relative z-10 max-w-[980px] mx-auto space-y-8">
         <AuthTopBar fallbackTo="/auth/artisan/login" />
 
         <div className="max-w-md mx-auto bg-white border border-sand rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">

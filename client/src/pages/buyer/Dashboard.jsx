@@ -72,8 +72,14 @@ function BuyerDashboard() {
   const activeOrders = orders.filter((o) => o.status !== 'delivered').length;
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-cream">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 lg:py-8 flex flex-col lg:flex-row gap-6">
+    <div className="relative min-h-[calc(100vh-4rem)] bg-cream overflow-hidden">
+      <img
+        src="/images/bg-dashboard-mandala.jpg"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none select-none fixed inset-0 w-full h-full object-cover opacity-[0.38] mix-blend-multiply z-0"
+      />
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-6 lg:py-8 flex flex-col lg:flex-row gap-6">
         {/* Mobile sidebar toggle */}
         <div className="lg:hidden flex items-center justify-between bg-white border border-sand rounded-2xl p-3">
           <span className="font-serif font-bold text-ink text-sm">
