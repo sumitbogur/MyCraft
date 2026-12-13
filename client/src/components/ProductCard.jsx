@@ -30,8 +30,12 @@ function ProductCard({ product, artisan }) {
       <Link to={`/product/${productId}`} className="flex flex-col flex-1">
         <div className="relative aspect-[4/3] bg-cream overflow-hidden">
           <img
-            src={product.images.ai}
+            src={product.images?.ai || product.images?.raw || '/images/cobalt-vase.jpg'}
             alt={translateTerm(product.title, lang)}
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = '/images/cobalt-vase.jpg';
+            }}
             className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
           />
         </div>
