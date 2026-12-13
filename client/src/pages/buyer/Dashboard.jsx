@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useAuthLang } from '../../context/AuthLangContext';
 import LanguageSelector from '../../components/auth/LanguageSelector';
 import { useCart } from '../../context/CartContext';
+import { SpotlightCard } from '../../components/ui/spotlight-card';
 
 const SIDEBAR_ITEMS = [
   { id: 'overview', label: 'Overview' },
@@ -155,34 +156,54 @@ function BuyerDashboard() {
                 <div className="space-y-6">
                   {/* Stats */}
                   <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                    <div className="bg-white border border-sand rounded-2xl p-5">
+                    <SpotlightCard
+                      color="rgba(192, 86, 33, 0.14)"
+                      size={260}
+                      className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition"
+                    >
                       <p className="text-xs text-muted">Total Orders</p>
                       <p className="font-serif text-3xl font-bold text-ink mt-1">
                         {orders.length}
                       </p>
-                    </div>
-                    <div className="bg-white border border-sand rounded-2xl p-5">
+                    </SpotlightCard>
+                    <SpotlightCard
+                      color="rgba(192, 86, 33, 0.14)"
+                      size={260}
+                      className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition"
+                    >
                       <p className="text-xs text-muted">Active Orders</p>
                       <p className="font-serif text-3xl font-bold text-forest mt-1">
                         {activeOrders}
                       </p>
-                    </div>
-                    <div className="bg-white border border-sand rounded-2xl p-5">
+                    </SpotlightCard>
+                    <SpotlightCard
+                      color="rgba(192, 86, 33, 0.14)"
+                      size={260}
+                      className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition"
+                    >
                       <p className="text-xs text-muted">Items in Cart</p>
                       <p className="font-serif text-3xl font-bold text-terracotta mt-1">
                         {cartCount}
                       </p>
-                    </div>
-                    <div className="bg-white border border-sand rounded-2xl p-5">
+                    </SpotlightCard>
+                    <SpotlightCard
+                      color="rgba(192, 86, 33, 0.14)"
+                      size={260}
+                      className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition"
+                    >
                       <p className="text-xs text-muted">Total Spent</p>
                       <p className="font-serif text-3xl font-bold text-indigo mt-1">
                         ₹{totalSpent.toLocaleString('en-IN')}
                       </p>
-                    </div>
+                    </SpotlightCard>
                   </div>
 
                   {/* Recent Orders */}
-                  <div className="bg-white border border-sand rounded-2xl p-6 space-y-4">
+                  <SpotlightCard
+                    color="rgba(192, 86, 33, 0.10)"
+                    size={340}
+                    className="bg-white border-sand p-6 space-y-4 shadow-sm"
+                  >
                     <div className="flex items-center justify-between">
                       <h2 className="font-serif text-lg font-bold text-ink">
                         Recent Orders
@@ -236,7 +257,7 @@ function BuyerDashboard() {
                         ))}
                       </div>
                     )}
-                  </div>
+                  </SpotlightCard>
                 </div>
               )}
 
@@ -260,30 +281,34 @@ function BuyerDashboard() {
                   ) : (
                     <div className="space-y-3">
                       {orders.map((ord) => (
-                        <div
+                        <SpotlightCard
                           key={ord._id}
-                          className="p-4 rounded-2xl bg-cream border border-sand flex flex-wrap justify-between gap-4 text-sm"
+                          color="rgba(192, 86, 33, 0.14)"
+                          size={280}
+                          className="bg-cream border-sand p-4 shadow-sm hover:shadow-md transition"
                         >
-                          <div>
-                            <p className="font-semibold text-ink">
-                              Order #{ord._id.slice(-6).toUpperCase()}
-                            </p>
-                            <p className="text-xs text-muted">
-                              {ord.items
-                                .map((i) => `${i.productId?.title || 'Craft'} × ${i.qty}`)
-                                .join(', ')}{' '}
-                              • {new Date(ord.createdAt).toLocaleDateString('en-IN')}
-                            </p>
+                          <div className="flex flex-wrap justify-between gap-4 text-sm">
+                            <div>
+                              <p className="font-semibold text-ink">
+                                Order #{ord._id.slice(-6).toUpperCase()}
+                              </p>
+                              <p className="text-xs text-muted">
+                                {ord.items
+                                  .map((i) => `${i.productId?.title || 'Craft'} × ${i.qty}`)
+                                  .join(', ')}{' '}
+                                • {new Date(ord.createdAt).toLocaleDateString('en-IN')}
+                              </p>
+                            </div>
+                            <div className="text-right">
+                              <p className="font-bold text-ink">
+                                ₹{ord.totalAmount?.toLocaleString('en-IN')}
+                              </p>
+                              <span className="text-xs font-semibold uppercase text-forest">
+                                {ord.status}
+                              </span>
+                            </div>
                           </div>
-                          <div className="text-right">
-                            <p className="font-bold text-ink">
-                              ₹{ord.totalAmount?.toLocaleString('en-IN')}
-                            </p>
-                            <span className="text-xs font-semibold uppercase text-forest">
-                              {ord.status}
-                            </span>
-                          </div>
-                        </div>
+                        </SpotlightCard>
                       ))}
                     </div>
                   )}
@@ -327,25 +352,36 @@ function BuyerDashboard() {
                   </div>
 
                   {/* Buyer Identity Card */}
-                  <div className="bg-white border border-sand rounded-2xl p-5 flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-4 min-w-0">
-                      <div className="w-14 h-14 rounded-full bg-terracotta/15 text-terracotta font-serif font-bold text-xl flex items-center justify-center border border-sand shrink-0">
-                        {buyerName.charAt(0).toUpperCase()}
-                      </div>
-                      <div className="min-w-0">
-                        <h3 className="font-serif text-lg font-bold text-ink truncate">
-                          {buyerName}
-                        </h3>
-                        <p className="text-xs text-muted">Verified Buyer</p>
-                        <p className="text-xs text-muted mt-0.5 truncate">
-                          {user?.mobileNumber || user?.email}
-                        </p>
+                  <SpotlightCard
+                    color="rgba(192, 86, 33, 0.14)"
+                    size={320}
+                    className="bg-white border-sand p-5 shadow-sm"
+                  >
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-4 min-w-0">
+                        <div className="w-14 h-14 rounded-full bg-terracotta/15 text-terracotta font-serif font-bold text-xl flex items-center justify-center border border-sand shrink-0">
+                          {buyerName.charAt(0).toUpperCase()}
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="font-serif text-lg font-bold text-ink truncate">
+                            {buyerName}
+                          </h3>
+                          <p className="text-xs text-muted">Verified Buyer</p>
+                          <p className="text-xs text-muted mt-0.5 truncate">
+                            {user?.mobileNumber || user?.email}
+                          </p>
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  </SpotlightCard>
 
                   {/* Settings List Card */}
-                  <div className="bg-white border border-sand rounded-2xl divide-y divide-sand">
+                  <SpotlightCard
+                    color="rgba(192, 86, 33, 0.10)"
+                    size={320}
+                    className="bg-white border-sand shadow-sm"
+                  >
+                    <div className="divide-y divide-sand">
                     <div className="p-4 sm:p-5 flex items-center justify-between gap-4">
                       <div className="flex items-center gap-3.5">
                         <span className="w-8 h-8 rounded-lg bg-terracotta/10 text-terracotta flex items-center justify-center text-sm font-bold shrink-0">
@@ -395,10 +431,15 @@ function BuyerDashboard() {
                         {voiceGuidance ? 'On' : 'Off'}
                       </button>
                     </div>
-                  </div>
+                    </div>
+                  </SpotlightCard>
 
                   {/* Need Help? Teal Card */}
-                  <div className="bg-[#0D6E7A] text-white rounded-2xl p-5 space-y-3">
+                  <SpotlightCard
+                    color="rgba(255, 255, 255, 0.18)"
+                    size={300}
+                    className="bg-[#0D6E7A] border-[#0D6E7A] text-white p-5 space-y-3 shadow-sm"
+                  >
                     <div>
                       <h3 className="font-serif text-lg font-bold">Need Help?</h3>
                       <p className="text-xs text-white/85">
@@ -417,14 +458,20 @@ function BuyerDashboard() {
                         Toll-free Helpline: <strong>1800-123-CRAFT</strong> (Mon–Sat, 9 AM – 6 PM)
                       </p>
                     )}
-                  </div>
+                  </SpotlightCard>
 
-                  <Link
-                    to="/shop"
-                    className="block w-full py-3 rounded-2xl border border-sand bg-white hover:bg-cream text-center text-xs font-semibold text-ink transition"
+                  <SpotlightCard
+                    color="rgba(192, 86, 33, 0.12)"
+                    size={260}
+                    className="bg-white border-sand hover:bg-cream transition shadow-sm"
                   >
-                    → Browse Craft Marketplace
-                  </Link>
+                    <Link
+                      to="/shop"
+                      className="block w-full py-3 text-center text-xs font-semibold text-ink"
+                    >
+                      → Browse Craft Marketplace
+                    </Link>
+                  </SpotlightCard>
                 </div>
               )}
             </>

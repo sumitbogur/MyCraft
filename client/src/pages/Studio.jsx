@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import InteractiveHoverButton from '../components/ui/interactive-hover-button';
+import { SpotlightCard } from '../components/ui/spotlight-card';
 
 function Studio() {
   const { user, artisan } = useAuth();
@@ -177,9 +178,14 @@ function Studio() {
 
       <div className="grid gap-8 lg:grid-cols-2 items-start">
         {/* Left: Upload form */}
+        <SpotlightCard
+          color="rgba(192, 86, 33, 0.12)"
+          size={340}
+          className="bg-white border-sand rounded-3xl p-6 shadow-sm"
+        >
         <form
           onSubmit={handleUploadAndProcess}
-          className="bg-white border border-sand rounded-3xl p-6 space-y-4"
+          className="space-y-4"
         >
           <h2 className="font-serif text-xl font-bold text-ink">
             1. Upload Craft Photo &amp; Note
@@ -244,9 +250,14 @@ function Studio() {
             className="w-full py-3"
           />
         </form>
+        </SpotlightCard>
 
         {/* Right: AI Review & Artisan Approval */}
-        <div className="bg-white border border-sand rounded-3xl p-6 space-y-5">
+        <SpotlightCard
+          color="rgba(192, 86, 33, 0.12)"
+          size={360}
+          className="bg-white border-sand rounded-3xl p-6 space-y-5 shadow-sm"
+        >
           <div className="flex items-center justify-between">
             <h2 className="font-serif text-xl font-bold text-ink">
               2. Review AI Draft &amp; Set Price
@@ -384,7 +395,7 @@ function Studio() {
               </div>
             </div>
           )}
-        </div>
+        </SpotlightCard>
       </div>
 
       {/* Artisan's Existing Uploads */}
@@ -397,34 +408,42 @@ function Studio() {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {myProducts.map((item) => (
-              <div
+              <SpotlightCard
                 key={item._id}
-                className="bg-white border border-sand rounded-2xl p-4 flex gap-4 items-center"
+                color="rgba(192, 86, 33, 0.14)"
+                size={260}
+                className="bg-white border-sand p-4 shadow-sm hover:shadow-md transition"
               >
-                <img
-                  src={item.images?.ai || item.images?.raw}
-                  alt={item.title}
-                  className="w-16 h-16 rounded-xl object-cover border border-sand"
-                />
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-serif text-sm font-semibold text-ink truncate">
-                    {item.title}
-                  </h3>
-                  <p className="text-xs text-muted">
-                    ₹{item.price?.total} •{' '}
-                    <span className="uppercase font-semibold text-terracotta">
-                      {item.status}
-                    </span>
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => populateReview(item)}
-                    className="text-xs font-semibold text-indigo hover:underline mt-1"
-                  >
-                    Open in Review
-                  </button>
+                <div className="flex gap-4 items-center">
+                  <img
+                    src={item.images?.ai || item.images?.raw || '/images/cobalt-vase.jpg'}
+                    alt={item.title}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = '/images/cobalt-vase.jpg';
+                    }}
+                    className="w-16 h-16 rounded-xl object-cover border border-sand"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-serif text-sm font-semibold text-ink truncate">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-muted">
+                      ₹{item.price?.total} •{' '}
+                      <span className="uppercase font-semibold text-terracotta">
+                        {item.status}
+                      </span>
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => populateReview(item)}
+                      className="text-xs font-semibold text-indigo hover:underline mt-1"
+                    >
+                      Open in Review
+                    </button>
+                  </div>
                 </div>
-              </div>
+              </SpotlightCard>
             ))}
           </div>
         )}

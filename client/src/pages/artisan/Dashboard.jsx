@@ -4,6 +4,7 @@ import api from '../../api/api';
 import { useAuth } from '../../context/AuthContext';
 import { useAuthLang } from '../../context/AuthLangContext';
 import LanguageSelector from '../../components/auth/LanguageSelector';
+import { SpotlightCard } from '../../components/ui/spotlight-card';
 
 const SIDEBAR_ITEMS = [
   { id: 'overview', label: 'Overview' },
@@ -213,35 +214,55 @@ function Dashboard() {
                 <div className="space-y-6">
                   {/* Stats */}
                   <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                    <div className="bg-white border border-sand rounded-2xl p-5">
+                    <SpotlightCard
+                      color="rgba(192, 86, 33, 0.14)"
+                      size={260}
+                      className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition"
+                    >
                       <p className="text-xs text-muted">Total Products</p>
                       <p className="font-serif text-3xl font-bold text-ink mt-1">
                         {stats.totalProducts}
                       </p>
-                    </div>
-                    <div className="bg-white border border-sand rounded-2xl p-5">
+                    </SpotlightCard>
+                    <SpotlightCard
+                      color="rgba(192, 86, 33, 0.14)"
+                      size={260}
+                      className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition"
+                    >
                       <p className="text-xs text-muted">Active Products</p>
                       <p className="font-serif text-3xl font-bold text-forest mt-1">
                         {stats.activeProducts}
                       </p>
-                    </div>
-                    <div className="bg-white border border-sand rounded-2xl p-5">
+                    </SpotlightCard>
+                    <SpotlightCard
+                      color="rgba(192, 86, 33, 0.14)"
+                      size={260}
+                      className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition"
+                    >
                       <p className="text-xs text-muted">Pending Approval</p>
                       <p className="font-serif text-3xl font-bold text-terracotta mt-1">
                         {stats.pendingApproval}
                       </p>
-                    </div>
-                    <div className="bg-white border border-sand rounded-2xl p-5">
+                    </SpotlightCard>
+                    <SpotlightCard
+                      color="rgba(192, 86, 33, 0.14)"
+                      size={260}
+                      className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition"
+                    >
                       <p className="text-xs text-muted">Total Orders</p>
                       <p className="font-serif text-3xl font-bold text-indigo mt-1">
                         {stats.totalOrders}
                       </p>
-                    </div>
+                    </SpotlightCard>
                   </div>
 
                   {/* Recent Orders & Recent Activity */}
                   <div className="grid gap-6 lg:grid-cols-2">
-                    <div className="bg-white border border-sand rounded-2xl p-6 space-y-3">
+                    <SpotlightCard
+                      color="rgba(192, 86, 33, 0.10)"
+                      size={320}
+                      className="bg-white border-sand p-6 space-y-3 shadow-sm"
+                    >
                       <div className="flex items-center justify-between">
                         <h2 className="font-serif text-lg font-bold text-ink">
                           Recent Orders
@@ -281,9 +302,13 @@ function Dashboard() {
                           ))}
                         </div>
                       )}
-                    </div>
+                    </SpotlightCard>
 
-                    <div className="bg-white border border-sand rounded-2xl p-6 space-y-3">
+                    <SpotlightCard
+                      color="rgba(192, 86, 33, 0.10)"
+                      size={320}
+                      className="bg-white border-sand p-6 space-y-3 shadow-sm"
+                    >
                       <div className="flex items-center justify-between">
                         <h2 className="font-serif text-lg font-bold text-ink">
                           Recent Activity
@@ -321,7 +346,7 @@ function Dashboard() {
                           ))}
                         </div>
                       )}
-                    </div>
+                    </SpotlightCard>
                   </div>
                 </div>
               )}
@@ -348,27 +373,35 @@ function Dashboard() {
                   ) : (
                     <div className="grid gap-4 sm:grid-cols-2">
                       {products.map((p) => (
-                        <div
+                        <SpotlightCard
                           key={p._id}
-                          className="p-4 rounded-2xl bg-cream border border-sand flex gap-4 items-center"
+                          color="rgba(192, 86, 33, 0.14)"
+                          size={280}
+                          className="bg-cream border-sand p-4 shadow-sm hover:shadow-md transition"
                         >
-                          <img
-                            src={p.images?.ai || p.images?.raw}
-                            alt={p.title}
-                            className="w-16 h-16 rounded-xl object-cover border border-sand"
-                          />
-                          <div className="flex-1 min-w-0">
-                            <h3 className="font-serif text-sm font-semibold text-ink truncate">
-                              {p.title}
-                            </h3>
-                            <p className="text-xs text-muted">
-                              ₹{p.price?.total} •{' '}
-                              <span className="uppercase font-semibold text-terracotta">
-                                {p.status}
-                              </span>
-                            </p>
+                          <div className="flex gap-4 items-center">
+                            <img
+                              src={p.images?.ai || p.images?.raw || '/images/cobalt-vase.jpg'}
+                              alt={p.title}
+                              onError={(e) => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = '/images/cobalt-vase.jpg';
+                              }}
+                              className="w-16 h-16 rounded-xl object-cover border border-sand"
+                            />
+                            <div className="flex-1 min-w-0">
+                              <h3 className="font-serif text-sm font-semibold text-ink truncate">
+                                {p.title}
+                              </h3>
+                              <p className="text-xs text-muted">
+                                ₹{p.price?.total} •{' '}
+                                <span className="uppercase font-semibold text-terracotta">
+                                  {p.status}
+                                </span>
+                              </p>
+                            </div>
                           </div>
-                        </div>
+                        </SpotlightCard>
                       ))}
                     </div>
                   )}
@@ -377,45 +410,51 @@ function Dashboard() {
 
               {/* ADD NEW PRODUCT TAB */}
               {activeTab === 'add-product' && (
-                <Link
-                  to="/studio"
-                  className="group block bg-white border border-sand hover:border-terracotta rounded-2xl p-6 transition hover:shadow-sm"
+                <SpotlightCard
+                  color="rgba(192, 86, 33, 0.14)"
+                  size={340}
+                  className="bg-white border-sand hover:border-terracotta transition shadow-sm hover:shadow-md"
                 >
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="space-y-1.5">
-                      <h2 className="font-serif text-2xl font-bold text-ink group-hover:text-terracotta transition">
-                        Add New Product
-                      </h2>
-                      <p className="text-sm text-muted">
-                        Use the MyCraft AI Studio to upload a raw photo, generate
-                        multilingual stories, and get a fair price suggestion.
-                      </p>
-                      {!artisan?.approved && (
-                        <p className="text-xs text-terracotta bg-terracotta/10 p-2.5 rounded-xl mt-2">
-                          Note: Your account is currently pending admin approval. You
-                          can save drafts in AI Studio, and submit them for publication
-                          once approved.
+                  <Link
+                    to="/studio"
+                    className="group block p-6"
+                  >
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="space-y-1.5">
+                        <h2 className="font-serif text-2xl font-bold text-ink group-hover:text-terracotta transition">
+                          Add New Product
+                        </h2>
+                        <p className="text-sm text-muted">
+                          Use the MyCraft AI Studio to upload a raw photo, generate
+                          multilingual stories, and get a fair price suggestion.
                         </p>
-                      )}
-                    </div>
+                        {!artisan?.approved && (
+                          <p className="text-xs text-terracotta bg-terracotta/10 p-2.5 rounded-xl mt-2">
+                            Note: Your account is currently pending admin approval. You
+                            can save drafts in AI Studio, and submit them for publication
+                            once approved.
+                          </p>
+                        )}
+                      </div>
 
-                    <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-terracotta group-hover:bg-terracotta-dark text-white shrink-0 transition">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="w-7 h-7"
-                      >
-                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
-                        <circle cx="12" cy="13" r="4" />
-                      </svg>
-                    </span>
-                  </div>
-                </Link>
+                      <span className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-terracotta group-hover:bg-terracotta-dark text-white shrink-0 transition">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="w-7 h-7"
+                        >
+                          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                          <circle cx="12" cy="13" r="4" />
+                        </svg>
+                      </span>
+                    </div>
+                  </Link>
+                </SpotlightCard>
               )}
 
               {/* ORDERS TAB */}
@@ -504,23 +543,27 @@ function Dashboard() {
                   ) : (
                     <div className="space-y-3">
                       {passports.map((pp) => (
-                        <div
+                        <SpotlightCard
                           key={pp._id}
-                          className="p-4 rounded-2xl bg-cream border border-sand flex flex-wrap items-center justify-between gap-4 text-sm"
+                          color="rgba(192, 86, 33, 0.14)"
+                          size={280}
+                          className="bg-cream border-sand p-4 shadow-sm hover:shadow-md transition"
                         >
-                          <div>
-                            <p className="font-semibold text-ink">{pp.code}</p>
-                            <p className="text-xs text-muted">
-                              {pp.productId?.title || 'Craft'} • Edition {pp.editionNo}
-                            </p>
+                          <div className="flex flex-wrap items-center justify-between gap-4 text-sm">
+                            <div>
+                              <p className="font-semibold text-ink">{pp.code}</p>
+                              <p className="text-xs text-muted">
+                                {pp.productId?.title || 'Craft'} • Edition {pp.editionNo}
+                              </p>
+                            </div>
+                            <Link
+                              to={`/verify?code=${encodeURIComponent(pp.code)}`}
+                              className="text-xs font-semibold text-terracotta hover:underline"
+                            >
+                              Verify Passport →
+                            </Link>
                           </div>
-                          <Link
-                            to={`/verify?code=${encodeURIComponent(pp.code)}`}
-                            className="text-xs font-semibold text-terracotta hover:underline"
-                          >
-                            Verify Passport →
-                          </Link>
-                        </div>
+                        </SpotlightCard>
                       ))}
                     </div>
                   )}
@@ -571,34 +614,40 @@ function Dashboard() {
                   )}
 
                   {/* Artisan Identity Card */}
-                  <div className="bg-white border border-sand rounded-2xl p-5 flex items-center justify-between gap-4">
-                    <div className="flex items-center gap-4 min-w-0">
-                      <img
-                        src={artisan?.avatar || '/images/artisan-1.svg'}
-                        alt={artisanDisplayName}
-                        className="w-14 h-14 rounded-full object-cover border border-sand shrink-0 bg-cream"
-                      />
-                      <div className="min-w-0">
-                        <h3 className="font-serif text-lg font-bold text-ink truncate">
-                          {artisanDisplayName}
-                        </h3>
-                        <p className="text-xs text-muted truncate">
-                          {artisan?.craft || 'Handloom Artisan'}
-                        </p>
-                        <p className="text-xs text-muted mt-0.5 truncate">
-                          {user?.mobileNumber || user?.email}
-                        </p>
+                  <SpotlightCard
+                    color="rgba(192, 86, 33, 0.14)"
+                    size={320}
+                    className="bg-white border-sand p-5 shadow-sm"
+                  >
+                    <div className="flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-4 min-w-0">
+                        <img
+                          src={artisan?.avatar || '/images/artisan-1.svg'}
+                          alt={artisanDisplayName}
+                          className="w-14 h-14 rounded-full object-cover border border-sand shrink-0 bg-cream"
+                        />
+                        <div className="min-w-0">
+                          <h3 className="font-serif text-lg font-bold text-ink truncate">
+                            {artisanDisplayName}
+                          </h3>
+                          <p className="text-xs text-muted truncate">
+                            {artisan?.craft || 'Handloom Artisan'}
+                          </p>
+                          <p className="text-xs text-muted mt-0.5 truncate">
+                            {user?.mobileNumber || user?.email}
+                          </p>
+                        </div>
                       </div>
-                    </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setEditingProfile((e) => !e)}
-                      className="text-xs font-semibold text-terracotta hover:underline shrink-0"
-                    >
-                      {editingProfile ? 'Cancel' : 'Edit'}
-                    </button>
-                  </div>
+                      <button
+                        type="button"
+                        onClick={() => setEditingProfile((e) => !e)}
+                        className="text-xs font-semibold text-terracotta hover:underline shrink-0"
+                      >
+                        {editingProfile ? 'Cancel' : 'Edit'}
+                      </button>
+                    </div>
+                  </SpotlightCard>
 
                   {/* Inline Edit Form (shown when Edit or Update is clicked) */}
                   {editingProfile && (
@@ -702,7 +751,12 @@ function Dashboard() {
                   )}
 
                   {/* Settings List Card */}
-                  <div className="bg-white border border-sand rounded-2xl divide-y divide-sand">
+                  <SpotlightCard
+                    color="rgba(192, 86, 33, 0.10)"
+                    size={320}
+                    className="bg-white border-sand shadow-sm"
+                  >
+                    <div className="divide-y divide-sand">
                     <div className="p-4 sm:p-5 flex items-center justify-between gap-4">
                       <div className="flex items-center gap-3.5">
                         <span className="w-8 h-8 rounded-lg bg-terracotta/10 text-terracotta flex items-center justify-center text-sm font-bold shrink-0">
@@ -775,10 +829,15 @@ function Dashboard() {
                         Update
                       </button>
                     </div>
-                  </div>
+                    </div>
+                  </SpotlightCard>
 
                   {/* Need Help? Teal Card */}
-                  <div className="bg-[#0D6E7A] text-white rounded-2xl p-5 space-y-3">
+                  <SpotlightCard
+                    color="rgba(255, 255, 255, 0.18)"
+                    size={300}
+                    className="bg-[#0D6E7A] border-[#0D6E7A] text-white p-5 space-y-3 shadow-sm"
+                  >
                     <div>
                       <h3 className="font-serif text-lg font-bold">Need Help?</h3>
                       <p className="text-xs text-white/85">
@@ -797,15 +856,21 @@ function Dashboard() {
                         Toll-free Artisan Helpline: <strong>1800-123-CRAFT</strong> (Mon–Sat, 9 AM – 6 PM)
                       </p>
                     )}
-                  </div>
+                  </SpotlightCard>
 
                   {/* Switch to Buyer Marketplace */}
-                  <Link
-                    to="/shop"
-                    className="block w-full py-3 rounded-2xl border border-sand bg-white hover:bg-cream text-center text-xs font-semibold text-ink transition"
+                  <SpotlightCard
+                    color="rgba(192, 86, 33, 0.12)"
+                    size={260}
+                    className="bg-white border-sand hover:bg-cream transition shadow-sm"
                   >
-                    → Switch to Buyer Marketplace
-                  </Link>
+                    <Link
+                      to="/shop"
+                      className="block w-full py-3 text-center text-xs font-semibold text-ink"
+                    >
+                      → Switch to Buyer Marketplace
+                    </Link>
+                  </SpotlightCard>
                 </div>
               )}
             </>
