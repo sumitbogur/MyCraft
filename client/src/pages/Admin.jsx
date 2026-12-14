@@ -232,14 +232,54 @@ function Admin() {
                     key={flag._id}
                     className="p-4 rounded-2xl bg-red-50/70 border border-red-200 flex flex-wrap items-center justify-between gap-4"
                   >
-                    <div>
-                      <p className="text-sm font-semibold text-red-800">
-                        ⚠ {flag.productId?.title || 'Product'} (Passport: {flag.code})
-                      </p>
-                      <p className="text-xs text-red-700">
-                        Artisan: {flag.artisanId?.displayName} • Photo Hash:{' '}
-                        <code className="font-mono">{flag.photoHash}</code>
-                      </p>
+                    <div className="space-y-2">
+                      <div>
+                        <p className="text-sm font-semibold text-red-800">
+                          ⚠ {flag.productId?.title || 'Product'} (Passport: {flag.code})
+                        </p>
+                        <p className="text-xs text-red-700">
+                          Artisan: {flag.artisanId?.displayName} • Photo Hash:{' '}
+                          <code className="font-mono">{flag.photoHash}</code>
+                          {flag.photoPHash && (
+                            <>
+                              {' '}• dHash: <code className="font-mono">{flag.photoPHash}</code>
+                            </>
+                          )}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-3 pt-1">
+                        <div className="flex items-center gap-2 bg-white/80 border border-red-200 rounded-xl p-1.5">
+                          <img
+                            src={flag.productId?.images?.raw || flag.productId?.images?.ai}
+                            alt="Flagged upload"
+                            className="w-14 h-14 rounded-lg object-cover border border-sand"
+                          />
+                          <span className="text-[11px] font-medium text-red-800 pr-1">
+                            New Upload
+                          </span>
+                        </div>
+                        {flag.matchedProductId && (
+                          <div className="flex items-center gap-2 bg-white/80 border border-red-200 rounded-xl p-1.5">
+                            <img
+                              src={
+                                flag.matchedProductId.images?.raw ||
+                                flag.matchedProductId.images?.ai
+                              }
+                              alt={flag.matchedProductId.title}
+                              className="w-14 h-14 rounded-lg object-cover border border-sand"
+                            />
+                            <div className="pr-1">
+                              <p className="text-[11px] font-semibold text-ink">
+                                Matched Craft
+                              </p>
+                              <p className="text-[10px] text-muted truncate max-w-[140px]">
+                                {flag.matchedProductId.title}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     </div>
                     {flag.productId?._id && flag.productId?.status !== 'rejected' && (
                       <InteractiveHoverButton

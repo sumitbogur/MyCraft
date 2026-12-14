@@ -9,9 +9,11 @@ const passportSchema = new mongoose.Schema(
     productId: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
     artisanId: { type: mongoose.Schema.Types.ObjectId, ref: 'Artisan', required: true },
     photoHash: { type: String, required: true },
+    photoPHash: { type: String, default: '' },
     contentHash: { type: String, required: true },
     editionNo: { type: String, default: '01 / 25' },
     duplicateFlag: { type: Boolean, default: false },
+    matchedProductId: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', default: null },
   },
   { timestamps: true }
 );

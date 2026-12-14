@@ -17,7 +17,7 @@ function Studio() {
 
   // Step 1: Upload & craft details
   const [file, setFile] = useState(null);
-  const [craft, setCraft] = useState(artisan?.craft || '');
+  const [craft, setCraft] = useState('');
   const [region, setRegion] = useState(artisan?.state || '');
   const [materialsInput, setMaterialsInput] = useState('');
   const [note, setNote] = useState('');
@@ -29,6 +29,8 @@ function Studio() {
   const [draft, setDraft] = useState(null);
   const [sources, setSources] = useState({ copy: 'fallback', price: 'fallback' });
   const [mockMode, setMockMode] = useState(true);
+  const [reusedCache, setReusedCache] = useState(false);
+  const [marketAvg, setMarketAvg] = useState(null);
   const [editedFields, setEditedFields] = useState({ copy: false, price: false, craft: false });
   const [confirmedCraft, setConfirmedCraft] = useState('');
   const [regenerating, setRegenerating] = useState(false);
@@ -136,8 +138,14 @@ function Studio() {
           : processRes.data.detectedCraft ?? processRes.data.product.craft;
       populateReview(processRes.data.product, processRes.data.sources, initialDetected);
       setMockMode(processRes.data.mockMode);
+      setReusedCache(Boolean(processRes.data.reusedCache));
+      setMarketAvg(processRes.data.priceSuggestion?.marketAvg ?? null);
       setFile(null);
-      setMessage('AI Studio generated your trilingual listing and fair price.');
+      setMessage(
+        processRes.data.reusedCache
+          ? t.studioReusedCache
+          : 'AI Studio generated your trilingual listing and fair price.'
+      );
       await loadMyProducts();
     } catch (err) {
       setError(err.response?.data?.message || 'AI Studio failed to process craft.');
@@ -165,8 +173,13 @@ function Studio() {
         materials: materialsInput,
       });
       populateReview(data.product, data.sources, confirmedCraft);
+      setReusedCache(Boolean(data.reusedCache));
       setEditedFields((f) => ({ ...f, craft: true, copy: false }));
-      setMessage('Story regenerated using your confirmed craft.');
+      setMessage(
+        data.reusedCache
+          ? t.studioReusedCache
+          : 'Story regenerated using your confirmed craft.'
+      );
       await loadMyProducts();
     } catch (err) {
       setError(err.response?.data?.message || 'Could not regenerate story');
@@ -482,9 +495,16 @@ function Studio() {
                       </button>
                     ))}
                   </div>
-                  <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sand/60 text-ink">
-                    {copyBadge}
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {reusedCache && (
+                      <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-forest/10 text-forest">
+                        {t.studioReusedCache}
+                      </span>
+                    )}
+                    <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-sand/60 text-ink">
+                      {copyBadge}
+                    </span>
+                  </div>
                 </div>
 
                 {/* Editable Title, Story, Care */}
@@ -541,6 +561,11 @@ function Studio() {
                       {priceBadge}
                     </span>
                   </div>
+                  {marketAvg > 0 && (
+                    <p className="text-xs text-forest font-medium leading-relaxed">
+                      {t.studioMarketAvgPrefix} ₹{Number(marketAvg).toLocaleString('en-IN')}
+                    </p>
+                  )}
                   <div className="grid grid-cols-2 gap-2.5 text-xs">
                     {[
                       ['artisanShare', t.studioArtisanShare],

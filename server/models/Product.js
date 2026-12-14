@@ -47,6 +47,7 @@ const productSchema = new mongoose.Schema(
       copy: { type: String, default: 'fallback' },
       price: { type: String, default: 'fallback' },
     },
+    aiCacheHash: { type: String, default: '' },
     status: {
       type: String,
       enum: ['draft', 'pending', 'live', 'rejected'],

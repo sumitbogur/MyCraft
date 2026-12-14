@@ -1,9 +1,51 @@
+const crypto = require('crypto');
 const mongoose = require('mongoose');
 const Artisan = require('../models/Artisan');
 const Product = require('../models/Product');
+const Passport = require('../models/Passport');
 const aiService = require('../services/aiService');
 const { suggestPrice } = require('../services/pricingService');
-const { createPassportForProduct } = require('../services/passportService');
+const { createPassportForProduct, computePhotoHash } = require('../services/passportService');
+
+// Simple in-memory rate limiter: max 10 AI calls per artisan per hour
+const AI_RATE_LIMIT = 10;
+const AI_WINDOW_MS = 60 * 60 * 1000;
+const aiUsageByUser = new Map();
+
+function checkAiRateLimit(userId) {
+  const key = String(userId);
+  const now = Date.now();
+  const timestamps = (aiUsageByUser.get(key) || []).filter((ts) => now - ts < AI_WINDOW_MS);
+
+  if (timestamps.length >= AI_RATE_LIMIT) {
+    const oldest = timestamps[0];
+    const msLeft = Math.max(1000, AI_WINDOW_MS - (now - oldest));
+    const minsLeft = Math.ceil(msLeft / 60000);
+    aiUsageByUser.set(key, timestamps);
+    return { allowed: false, minsLeft, retryAfterSeconds: Math.ceil(msLeft / 1000) };
+  }
+
+  timestamps.push(now);
+  aiUsageByUser.set(key, timestamps);
+  return { allowed: true };
+}
+
+function buildAiCacheHash({ rawUrl, craft, region, note, materials }) {
+  const photoHash = computePhotoHash(rawUrl);
+  const normMaterials = Array.isArray(materials) ? materials.join(',') : String(materials || '');
+  return crypto
+    .createHash('sha256')
+    .update(
+      JSON.stringify({
+        photoHash,
+        craft: String(craft || '').trim().toLowerCase(),
+        region: String(region || '').trim().toLowerCase(),
+        note: String(note || '').trim(),
+        materials: normMaterials.trim().toLowerCase(),
+      })
+    )
+    .digest('hex');
+}
 
 /**
  * Helper to look up the logged-in user's Artisan profile.
@@ -111,13 +153,51 @@ exports.processCraft = async (req, res) => {
       weightKg = 0.5,
     } = req.body;
 
+    const cacheHash = buildAiCacheHash({
+      rawUrl: product.images.raw,
+      craft: craftInput,
+      region: regionInput,
+      note,
+      materials: materialsInput,
+    });
+
+    if (product.aiCacheHash && product.aiCacheHash === cacheHash && product.story?.en) {
+      const [priceSuggestion, existingPassport] = await Promise.all([
+        suggestPrice({
+          materialCost,
+          labourHours: hours ?? labourHours,
+          weightKg,
+          craft: product.craft,
+        }),
+        Passport.findOne({ productId: product._id }),
+      ]);
+      return res.json({
+        product,
+        priceSuggestion,
+        passport: existingPassport,
+        detectedCraft: product.craft,
+        confidence: 'medium',
+        sources: product.aiSource,
+        reusedCache: true,
+        mockMode: aiService.isMockMode(),
+      });
+    }
+
+    const rateCheck = checkAiRateLimit(req.user.id);
+    if (!rateCheck.allowed) {
+      return res.status(429).json({
+        message: `AI Studio limit reached (${AI_RATE_LIMIT} calls/hour). Please try again in ${rateCheck.minsLeft} minute(s).`,
+        retryAfterSeconds: rateCheck.retryAfterSeconds,
+      });
+    }
+
     // 1. Clean photo (raw stays untouched)
     const aiImage = await aiService.cleanPhoto(product.images.raw);
 
-    // 2. Extract structured details (with photo + note)
+    // 2. Extract structured details (with photo + note; never force artisan.craft if unstated)
     const details = await aiService.extractDetails({
       note,
-      craftHint: craftInput || artisan.craft,
+      craftHint: craftInput.trim(),
       stateHint: regionInput || artisan.state,
       rawUrl: product.images.raw,
     });
@@ -175,6 +255,7 @@ exports.processCraft = async (req, res) => {
       copy: copy.source,
       price: priceSuggestion.source || 'fallback',
     };
+    product.aiCacheHash = cacheHash;
 
     // 5. Create Digital Craft Passport
     const passport = await createPassportForProduct({ product, artisan });
@@ -188,6 +269,7 @@ exports.processCraft = async (req, res) => {
       detectedCraft,
       confidence,
       sources: product.aiSource,
+      reusedCache: false,
       mockMode: aiService.isMockMode(),
     });
   } catch (error) {
@@ -214,15 +296,40 @@ exports.regenerateStory = async (req, res) => {
 
     const { craft = '', region = '', note = '', materials = '' } = req.body;
     const confirmedCraft = craft.trim();
+    const effectiveRegion = region.trim() || product.state || artisan.state || 'India';
     const parsedMaterials = Array.isArray(materials)
       ? materials
       : typeof materials === 'string' && materials.trim()
       ? materials.split(',').map((m) => m.trim()).filter(Boolean)
       : product.materials;
 
+    const cacheHash = buildAiCacheHash({
+      rawUrl: product.images?.raw,
+      craft: confirmedCraft,
+      region: effectiveRegion,
+      note,
+      materials: parsedMaterials,
+    });
+
+    if (product.aiCacheHash && product.aiCacheHash === cacheHash && product.story?.en) {
+      return res.json({
+        product,
+        sources: product.aiSource,
+        reusedCache: true,
+      });
+    }
+
+    const rateCheck = checkAiRateLimit(req.user.id);
+    if (!rateCheck.allowed) {
+      return res.status(429).json({
+        message: `AI Studio limit reached (${AI_RATE_LIMIT} calls/hour). Please try again in ${rateCheck.minsLeft} minute(s).`,
+        retryAfterSeconds: rateCheck.retryAfterSeconds,
+      });
+    }
+
     const copy = await aiService.generateListingCopy({
       craft: confirmedCraft,
-      region: region.trim() || product.state || artisan.state || 'India',
+      region: effectiveRegion,
       note,
       materials: parsedMaterials,
       rawUrl: product.images?.raw,
@@ -242,9 +349,10 @@ exports.regenerateStory = async (req, res) => {
       ...product.aiSource?.toObject?.(),
       copy: copy.source,
     };
+    product.aiCacheHash = cacheHash;
 
     await product.save();
-    res.json({ product, sources: product.aiSource });
+    res.json({ product, sources: product.aiSource, reusedCache: false });
   } catch (error) {
     res.status(500).json({ message: 'Failed to regenerate story', error: error.message });
   }

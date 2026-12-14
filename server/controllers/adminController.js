@@ -78,6 +78,7 @@ exports.getDuplicateFlags = async (req, res) => {
   try {
     const flags = await Passport.find({ duplicateFlag: true })
       .populate('productId', 'title status images price')
+      .populate('matchedProductId', 'title status images')
       .populate('artisanId', 'displayName state')
       .sort({ createdAt: -1 });
 
