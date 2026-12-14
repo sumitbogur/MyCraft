@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import api from '../../api/api';
 import { useAuth } from '../../context/AuthContext';
 import { useAuthLang } from '../../context/AuthLangContext';
@@ -117,20 +118,28 @@ function BuyerDashboard() {
             </div>
           </div>
 
-          {SIDEBAR_ITEMS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => selectTab(item.id)}
-              className={`w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
-                activeTab === item.id
-                  ? 'bg-terracotta text-white'
-                  : 'text-ink hover:bg-cream'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+          {SIDEBAR_ITEMS.map((item) => {
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => selectTab(item.id)}
+                className={`relative w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                  isActive ? 'text-white' : 'text-ink hover:bg-cream'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="buyer-dash-tab"
+                    className="absolute inset-0 rounded-xl bg-terracotta"
+                    transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
+              </button>
+            );
+          })}
 
           <div className="pt-2 mt-2 border-t border-sand">
             <button
@@ -145,6 +154,15 @@ function BuyerDashboard() {
 
         {/* Main Content */}
         <main className="flex-1 space-y-6">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-6"
+            >
           {error && (
             <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-700">
               {error}
@@ -482,6 +500,8 @@ function BuyerDashboard() {
               )}
             </>
           )}
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
     </div>

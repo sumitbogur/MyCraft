@@ -10,13 +10,13 @@ import AnimatedMarqueeHero from '../components/ui/animated-marquee-hero';
 import InteractiveHoverButton from '../components/ui/interactive-hover-button';
 
 const LEGEND_IMAGES = [
-  '/images/legends/legend-1.jpg',
-  '/images/legends/legend-2.jpg',
-  '/images/legends/legend-3.jpg',
-  '/images/legends/legend-4.jpg',
-  '/images/legends/legend-5.jpg',
-  '/images/legends/legend-6.jpg',
-  '/images/legends/legend-7.jpg',
+  '/images/legends/legend-1.webp',
+  '/images/legends/legend-2.webp',
+  '/images/legends/legend-3.webp',
+  '/images/legends/legend-4.webp',
+  '/images/legends/legend-5.webp',
+  '/images/legends/legend-6.webp',
+  '/images/legends/legend-7.webp',
 ];
 
 const MARQUEE_COPY = {
@@ -108,9 +108,10 @@ function Home() {
       {/* Hero section */}
       <section className="relative overflow-hidden bg-sand/50 border-b border-sand">
         <img
-          src="/images/bg-warli-village.png"
+          src="/images/bg-warli-village.webp"
           alt=""
           aria-hidden="true"
+          decoding="async"
           className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover opacity-[0.08] mix-blend-multiply"
         />
         <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 md:py-20 grid gap-8 md:gap-10 md:grid-cols-2 items-center">
@@ -132,8 +133,12 @@ function Home() {
 
           <div className="bg-white border border-sand rounded-3xl p-4 shadow-sm">
             <img
-              src="/images/home-hero.jpg"
+              src="/images/home-hero.webp"
               alt="Indian artisan hand-painting terracotta pottery"
+              width={600}
+              height={450}
+              decoding="async"
+              fetchPriority="high"
               className="w-full aspect-[4/3] object-cover rounded-2xl"
             />
             <div className="pt-3 px-1 flex items-center justify-between text-xs text-muted">

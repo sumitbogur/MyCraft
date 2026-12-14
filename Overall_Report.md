@@ -1,4 +1,4 @@
-# MyCraft — Complete Presentation & Viva Study Report
+# MyCraft 
 
 **Project Name:** MyCraft (*Indian Artisans Marketplace*)  
 **Stack:** MERN (MongoDB Atlas + Mongoose, Express.js, React 18 + Vite + Tailwind CSS + Motion, Node.js)  

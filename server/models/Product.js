@@ -62,6 +62,14 @@ const productSchema = new mongoose.Schema(
     },
     passportCode: { type: String, default: '' },
     editionNo: { type: String, default: '01 / 25' },
+    reviews: [
+      {
+        author: { type: String, required: true, trim: true },
+        rating: { type: Number, required: true, min: 1, max: 5 },
+        statement: { type: String, required: true, trim: true },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
   },
   { timestamps: true }
 );

@@ -4,6 +4,7 @@ import api from '../api/api';
 import mockArtisans from '../mock/artisans.json';
 import mockProducts from '../mock/products.json';
 import ProductCard from '../components/ProductCard';
+import Wave from '../components/ui/wave';
 import InteractiveHoverButton from '../components/ui/interactive-hover-button';
 
 function Artisan() {
@@ -35,8 +36,9 @@ function Artisan() {
 
   if (loading) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-16 text-center text-sm text-muted">
-        Loading artisan profile...
+      <div className="max-w-3xl mx-auto px-4 py-20 flex flex-col items-center justify-center gap-3 text-sm text-muted">
+        <Wave size={32} />
+        <span>Loading artisan profile...</span>
       </div>
     );
   }

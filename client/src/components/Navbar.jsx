@@ -37,13 +37,16 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 bg-cream/90 backdrop-blur-md border-b border-sand">
+      <header className="sticky top-0 z-50 bg-cream/95 border-b border-sand">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-3">
           {/* Left: Brand Logo & Tagline */}
           <Link to="/" className="flex items-center gap-2.5 sm:gap-3 shrink-0 group">
             <img
-              src="/images/mycraft-logo.jpg"
+              src="/images/mycraft-logo.webp"
               alt="MyCraft Logo"
+              width={56}
+              height={56}
+              decoding="async"
               className="w-11 h-11 sm:w-14 sm:h-14 rounded-full object-cover border border-sand shadow-sm transition-transform duration-300 group-hover:scale-105"
             />
             <div className="hidden sm:flex flex-col">

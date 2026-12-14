@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import InteractiveHoverButton from './interactive-hover-button';
 
 /**
@@ -14,6 +14,7 @@ export function AnimatedMarqueeHero({
   images = [],
   className = '',
 }) {
+  const reduceMotion = useReducedMotion();
   const FADE_IN_VARIANTS = {
     hidden: { opacity: 0, y: 10 },
     show: {
@@ -37,7 +38,7 @@ export function AnimatedMarqueeHero({
           whileInView="show"
           viewport={{ once: true }}
           variants={FADE_IN_VARIANTS}
-          className="mb-4 inline-block rounded-full border border-sand bg-white/80 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-terracotta backdrop-blur-sm"
+          className="mb-4 inline-block rounded-full border border-sand bg-white/90 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-terracotta"
         >
           {tagline}
         </motion.div>
@@ -94,15 +95,19 @@ export function AnimatedMarqueeHero({
       {/* Animated Image Marquee */}
       <div className="absolute bottom-4 left-0 w-full h-52 md:h-64 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
         <motion.div
-          className="flex gap-5 w-max"
-          animate={{
-            x: ['0%', '-50%'],
-            transition: {
-              ease: 'linear',
-              duration: 35,
-              repeat: Infinity,
-            },
-          }}
+          className="flex gap-5 w-max will-change-transform"
+          animate={
+            reduceMotion
+              ? undefined
+              : {
+                  x: ['0%', '-50%'],
+                  transition: {
+                    ease: 'linear',
+                    duration: 35,
+                    repeat: Infinity,
+                  },
+                }
+          }
         >
           {duplicatedImages.map((src, index) => (
             <div
@@ -115,7 +120,11 @@ export function AnimatedMarqueeHero({
               <img
                 src={src}
                 alt={`Indian heritage artisan ${index + 1}`}
-                className="w-full h-full object-cover rounded-2xl shadow-md border-2 border-white"
+                loading="lazy"
+                decoding="async"
+                width={168}
+                height={224}
+                className="w-full h-full object-cover rounded-2xl shadow-sm border-2 border-white"
               />
             </div>
           ))}

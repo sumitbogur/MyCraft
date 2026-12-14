@@ -2,6 +2,7 @@ import { Suspense, lazy, useRef } from 'react';
 import { motion, useReducedMotion, useScroll } from 'motion/react';
 import { useAuthLang } from '../context/AuthLangContext';
 import ThreadOverlay from '../components/about/ThreadOverlay';
+import Wave from '../components/ui/wave';
 import AboutHero from '../components/about/AboutHero';
 import OurStorySection from '../components/about/OurStorySection';
 
@@ -40,7 +41,14 @@ function About() {
         <AboutHero reducedMotion={reducedMotion} />
         <OurStorySection scrollYProgress={scrollYProgress} reducedMotion={reducedMotion} />
 
-        <Suspense fallback={<div className="py-12 text-center text-xs text-muted">Loading...</div>}>
+        <Suspense
+          fallback={
+            <div className="py-12 flex flex-col items-center justify-center gap-2.5 text-xs text-muted">
+              <Wave size={24} />
+              <span>Loading...</span>
+            </div>
+          }
+        >
           <CraftMapSection reducedMotion={reducedMotion} />
           <FairShareSection reducedMotion={reducedMotion} />
           <HowItWorksSection reducedMotion={reducedMotion} />

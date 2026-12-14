@@ -1,4 +1,6 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { SpotlightCard } from './ui/spotlight-card';
 import { useAuthLang } from '../context/AuthLangContext';
 import { translateTerm } from '../i18n/catalogTranslations';
@@ -22,21 +24,31 @@ function ProductCard({ product, artisan }) {
       : '✓ Verified Craft';
 
   return (
-    <SpotlightCard
-      color="rgba(192, 86, 33, 0.14)"
-      size={300}
-      className="group shadow-sm hover:shadow-md transition flex flex-col"
+    <motion.div
+      whileHover={{ scale: 1.02 }}
+      whileTap={{ scale: 0.98 }}
+      transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+      className="h-full"
     >
+      <SpotlightCard
+        color="rgba(192, 86, 33, 0.14)"
+        size={300}
+        className="group shadow-sm hover:shadow-md transition flex flex-col h-full"
+      >
       <Link to={`/product/${productId}`} className="flex flex-col flex-1">
         <div className="relative aspect-[4/3] bg-cream overflow-hidden">
           <img
-            src={product.images?.ai || product.images?.raw || '/images/cobalt-vase.jpg'}
+            src={product.images?.ai || product.images?.raw || '/images/cobalt-vase.webp'}
             alt={translateTerm(product.title, lang)}
+            loading="lazy"
+            decoding="async"
+            width={400}
+            height={300}
             onError={(e) => {
               e.currentTarget.onerror = null;
-              e.currentTarget.src = '/images/cobalt-vase.jpg';
+              e.currentTarget.src = '/images/cobalt-vase.webp';
             }}
-            className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           />
         </div>
 
@@ -65,8 +77,9 @@ function ProductCard({ product, artisan }) {
           </div>
         </div>
       </Link>
-    </SpotlightCard>
+      </SpotlightCard>
+    </motion.div>
   );
 }
 
-export default ProductCard;
+export default memo(ProductCard);

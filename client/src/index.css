@@ -37,3 +37,52 @@
     animation: none !important;
   }
 }
+
+/* Skip offscreen layout & paint work for long sections (e.g. Footer) */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+
+/* Wave loading indicator (5 bars rising and falling) */
+.lsv-wave {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: var(--lsv-size, 24px);
+  height: var(--lsv-size, 24px);
+  gap: calc(var(--lsv-size, 24px) * 0.08);
+}
+
+.lsv-wave > span {
+  display: block;
+  flex: 1 1 0%;
+  height: 100%;
+  border-radius: 9999px;
+  background-color: currentColor;
+  transform-origin: center;
+  animation: lsv-wave-bar var(--_duration, 1000ms) ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * (var(--_duration, 1000ms) * -0.15));
+  animation-play-state: var(--_play-state, running);
+}
+
+@keyframes lsv-wave-bar {
+  0%,
+  40%,
+  100% {
+    transform: scaleY(0.32);
+    opacity: 0.55;
+  }
+  20% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lsv-wave > span {
+    animation: none;
+    transform: scaleY(0.65);
+    opacity: 0.85;
+  }
+}

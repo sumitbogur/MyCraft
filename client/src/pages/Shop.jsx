@@ -7,6 +7,7 @@ import mockProducts from '../mock/products.json';
 import mockArtisans from '../mock/artisans.json';
 import ProductCard from '../components/ProductCard';
 import InteractiveHoverButton from '../components/ui/interactive-hover-button';
+import Wave from '../components/ui/wave';
 
 function Shop() {
   const { t } = useAuthLang();
@@ -118,9 +119,10 @@ function Shop() {
   return (
     <div className="relative min-h-screen overflow-hidden">
       <img
-        src="/images/bg-shop-warli.jpg"
+        src="/images/bg-shop-warli.webp"
         alt=""
         aria-hidden="true"
+        decoding="async"
         className="pointer-events-none select-none fixed inset-0 w-full h-full object-cover opacity-[0.22] z-0"
       />
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-8">
@@ -145,7 +147,7 @@ function Shop() {
       </div>
 
       {/* Minimalistic Filters Bar */}
-      <div className="bg-white/90 backdrop-blur-sm border border-sand rounded-2xl p-3 flex flex-wrap lg:flex-nowrap items-center gap-2.5">
+      <div className="bg-white/95 border border-sand rounded-2xl p-3 flex flex-wrap lg:flex-nowrap items-center gap-2.5">
         <div className="relative flex-1 min-w-[180px]">
           <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
@@ -224,8 +226,9 @@ function Shop() {
 
       {/* Results */}
       {loading ? (
-        <div className="py-12 text-center text-sm text-muted">
-          Loading crafts...
+        <div className="py-16 flex flex-col items-center justify-center gap-3 text-sm text-muted">
+          <Wave size={32} />
+          <span>Loading crafts...</span>
         </div>
       ) : products.length === 0 ? (
         <div className="bg-white border border-sand rounded-2xl p-10 text-center space-y-3">

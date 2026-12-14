@@ -16,7 +16,7 @@ function LanguageSelector() {
 
   return (
     <div
-      className="inline-flex items-center gap-0.5 sm:gap-1 bg-white/85 border border-sand backdrop-blur-lg py-1 px-1 rounded-full shadow-sm"
+      className="inline-flex items-center gap-0.5 sm:gap-1 bg-white/95 border border-sand py-1 px-1 rounded-full shadow-sm"
       role="group"
       aria-label="Language selector"
     >
@@ -49,9 +49,7 @@ function LanguageSelector() {
                 }}
               >
                 <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-6 h-1 bg-terracotta rounded-t-full">
-                  <div className="absolute w-10 h-5 bg-terracotta/25 rounded-full blur-md -top-2 -left-2" />
-                  <div className="absolute w-6 h-5 bg-terracotta/25 rounded-full blur-md -top-1" />
-                  <div className="absolute w-3 h-3 bg-terracotta/25 rounded-full blur-sm top-0 left-1.5" />
+                  <div className="absolute w-8 h-3 bg-terracotta/20 rounded-full -top-1 -left-1" />
                 </div>
               </motion.div>
             )}

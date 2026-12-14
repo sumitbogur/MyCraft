@@ -3,6 +3,7 @@ import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import InteractiveHoverButton from '../components/ui/interactive-hover-button';
 import { SpotlightCard } from '../components/ui/spotlight-card';
+import Wave from '../components/ui/wave';
 
 function Admin() {
   const { user } = useAuth();
@@ -148,7 +149,10 @@ function Admin() {
       )}
 
       {loading ? (
-        <p className="text-sm text-muted">Loading dashboard...</p>
+        <div className="py-12 flex flex-col items-center justify-center gap-3 text-sm text-muted">
+          <Wave size={28} />
+          <span>Loading dashboard...</span>
+        </div>
       ) : (
         <div className="space-y-8">
           {/* 1. Pending Products */}

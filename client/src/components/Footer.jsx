@@ -127,9 +127,11 @@ function Footer() {
       <div className="relative w-full bg-terracotta-dark z-10 min-h-[360px]">
         {/* Subtle Folk Art Texture */}
         <img
-          src="/images/bg-warli-tree.jpg"
+          src="/images/bg-warli-tree.webp"
           alt=""
           aria-hidden="true"
+          loading="lazy"
+          decoding="async"
           className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover opacity-[0.12] mix-blend-soft-light"
         />
         {/* Background Shader */}
@@ -163,8 +165,12 @@ function Footer() {
           <div className="flex flex-col justify-between max-w-sm w-full">
             <div className="flex flex-col gap-3">
               <img
-                src="/images/mycraft-logo.jpg"
+                src="/images/mycraft-logo.webp"
                 alt="MyCraft logo"
+                loading="lazy"
+                decoding="async"
+                width={48}
+                height={48}
                 className="w-12 h-12 rounded-xl object-cover border border-white/30 bg-cream"
               />
               <h2 className="font-serif text-white text-2xl md:text-[26px] font-semibold leading-snug whitespace-pre-line">

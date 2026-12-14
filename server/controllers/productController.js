@@ -91,3 +91,43 @@ exports.getPriceHistory = async (req, res) => {
     res.status(400).json({ message: 'Failed to load price history', error: error.message });
   }
 };
+
+/**
+ * POST /api/products/:id/reviews
+ * Adds a 5-star rating and review statement to a product.
+ */
+exports.addProductReview = async (req, res) => {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({ message: 'Database not connected' });
+  }
+
+  try {
+    const rating = Number(req.body.rating);
+    const statement = (req.body.statement || '').trim();
+    const author = (req.body.author || '').trim() || 'Craft Buyer';
+
+    if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
+      return res.status(400).json({ message: 'Rating must be between 1 and 5 stars' });
+    }
+    if (!statement) {
+      return res.status(400).json({ message: 'Please write a review statement' });
+    }
+
+    const product = await Product.findById(req.params.id);
+    if (!product) {
+      return res.status(404).json({ message: 'Product not found' });
+    }
+
+    product.reviews.unshift({
+      author: author.slice(0, 80),
+      rating: Math.round(rating),
+      statement: statement.slice(0, 1000),
+      createdAt: new Date(),
+    });
+
+    await product.save();
+    res.status(201).json({ reviews: product.reviews });
+  } catch (error) {
+    res.status(400).json({ message: 'Failed to submit review', error: error.message });
+  }
+};
