@@ -138,12 +138,6 @@ function Home() {
             />
             <div className="pt-3 px-1 flex items-center justify-between text-xs text-muted">
               <span>Handmade Craft</span>
-              <Link
-                to={`/product/${heroProductId}`}
-                className="font-semibold text-terracotta hover:underline"
-              >
-                View Craft →
-              </Link>
             </div>
           </div>
         </div>
