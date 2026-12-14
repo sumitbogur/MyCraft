@@ -5,6 +5,8 @@ const {
   getPending,
   approveItem,
   getDuplicateFlags,
+  getAllProducts,
+  deleteProduct,
 } = require('../controllers/adminController');
 
 const router = express.Router();
@@ -15,5 +17,7 @@ router.use(auth, requireRole('admin'));
 router.get('/pending', getPending);
 router.put('/approve/:id', approveItem);
 router.get('/flags', getDuplicateFlags);
+router.get('/products', getAllProducts);
+router.delete('/products/:id', deleteProduct);
 
 module.exports = router;

@@ -425,6 +425,32 @@ exports.updateDraft = async (req, res) => {
 };
 
 /**
+ * DELETE /api/studio/:id
+ * Authenticated artisan deletes their own product and its linked passport.
+ */
+exports.deleteProduct = async (req, res) => {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({ message: 'Database not connected' });
+  }
+
+  try {
+    const artisan = await getMyArtisan(req.user.id);
+    const product = await Product.findById(req.params.id);
+
+    if (!product || !artisan || String(product.artisanId) !== String(artisan._id)) {
+      return res.status(404).json({ message: 'Product not found' });
+    }
+
+    await Passport.deleteMany({ productId: product._id });
+    await product.deleteOne();
+
+    res.json({ message: 'Product deleted', id: req.params.id });
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to delete product', error: error.message });
+  }
+};
+
+/**
  * POST /api/studio/:id/submit
  * Moves status from draft -> pending (awaiting admin approval; AI never publishes).
  */

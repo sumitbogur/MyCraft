@@ -87,3 +87,46 @@ exports.getDuplicateFlags = async (req, res) => {
     res.status(500).json({ message: 'Failed to load duplicate flags', error: error.message });
   }
 };
+
+/**
+ * GET /api/admin/products
+ * Lists all products across all statuses for admin management.
+ */
+exports.getAllProducts = async (req, res) => {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({ message: 'Database not connected' });
+  }
+
+  try {
+    const products = await Product.find()
+      .populate('artisanId', 'displayName state craft')
+      .sort({ createdAt: -1 });
+    res.json(products);
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to load products', error: error.message });
+  }
+};
+
+/**
+ * DELETE /api/admin/products/:id
+ * Authenticated admin deletes any product and its linked passport.
+ */
+exports.deleteProduct = async (req, res) => {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({ message: 'Database not connected' });
+  }
+
+  try {
+    const product = await Product.findById(req.params.id);
+    if (!product) {
+      return res.status(404).json({ message: 'Product not found' });
+    }
+
+    await Passport.deleteMany({ productId: product._id });
+    await product.deleteOne();
+
+    res.json({ message: 'Product deleted by admin', id: req.params.id });
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to delete product', error: error.message });
+  }
+};

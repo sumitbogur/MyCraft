@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { QRCodeSVG } from 'qrcode.react';
 import InteractiveHoverButton from '../components/ui/interactive-hover-button';
 import api from '../api/api';
 import { useAuthLang } from '../context/AuthLangContext';
@@ -165,11 +164,6 @@ function Verify() {
               <p className="text-xs text-muted">
                 Passport Code: <strong className="text-ink">{result.passport.code}</strong>
               </p>
-            </div>
-
-            <div className="flex flex-col items-center p-3 bg-cream border border-sand rounded-2xl">
-              <QRCodeSVG value={verifyUrl} size={88} bgColor="#FAF6F0" fgColor="#231F20" />
-              <span className="text-[10px] text-muted mt-1.5">Scan to verify</span>
             </div>
           </div>
 

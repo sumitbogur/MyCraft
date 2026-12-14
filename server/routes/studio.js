@@ -8,6 +8,7 @@ const {
   processCraft,
   regenerateStory,
   updateDraft,
+  deleteProduct,
   submitForApproval,
 } = require('../controllers/studioController');
 
@@ -21,6 +22,7 @@ router.post('/upload', upload.single('photo'), uploadCraft);
 router.post('/:id/process', processCraft);
 router.post('/:id/regenerate-story', regenerateStory);
 router.put('/:id', updateDraft);
+router.delete('/:id', deleteProduct);
 router.post('/:id/submit', submitForApproval);
 
 module.exports = router;

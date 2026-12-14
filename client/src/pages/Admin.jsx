@@ -8,6 +8,7 @@ function Admin() {
   const { user } = useAuth();
   const [pendingArtisans, setPendingArtisans] = useState([]);
   const [pendingProducts, setPendingProducts] = useState([]);
+  const [allProducts, setAllProducts] = useState([]);
   const [flags, setFlags] = useState([]);
   const [inquiries, setInquiries] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -18,15 +19,17 @@ function Admin() {
     setLoading(true);
     setError('');
     try {
-      const [pendingRes, flagsRes, bulkRes] = await Promise.all([
+      const [pendingRes, flagsRes, bulkRes, productsRes] = await Promise.all([
         api.get('/admin/pending'),
         api.get('/admin/flags'),
         api.get('/bulk'),
+        api.get('/admin/products'),
       ]);
       setPendingArtisans(pendingRes.data.artisans || []);
       setPendingProducts(pendingRes.data.products || []);
       setFlags(flagsRes.data || []);
       setInquiries(bulkRes.data || []);
+      setAllProducts(productsRes.data || []);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load admin data');
     } finally {
@@ -56,6 +59,19 @@ function Admin() {
       await loadAll();
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to update inquiry');
+    }
+  };
+
+  const handleDeleteProduct = async (productId, title) => {
+    if (!window.confirm(`Delete "${title}"? This cannot be undone.`)) return;
+    setMessage('');
+    setError('');
+    try {
+      const { data } = await api.delete(`/admin/products/${productId}`);
+      setMessage(data.message || 'Product deleted');
+      await loadAll();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to delete product');
     }
   };
 
@@ -163,7 +179,7 @@ function Admin() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <InteractiveHoverButton
                         type="button"
                         size="sm"
@@ -175,6 +191,12 @@ function Admin() {
                         size="sm"
                         onClick={() => handleDecision(prod._id, 'product', 'reject')}
                         text="Reject"
+                      />
+                      <InteractiveHoverButton
+                        type="button"
+                        size="sm"
+                        onClick={() => handleDeleteProduct(prod._id, prod.title)}
+                        text="Delete"
                       />
                     </div>
                   </div>
@@ -333,6 +355,55 @@ function Admin() {
                       <option value="in_production">in_production</option>
                       <option value="shipped">shipped</option>
                     </select>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* 5. All Added Products (Manage / Delete) */}
+          <section className="bg-white border border-sand rounded-3xl p-6 space-y-4">
+            <h2 className="font-serif text-xl font-bold text-ink">
+              All Products ({allProducts.length})
+            </h2>
+            {allProducts.length === 0 ? (
+              <p className="text-sm text-muted">No products found.</p>
+            ) : (
+              <div className="space-y-3">
+                {allProducts.map((prod) => (
+                  <div
+                    key={prod._id}
+                    className="p-4 rounded-2xl bg-cream border border-sand flex flex-wrap items-center justify-between gap-4"
+                  >
+                    <div className="flex items-center gap-4 min-w-0">
+                      <img
+                        src={prod.images?.ai || prod.images?.raw || '/images/cobalt-vase.jpg'}
+                        alt={prod.title}
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = '/images/cobalt-vase.jpg';
+                        }}
+                        className="w-14 h-14 rounded-xl object-cover border border-sand shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <h3 className="font-serif text-sm font-semibold text-ink truncate">
+                          {prod.title}
+                        </h3>
+                        <p className="text-xs text-muted truncate">
+                          By {prod.artisanId?.displayName || 'Artisan'} • ₹{prod.price?.total} •{' '}
+                          <span className="uppercase font-semibold text-terracotta">
+                            {prod.status}
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <InteractiveHoverButton
+                      type="button"
+                      size="sm"
+                      onClick={() => handleDeleteProduct(prod._id, prod.title)}
+                      text="Delete"
+                    />
                   </div>
                 ))}
               </div>

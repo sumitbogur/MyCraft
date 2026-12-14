@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { QRCodeSVG } from 'qrcode.react';
 import api from '../api/api';
 import { useCart } from '../context/CartContext';
 import { useAuthLang } from '../context/AuthLangContext';
@@ -192,7 +191,7 @@ function Product() {
             </Link>
           )}
 
-          {/* Digital Craft Passport QR */}
+          {/* Digital Craft Passport */}
           {product.passportCode && (
             <div className="flex items-center justify-between gap-4 bg-cream border border-sand rounded-2xl p-4">
               <div className="space-y-1">
@@ -207,12 +206,6 @@ function Product() {
                   {t.openVerify}
                 </Link>
               </div>
-              <QRCodeSVG
-                value={`${window.location.origin}/verify?code=${product.passportCode}`}
-                size={68}
-                bgColor="#FAF6F0"
-                fgColor="#231F20"
-              />
             </div>
           )}
         </div>

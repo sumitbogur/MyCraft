@@ -81,6 +81,17 @@ function Dashboard() {
     navigate('/auth/artisan/login', { replace: true });
   };
 
+  const handleDeleteProduct = async (productId, title) => {
+    if (!window.confirm(`Delete "${title}"? This cannot be undone.`)) return;
+    setError('');
+    try {
+      await api.delete(`/studio/${productId}`);
+      await loadDashboard();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to delete product.');
+    }
+  };
+
   const handleProfileSave = async (e) => {
     e.preventDefault();
     setProfileSavedMsg('');
@@ -406,6 +417,13 @@ function Dashboard() {
                                 </span>
                               </p>
                             </div>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteProduct(p._id, p.title)}
+                              className="px-3 py-1.5 rounded-xl border border-red-200 bg-white hover:bg-red-50 text-red-600 text-xs font-semibold shrink-0 transition"
+                            >
+                              Delete
+                            </button>
                           </div>
                         </SpotlightCard>
                       ))}

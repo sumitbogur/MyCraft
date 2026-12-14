@@ -186,7 +186,7 @@ const TRANSLATIONS = {
     // Verify, Bulk, Cart, About
     verifyTitle: 'Verify Craft Authenticity',
     verifySub:
-      'Enter a passport code or scan the QR code on the product tag to inspect its original raw photo, maker provenance, and cryptographic hash.',
+      'Enter a passport code to inspect its original raw photo, maker provenance, and cryptographic hash.',
     verifyBtn: 'Verify',
     bulkTitle: 'Bulk & Custom Order Portal',
     bulkSub:
@@ -423,7 +423,7 @@ const TRANSLATIONS = {
     // Verify, Bulk, Cart, About
     verifyTitle: 'ಕಲೆಯ ಅಸಲಿತನವನ್ನು ಪರಿಶೀಲಿಸಿ',
     verifySub:
-      'ಮೂಲ ಫೋಟೋ, ಕಲಾವಿದರ ವಿವರ ಮತ್ತು ಹ್ಯಾಶ್ ನೋಡಲು ಪಾಸ್‌ಪೋರ್ಟ್ ಕೋಡ್ ನಮೂದಿಸಿ ಅಥವಾ QR ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.',
+      'ಮೂಲ ಫೋಟೋ, ಕಲಾವಿದರ ವಿವರ ಮತ್ತು ಹ್ಯಾಶ್ ನೋಡಲು ಪಾಸ್‌ಪೋರ್ಟ್ ಕೋಡ್ ನಮೂದಿಸಿ.',
     verifyBtn: 'ಪರಿಶೀಲಿಸಿ',
     bulkTitle: 'ಬಲ್ಕ್ ಮತ್ತು ಕಸ್ಟಮ್ ಆರ್ಡರ್ ಪೋರ್ಟಲ್',
     bulkSub: 'ಕಾರ್ಯಾಗಾರದ ದೈನಂದಿನ ಸಾಮರ್ಥ್ಯದ ಆಧಾರದ ಮೇಲೆ ಸಮಯ ಮತ್ತು ಅಂದಾಜು ಬೆಲೆ ಪಡೆಯಿರಿ.',
@@ -659,7 +659,7 @@ const TRANSLATIONS = {
     // Verify, Bulk, Cart, About
     verifyTitle: 'शिल्प की प्रामाणिकता जांचें',
     verifySub:
-      'मूल फोटो, कारीगर का विवरण और हैश देखने के लिए पासपोर्ट कोड दर्ज करें या QR कोड स्कैन करें।',
+      'मूल फोटो, कारीगर का विवरण और हैश देखने के लिए पासपोर्ट कोड दर्ज करें।',
     verifyBtn: 'जांचें',
     bulkTitle: 'थोक और कस्टम ऑर्डर पोर्टल',
     bulkSub: 'कार्यशाला की दैनिक क्षमता के आधार पर समय और अनुमानित कीमत जानें।',
