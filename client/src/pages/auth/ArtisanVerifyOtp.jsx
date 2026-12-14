@@ -120,7 +120,7 @@ function ArtisanVerifyOtp() {
       if (data.needsProfileCompletion) {
         navigate('/artisan/complete-profile', { replace: true });
       } else {
-        navigate('/artisan/dashboard', { replace: true });
+        navigate('/', { replace: true });
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Verification failed.');

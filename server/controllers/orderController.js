@@ -22,6 +22,8 @@ exports.createOrder = async (req, res) => {
     }
 
     const orderItems = [];
+    const changedItems = [];
+    const updatedPrices = {};
     let totalAmount = 0;
 
     for (const item of items) {
@@ -30,9 +32,33 @@ exports.createOrder = async (req, res) => {
         return res.status(404).json({ message: `Product not found: ${item.productId}` });
       }
       const qty = Math.max(1, Number(item.qty) || 1);
-      const price = product.price.total;
-      orderItems.push({ productId: product._id, qty, price });
-      totalAmount += price * qty;
+      const dbPrice = Number(product.price.total);
+      updatedPrices[String(product._id)] = dbPrice;
+
+      if (
+        item.expectedPrice !== undefined &&
+        Number(item.expectedPrice) !== dbPrice
+      ) {
+        changedItems.push({
+          productId: String(product._id),
+          title: product.title,
+          oldPrice: Number(item.expectedPrice),
+          newPrice: dbPrice,
+        });
+      }
+
+      orderItems.push({ productId: product._id, qty, price: dbPrice });
+      totalAmount += dbPrice * qty;
+    }
+
+    if (changedItems.length > 0) {
+      return res.status(409).json({
+        priceChanged: true,
+        message: 'Price updated since you added items to your cart. Please review the new total before confirming.',
+        changedItems,
+        updatedPrices,
+        newTotal: totalAmount,
+      });
     }
 
     const order = await Order.create({

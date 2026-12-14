@@ -71,6 +71,37 @@ function Shop() {
     fetchProducts();
   }, [search, stateFilter, categoryFilter, occasionFilter, maxPrice]);
 
+  // Silent 60s live price refresh (paused when browser tab is hidden)
+  useEffect(() => {
+    const refreshPrices = async () => {
+      if (document.hidden) return;
+      try {
+        const params = {
+          search: search || undefined,
+          state: stateFilter !== 'All' ? stateFilter : undefined,
+          category: categoryFilter !== 'All' ? categoryFilter : undefined,
+          occasion: occasionFilter !== 'All' ? occasionFilter : undefined,
+          maxPrice,
+        };
+        const { data } = await api.get('/products', { params });
+        if (!Array.isArray(data)) return;
+        const priceMap = new Map(data.map((p) => [p._id || p.id, p.price]));
+        setProducts((prev) =>
+          prev.map((item) => {
+            const latestPrice = priceMap.get(item._id || item.id);
+            if (!latestPrice || latestPrice.total === item.price?.total) return item;
+            return { ...item, price: latestPrice };
+          })
+        );
+      } catch {
+        // Ignore background refresh errors silently
+      }
+    };
+
+    const timer = setInterval(refreshPrices, 60000);
+    return () => clearInterval(timer);
+  }, [search, stateFilter, categoryFilter, occasionFilter, maxPrice]);
+
   const states = ['All', 'Rajasthan', 'Bihar', 'Karnataka', 'Gujarat'];
   const categories = ['All', 'Home Decor', 'Wall Art', 'Toys & Gifts', 'Textiles', 'Dining & Kitchen'];
   const occasions = ['All', 'Housewarming', 'Wedding', 'Festive', 'Corporate Gift'];

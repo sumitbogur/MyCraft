@@ -7,7 +7,7 @@ import { useAuthLang } from '../context/AuthLangContext';
 import InteractiveHoverButton from '../components/ui/interactive-hover-button';
 
 function Cart() {
-  const { items, updateQty, removeFromCart, clearCart, cartTotal } = useCart();
+  const { items, updateQty, removeFromCart, clearCart, syncPrices, cartTotal } = useCart();
   const { user } = useAuth();
   const { t } = useAuthLang();
 
@@ -21,6 +21,7 @@ function Cart() {
   });
   const [orders, setOrders] = useState([]);
   const [placedOrder, setPlacedOrder] = useState(null);
+  const [priceNotice, setPriceNotice] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -44,11 +45,12 @@ function Cart() {
   const handleCheckout = async (e) => {
     e.preventDefault();
     setError('');
+    setPriceNotice('');
     setSubmitting(true);
 
     try {
       const payload = {
-        items: items.map((i) => ({ productId: i.id, qty: i.qty })),
+        items: items.map((i) => ({ productId: i.id, qty: i.qty, expectedPrice: i.price })),
         address,
       };
       const { data } = await api.post('/orders', payload);
@@ -56,10 +58,17 @@ function Cart() {
       clearCart();
       await loadOrders();
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          'Could not place order. Make sure you are logged in and MongoDB is connected.'
-      );
+      if (err.response?.status === 409 && err.response?.data?.priceChanged) {
+        syncPrices(err.response.data.updatedPrices);
+        setPriceNotice(
+          `${t.cartPriceUpdatedMsg} (₹${Number(err.response.data.newTotal).toLocaleString('en-IN')})`
+        );
+      } else {
+        setError(
+          err.response?.data?.message ||
+            'Could not place order. Make sure you are logged in and MongoDB is connected.'
+        );
+      }
     } finally {
       setSubmitting(false);
     }
@@ -92,6 +101,12 @@ function Cart() {
             Order ID: <strong>{placedOrder._id}</strong> • Total:{' '}
             <strong>₹{placedOrder.totalAmount.toLocaleString('en-IN')}</strong>
           </p>
+        </div>
+      )}
+
+      {priceNotice && (
+        <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-sm text-amber-900 font-medium">
+          {priceNotice}
         </div>
       )}
 

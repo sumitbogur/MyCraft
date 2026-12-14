@@ -1,7 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
+import api from '../api/api';
 import { useAuthLang } from '../context/AuthLangContext';
+import { isVoiceGuidanceEnabled, speakText, stopSpeaking } from '../utils/voiceGuidance';
 
-const STEPS = ['photo', 'craft', 'materials', 'price'];
+const STEPS = ['photo', 'voice', 'craft', 'price'];
+const MAX_RECORD_SEC = 60;
+
+const SUPPORTED_MIME_TYPES = [
+  'audio/webm;codecs=opus',
+  'audio/webm',
+  'audio/mp4',
+];
+
+function pickSupportedMimeType() {
+  if (typeof MediaRecorder === 'undefined') return '';
+  return SUPPORTED_MIME_TYPES.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+}
+
+function formatSec(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const mins = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${mins}:${String(rem).padStart(2, '0')}`;
+}
 
 const Arrow = ({ dir = 'right' }) => (
   <svg
@@ -27,6 +48,8 @@ export default function StudioUploadWizard({
   onGenerate,
   loading = false,
   defaultRegion = 'Rajasthan',
+  defaultDistrict = '',
+  defaultVillage = '',
 }) {
   const { t, lang } = useAuthLang();
   const [step, setStep] = useState(0);
@@ -34,10 +57,31 @@ export default function StudioUploadWizard({
   const [dragging, setDragging] = useState(false);
   const [preview, setPreview] = useState('');
   const fileRef = useRef(null);
+
+  // Voice recording state machine: idle | recording | recorded | converting | done | error
+  const [voiceState, setVoiceState] = useState('idle');
+  const [voiceLang, setVoiceLang] = useState(lang || 'en');
+  const [voiceError, setVoiceError] = useState('');
+  const [elapsedSec, setElapsedSec] = useState(0);
+  const [recordedSec, setRecordedSec] = useState(0);
+  const [audioBlob, setAudioBlob] = useState(null);
+  const [audioUrl, setAudioUrl] = useState('');
+
+  const mediaRecorderRef = useRef(null);
+  const streamRef = useRef(null);
+  const chunksRef = useRef([]);
+  const timerRef = useRef(null);
+  const elapsedRef = useRef(0);
+
   const [values, setValues] = useState({
     photo: null,
     craft: '',
+    village: defaultVillage,
+    taluk: '',
+    district: defaultDistrict,
+    state: defaultRegion,
     region: defaultRegion,
+    pincode: '',
     materials: '',
     note: '',
     materialCost: 200,
@@ -47,11 +91,58 @@ export default function StudioUploadWizard({
 
   const set = (key, val) => setValues((v) => ({ ...v, [key]: val }));
 
+  // Clean up preview URL
   useEffect(() => {
     return () => {
       if (preview) URL.revokeObjectURL(preview);
     };
   }, [preview]);
+
+  // Clean up audio URL & active microphone stream on unmount
+  useEffect(() => {
+    return () => {
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+    };
+  }, [audioUrl]);
+
+  useEffect(() => {
+    return () => {
+      clearInterval(timerRef.current);
+      streamRef.current?.getTracks().forEach((tr) => tr.stop());
+      stopSpeaking();
+    };
+  }, []);
+
+  const speakCurrentStep = () => {
+    const stepPrompts = {
+      en: [
+        'Step 1. Upload or drag and drop a clear photo of your handmade craft.',
+        'Step 2. Speak naturally using the microphone, or type a short note about what you made.',
+        'Step 3. Enter the craft name, materials, and your village, taluk, district, state, and pincode.',
+        'Step 4. Enter material cost, labour hours, and weight, then click Generate with AI.',
+      ],
+      kn: [
+        'ಹಂತ 1. ನಿಮ್ಮ ಕರಕುಶಲ ವಸ್ತುವಿನ ಸ್ಪಷ್ಟ ಫೋಟೋವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.',
+        'ಹಂತ 2. ಮೈಕ್ರೊಫೋನ್ ಬಳಸಿ ಮಾತನಾಡಿ ಅಥವಾ ನೀವು ತಯಾರಿಸಿದ ಕಲಾಕೃತಿಯ ಬಗ್ಗೆ ಟಿಪ್ಪಣಿ ಬರೆಯಿರಿ.',
+        'ಹಂತ 3. ಕಲೆಯ ಹೆಸರು, ಸಾಮಗ್ರಿಗಳು ಮತ್ತು ನಿಮ್ಮ ಗ್ರಾಮ, ತಾಲೂಕು, ಜಿಲ್ಲೆ, ರಾಜ್ಯ ಮತ್ತು ಪಿನ್‌ಕೋಡ್ ನಮೂದಿಸಿ.',
+        'ಹಂತ 4. ಸಾಮಗ್ರಿ ವೆಚ್ಚ, ಶ್ರಮದ ಗಂಟೆಗಳು ಮತ್ತು ತೂಕವನ್ನು ನಮೂದಿಸಿ, ನಂತರ AI ಮೂಲಕ ರಚಿಸಿ ಕ್ಲಿಕ್ ಮಾಡಿ.',
+      ],
+      hi: [
+        'चरण 1. अपने हस्तशिल्प की एक साफ़ फ़ोटो अपलोड करें।',
+        'चरण 2. माइक से बोलें या अपने शिल्प के बारे में छोटा नोट टाइप करें।',
+        'चरण 3. शिल्प का नाम, सामग्री और अपना गाँव, तालुक, जिला, राज्य व पिनकोड दर्ज करें।',
+        'चरण 4. सामग्री लागत, श्रम घंटे और वजन भरें, फिर AI से तैयार करें पर क्लिक करें।',
+      ],
+    };
+    const msg = (stepPrompts[lang] || stepPrompts.en)[step];
+    if (msg) speakText(msg, lang);
+  };
+
+  useEffect(() => {
+    if (isVoiceGuidanceEnabled()) {
+      speakCurrentStep();
+    }
+  }, [step, lang]);
 
   const acceptFile = (file) => {
     if (!file) return;
@@ -69,6 +160,149 @@ export default function StudioUploadWizard({
     e.preventDefault();
     setDragging(false);
     acceptFile(e.dataTransfer.files?.[0]);
+  };
+
+  const stopRecording = () => {
+    clearInterval(timerRef.current);
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      mediaRecorderRef.current.stop();
+    }
+    streamRef.current?.getTracks().forEach((tr) => tr.stop());
+    streamRef.current = null;
+  };
+
+  const startRecording = async () => {
+    stopSpeaking();
+    setVoiceError('');
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      setVoiceState('error');
+      setVoiceError(t.voiceNoMic);
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+
+      const mimeType = pickSupportedMimeType();
+      const recorder = mimeType
+        ? new MediaRecorder(stream, { mimeType })
+        : new MediaRecorder(stream);
+
+      chunksRef.current = [];
+      elapsedRef.current = 0;
+      setElapsedSec(0);
+      setRecordedSec(0);
+
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) {
+          chunksRef.current.push(e.data);
+        }
+      };
+
+      recorder.onstop = () => {
+        clearInterval(timerRef.current);
+        const finalType = mimeType || recorder.mimeType || 'audio/webm';
+        const blob = new Blob(chunksRef.current, { type: finalType });
+        const dur = elapsedRef.current;
+
+        if (!blob.size || blob.size < 500 || dur < 1) {
+          setAudioBlob(null);
+          setAudioUrl('');
+          setVoiceState('error');
+          setVoiceError(t.voiceTooShort);
+          return;
+        }
+
+        const nextUrl = URL.createObjectURL(blob);
+        setAudioBlob(blob);
+        setAudioUrl(nextUrl);
+        setRecordedSec(dur);
+        setVoiceState('recorded');
+      };
+
+      mediaRecorderRef.current = recorder;
+      recorder.start(250);
+      setVoiceState('recording');
+
+      timerRef.current = setInterval(() => {
+        elapsedRef.current += 1;
+        setElapsedSec(elapsedRef.current);
+        if (elapsedRef.current >= MAX_RECORD_SEC) {
+          stopRecording();
+        }
+      }, 1000);
+    } catch (err) {
+      streamRef.current?.getTracks().forEach((tr) => tr.stop());
+      streamRef.current = null;
+      setVoiceState('error');
+      const name = err?.name || '';
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+        setVoiceError(t.voicePermDenied);
+      } else {
+        setVoiceError(t.voiceNoMic);
+      }
+    }
+  };
+
+  const resetRecording = () => {
+    stopRecording();
+    if (audioUrl) URL.revokeObjectURL(audioUrl);
+    chunksRef.current = [];
+    setAudioBlob(null);
+    setAudioUrl('');
+    setElapsedSec(0);
+    setRecordedSec(0);
+    setVoiceError('');
+    setVoiceState('idle');
+  };
+
+  // Workaround for Chrome WebM blobs reporting Infinity duration
+  const handleAudioMetadata = (e) => {
+    const audio = e.currentTarget;
+    if (audio.duration === Infinity) {
+      audio.currentTime = 1e101;
+      audio.ontimeupdate = () => {
+        audio.ontimeupdate = null;
+        audio.currentTime = 0;
+      };
+    }
+  };
+
+  const handleConvertSpeech = async () => {
+    if (!audioBlob) return;
+    setVoiceError('');
+    setVoiceState('converting');
+
+    try {
+      const ext = audioBlob.type.includes('mp4') ? 'mp4' : 'webm';
+      const formData = new FormData();
+      formData.append('audio', audioBlob, `voice-note.${ext}`);
+      formData.append('language', voiceLang);
+
+      const { data } = await api.post('/studio/transcribe', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+
+      const text = (data?.transcript || '').trim();
+      if (!text) {
+        setVoiceState('error');
+        setVoiceError(t.voiceConvertError);
+        return;
+      }
+
+      if (values.note.trim()) {
+        if (window.confirm(t.voiceAppendConfirm)) {
+          set('note', `${values.note.trim()} ${text}`);
+        }
+      } else {
+        set('note', text);
+      }
+      setVoiceState('done');
+    } catch (err) {
+      setVoiceState('error');
+      setVoiceError(err.response?.data?.message || t.voiceConvertError);
+    }
   };
 
   const next = () => {
@@ -122,7 +356,18 @@ export default function StudioUploadWizard({
             />
           ))}
         </div>
-        <span className="text-sm text-muted">{stepLabel}</span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={speakCurrentStep}
+            aria-label="Read step aloud"
+            title="Read step aloud"
+            className="w-8 h-8 rounded-full border border-sand bg-cream hover:bg-sand/60 flex items-center justify-center text-xs transition"
+          >
+            🔊
+          </button>
+          <span className="text-sm text-muted">{stepLabel}</span>
+        </div>
       </div>
 
       {/* STEP 1: Photo drop box with preview */}
@@ -191,9 +436,162 @@ export default function StudioUploadWizard({
         </div>
       )}
 
-      {/* STEP 2: Craft + Region */}
-      {STEPS[step] === 'craft' && (
+      {/* STEP 2: Artisan Information Input (Voice Recording + Manual Typing) */}
+      {STEPS[step] === 'voice' && (
         <div className="space-y-4">
+          <div className="rounded-2xl border border-sand bg-cream/70 p-4 space-y-3">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-bold text-ink leading-snug">
+                  {t.voiceSectionTitle}
+                </h3>
+                <p className="text-xs text-muted mt-0.5 leading-relaxed">
+                  {t.voiceSectionSub}
+                </p>
+              </div>
+
+              {/* Spoken language selector */}
+              <div
+                className="inline-flex flex-wrap gap-1 rounded-full border border-sand bg-white p-1"
+                role="group"
+                aria-label="Voice language"
+              >
+                {[
+                  { code: 'auto', label: t.voiceLangAuto },
+                  { code: 'en', label: 'EN' },
+                  { code: 'kn', label: 'ಕನ್ನಡ' },
+                  { code: 'hi', label: 'हिन्दी' },
+                ].map((opt) => (
+                  <button
+                    key={opt.code}
+                    type="button"
+                    onClick={() => setVoiceLang(opt.code)}
+                    className={`px-2.5 py-1 rounded-full text-xs font-semibold transition ${
+                      voiceLang === opt.code
+                        ? 'bg-terracotta text-white'
+                        : 'text-ink/75 hover:text-terracotta'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Live status line */}
+            <div aria-live="polite" className="text-xs font-medium">
+              {voiceState === 'recording' && (
+                <div className="flex items-center gap-2 text-red-600">
+                  <span className="inline-block w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse" />
+                  <span>
+                    {t.voiceRecordingStatus} ({formatSec(elapsedSec)} / 1:00)
+                  </span>
+                </div>
+              )}
+              {voiceState === 'recorded' && (
+                <p className="text-forest">
+                  {t.voiceReadyStatus} ({formatSec(recordedSec)})
+                </p>
+              )}
+              {voiceState === 'done' && (
+                <p className="text-forest leading-relaxed">{t.voiceDoneStatus}</p>
+              )}
+              {voiceState === 'error' && voiceError && (
+                <p role="alert" className="text-red-600 leading-relaxed">
+                  {voiceError}
+                </p>
+              )}
+            </div>
+
+            {/* Audio preview player */}
+            {audioUrl && voiceState !== 'recording' && (
+              <div className="flex flex-wrap items-center gap-3 bg-white border border-sand rounded-xl p-2.5">
+                <audio
+                  controls
+                  src={audioUrl}
+                  onLoadedMetadata={handleAudioMetadata}
+                  className="flex-1 min-w-[200px] h-10"
+                />
+                <span className="text-xs font-semibold text-muted px-2">
+                  {formatSec(recordedSec)}
+                </span>
+              </div>
+            )}
+
+            {/* Voice controls */}
+            <div className="flex flex-wrap gap-2.5">
+              {voiceState === 'idle' || voiceState === 'error' ? (
+                <button
+                  type="button"
+                  onClick={startRecording}
+                  aria-label={t.voiceStartBtn}
+                  className="inline-flex items-center gap-2 rounded-full bg-terracotta hover:bg-terracotta-dark px-5 py-2.5 text-xs sm:text-sm font-semibold text-white min-h-[44px] transition"
+                >
+                  🎙 {t.voiceStartBtn}
+                </button>
+              ) : voiceState === 'recording' ? (
+                <button
+                  type="button"
+                  onClick={stopRecording}
+                  aria-label={t.voiceStopBtn}
+                  className="inline-flex items-center gap-2 rounded-full bg-red-600 hover:bg-red-700 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white min-h-[44px] transition"
+                >
+                  ■ {t.voiceStopBtn} ({formatSec(elapsedSec)})
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleConvertSpeech}
+                    disabled={voiceState === 'converting'}
+                    aria-label={t.voiceConvertBtn}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#1F4E46] hover:bg-[#163B35] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white min-h-[44px] disabled:opacity-60 transition"
+                  >
+                    ✨{' '}
+                    {voiceState === 'converting'
+                      ? t.voiceConvertingBtn
+                      : t.voiceConvertBtn}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={resetRecording}
+                    disabled={voiceState === 'converting'}
+                    aria-label={t.voiceRerecordBtn}
+                    className="inline-flex items-center gap-2 rounded-full border border-sand bg-white hover:bg-cream px-4 py-2.5 text-xs sm:text-sm font-semibold text-ink min-h-[44px] disabled:opacity-60 transition"
+                  >
+                    ↻ {t.voiceRerecordBtn}
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* Method A: Manual typing / Editable transcript */}
+          <div>
+            <label className="mb-1 block text-sm font-medium text-ink leading-snug">
+              {t.voiceNoteLabel}
+            </label>
+            <textarea
+              rows={4}
+              className={`${inputClass} leading-relaxed`}
+              value={values.note}
+              placeholder={t.wizardNoteHint}
+              onChange={(e) => set('note', e.target.value)}
+            />
+            <p className="mt-1.5 text-xs text-muted leading-relaxed">
+              {voiceState === 'done'
+                ? t.voiceCheckHint
+                : !values.note.trim()
+                ? t.voiceOptionalHint
+                : t.voiceCheckHint}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* STEP 3: Craft + Location + Materials */}
+      {STEPS[step] === 'craft' && (
+        <div className="space-y-3.5">
           <div>
             <label className="mb-1 block text-sm font-medium text-ink">
               {t.studioCraftLabel}
@@ -206,23 +604,7 @@ export default function StudioUploadWizard({
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-ink">
-              {t.studioRegionLabel}
-            </label>
-            <input
-              className={inputClass}
-              value={values.region}
-              onChange={(e) => set('region', e.target.value)}
-            />
-          </div>
-        </div>
-      )}
-
-      {/* STEP 3: Materials + Note */}
-      {STEPS[step] === 'materials' && (
-        <div className="space-y-4">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-ink">
+            <label className="mb-1 block text-xs sm:text-sm font-medium text-ink">
               {t.studioMaterialsLabel}
             </label>
             <input
@@ -232,16 +614,69 @@ export default function StudioUploadWizard({
               onChange={(e) => set('materials', e.target.value)}
             />
           </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="mb-1 block text-xs sm:text-sm font-medium text-ink">
+                {t.studioVillageLabel}
+              </label>
+              <input
+                className={inputClass}
+                value={values.village}
+                placeholder="e.g. Channapatna"
+                onChange={(e) => set('village', e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs sm:text-sm font-medium text-ink">
+                {t.studioTalukLabel}
+              </label>
+              <input
+                className={inputClass}
+                value={values.taluk}
+                placeholder="e.g. Channapatna Taluk"
+                onChange={(e) => set('taluk', e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs sm:text-sm font-medium text-ink">
+                {t.studioDistrictLabel}
+              </label>
+              <input
+                className={inputClass}
+                value={values.district}
+                placeholder="e.g. Ramanagara"
+                onChange={(e) => set('district', e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs sm:text-sm font-medium text-ink">
+                {t.studioRegionLabel}
+              </label>
+              <input
+                className={inputClass}
+                value={values.state}
+                placeholder="e.g. Karnataka"
+                onChange={(e) => {
+                  set('state', e.target.value);
+                  set('region', e.target.value);
+                }}
+              />
+            </div>
+          </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-ink">
-              {t.studioNoteLabel}
+            <label className="mb-1 block text-xs sm:text-sm font-medium text-ink">
+              {t.studioPincodeLabel}
             </label>
-            <textarea
-              rows={4}
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
               className={inputClass}
-              value={values.note}
-              placeholder={t.wizardNoteHint}
-              onChange={(e) => set('note', e.target.value)}
+              value={values.pincode}
+              placeholder="e.g. 562160"
+              onChange={(e) =>
+                set('pincode', e.target.value.replace(/\D/g, '').slice(0, 6))
+              }
             />
           </div>
         </div>
@@ -303,7 +738,7 @@ export default function StudioUploadWizard({
           type="button"
           onClick={back}
           disabled={step === 0}
-          className="flex items-center gap-2 rounded-full border border-[#E5B9A0] px-5 py-2.5 text-sm font-medium text-ink hover:bg-cream disabled:opacity-40 transition"
+          className="flex items-center gap-2 rounded-full border border-[#E5B9A0] px-5 py-2.5 text-sm font-medium text-ink hover:bg-cream disabled:opacity-40 transition min-h-[44px]"
         >
           <Arrow dir="left" /> {t.back}
         </button>
@@ -312,7 +747,7 @@ export default function StudioUploadWizard({
           <button
             type="submit"
             disabled={loading}
-            className="flex flex-1 items-center justify-center gap-2 rounded-full bg-terracotta hover:bg-terracotta-dark px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60 transition"
+            className="flex flex-1 items-center justify-center gap-2 rounded-full bg-terracotta hover:bg-terracotta-dark px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60 transition min-h-[44px]"
           >
             {loading ? t.studioGeneratingBtn : t.studioGenerateBtn}
           </button>
@@ -320,7 +755,7 @@ export default function StudioUploadWizard({
           <button
             type="button"
             onClick={next}
-            className="flex items-center gap-2 rounded-full bg-terracotta hover:bg-terracotta-dark px-6 py-2.5 text-sm font-semibold text-white transition"
+            className="flex items-center gap-2 rounded-full bg-terracotta hover:bg-terracotta-dark px-6 py-2.5 text-sm font-semibold text-white transition min-h-[44px]"
           >
             {t.wizardNext} <Arrow />
           </button>

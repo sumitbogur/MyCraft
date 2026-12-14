@@ -4,30 +4,36 @@ const Artisan = require('../models/Artisan');
 const Product = require('../models/Product');
 const Passport = require('../models/Passport');
 const aiService = require('../services/aiService');
-const { suggestPrice } = require('../services/pricingService');
+const { suggestPrice, recordPriceHistory } = require('../services/pricingService');
 const { createPassportForProduct, computePhotoHash } = require('../services/passportService');
 
 // Simple in-memory rate limiter: max 10 AI calls per artisan per hour
 const AI_RATE_LIMIT = 10;
+const TRANSCRIBE_RATE_LIMIT = 15;
 const AI_WINDOW_MS = 60 * 60 * 1000;
 const aiUsageByUser = new Map();
+const transcribeUsageByUser = new Map();
 
-function checkAiRateLimit(userId) {
+function checkRateLimit(store, limit, userId) {
   const key = String(userId);
   const now = Date.now();
-  const timestamps = (aiUsageByUser.get(key) || []).filter((ts) => now - ts < AI_WINDOW_MS);
+  const timestamps = (store.get(key) || []).filter((ts) => now - ts < AI_WINDOW_MS);
 
-  if (timestamps.length >= AI_RATE_LIMIT) {
+  if (timestamps.length >= limit) {
     const oldest = timestamps[0];
     const msLeft = Math.max(1000, AI_WINDOW_MS - (now - oldest));
     const minsLeft = Math.ceil(msLeft / 60000);
-    aiUsageByUser.set(key, timestamps);
+    store.set(key, timestamps);
     return { allowed: false, minsLeft, retryAfterSeconds: Math.ceil(msLeft / 1000) };
   }
 
   timestamps.push(now);
-  aiUsageByUser.set(key, timestamps);
+  store.set(key, timestamps);
   return { allowed: true };
+}
+
+function checkAiRateLimit(userId) {
+  return checkRateLimit(aiUsageByUser, AI_RATE_LIMIT, userId);
 }
 
 function buildAiCacheHash({ rawUrl, craft, region, note, materials }) {
@@ -73,6 +79,53 @@ exports.getMyProducts = async (req, res) => {
     res.json(products);
   } catch (error) {
     res.status(500).json({ message: 'Failed to load your crafts', error: error.message });
+  }
+};
+
+/**
+ * POST /api/studio/transcribe
+ * Transcribes an artisan's short voice clip (max 10 MB) in en/kn/hi/auto.
+ * Keeps no audio file on disk and caches nothing.
+ */
+exports.transcribeVoice = async (req, res) => {
+  try {
+    if (!req.file || !req.file.buffer?.length) {
+      return res.status(400).json({ message: 'Audio file is required' });
+    }
+
+    const rateCheck = checkRateLimit(transcribeUsageByUser, TRANSCRIBE_RATE_LIMIT, req.user.id);
+    if (!rateCheck.allowed) {
+      return res.status(429).json({
+        message: `Voice transcription limit reached (${TRANSCRIBE_RATE_LIMIT} calls/hour). Please try again in ${rateCheck.minsLeft} minute(s).`,
+        retryAfterSeconds: rateCheck.retryAfterSeconds,
+      });
+    }
+
+    const language = req.body.language || 'auto';
+    const result = await aiService.transcribeAudio({
+      buffer: req.file.buffer,
+      mimeType: req.file.mimetype,
+      language,
+    });
+
+    if (result.source !== 'gemini' || !result.transcript) {
+      return res.status(503).json({
+        message: result.aiError || 'Voice to text is unavailable right now, please type your note',
+        source: 'fallback',
+        aiError: result.aiError || 'Transcription unavailable',
+      });
+    }
+
+    res.json({
+      transcript: result.transcript,
+      language: result.language,
+      source: result.source,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: 'Voice to text is unavailable right now, please type your note',
+      error: error.message,
+    });
   }
 };
 
@@ -146,6 +199,11 @@ exports.processCraft = async (req, res) => {
       note = product.story?.en || '',
       craft: craftInput = '',
       region: regionInput = '',
+      village: villageInput = '',
+      taluk: talukInput = '',
+      district: districtInput = '',
+      state: stateInput = '',
+      pincode: pincodeInput = '',
       materials: materialsInput = '',
       materialCost = 200,
       labourHours = 4,
@@ -153,10 +211,16 @@ exports.processCraft = async (req, res) => {
       weightKg = 0.5,
     } = req.body;
 
+    const effectiveState = (stateInput || regionInput || artisan.state || 'India').trim();
+    const fullRegion = [villageInput, talukInput, districtInput, effectiveState]
+      .map((s) => String(s || '').trim())
+      .filter(Boolean)
+      .join(', ');
+
     const cacheHash = buildAiCacheHash({
       rawUrl: product.images.raw,
       craft: craftInput,
-      region: regionInput,
+      region: `${fullRegion}|${pincodeInput}`,
       note,
       materials: materialsInput,
     });
@@ -198,7 +262,7 @@ exports.processCraft = async (req, res) => {
     const details = await aiService.extractDetails({
       note,
       craftHint: craftInput.trim(),
-      stateHint: regionInput || artisan.state,
+      stateHint: effectiveState,
       rawUrl: product.images.raw,
     });
 
@@ -209,12 +273,13 @@ exports.processCraft = async (req, res) => {
       : details.materials;
 
     const finalCraft = craftInput.trim() || details.detectedCraft || details.craft || 'Handmade Craft';
-    const finalRegion = regionInput.trim() || details.state || artisan.state || 'India';
+    const finalRegion = effectiveState || details.state || 'India';
+    const copyRegion = fullRegion || finalRegion;
 
     // 3. Write trilingual listing copy (en / kn / hi) grounded in photo + note
     const copy = await aiService.generateListingCopy({
       craft: craftInput.trim() || details.detectedCraft || '',
-      region: finalRegion,
+      region: copyRegion,
       note,
       materials: parsedMaterials,
       rawUrl: product.images.raw,
@@ -232,6 +297,7 @@ exports.processCraft = async (req, res) => {
       labourHours: hours ?? labourHours,
       weightKg,
       craft: finalCraft,
+      excludeProductId: product._id,
     });
 
     // Update product draft with AI suggestions (artisan still reviews & sets final price!)
@@ -241,6 +307,13 @@ exports.processCraft = async (req, res) => {
     product.category = details.category;
     product.occasion = details.occasion;
     product.state = finalRegion;
+    product.location = {
+      village: String(villageInput || '').trim(),
+      taluk: String(talukInput || '').trim(),
+      district: String(districtInput || '').trim(),
+      state: finalRegion,
+      pincode: String(pincodeInput || '').trim(),
+    };
     product.materials = parsedMaterials;
     product.story = {
       en: copy.story.en,
@@ -261,6 +334,7 @@ exports.processCraft = async (req, res) => {
     const passport = await createPassportForProduct({ product, artisan });
     product.passportCode = passport.code;
     await product.save();
+    await recordPriceHistory({ product, changedBy: 'ai_suggestion' });
 
     res.json({
       product,
@@ -418,6 +492,9 @@ exports.updateDraft = async (req, res) => {
     }
 
     await product.save();
+    if (priceOverrides || finalPrice) {
+      await recordPriceHistory({ product, changedBy: 'artisan' });
+    }
     res.json(product);
   } catch (error) {
     res.status(500).json({ message: 'Failed to update draft', error: error.message });

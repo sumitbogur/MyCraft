@@ -69,3 +69,25 @@ exports.getProductById = async (req, res) => {
     res.status(400).json({ message: 'Invalid product ID', error: error.message });
   }
 };
+
+/**
+ * GET /api/products/:id/price-history
+ * Public price history for a product (oldest -> newest, limit 50).
+ */
+exports.getPriceHistory = async (req, res) => {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({ message: 'Database not connected' });
+  }
+
+  try {
+    const PriceHistory = require('../models/PriceHistory');
+    const history = await PriceHistory.find({ productId: req.params.id })
+      .sort({ createdAt: 1 })
+      .limit(50)
+      .select('total artisanShare changedBy createdAt');
+
+    res.json(history);
+  } catch (error) {
+    res.status(400).json({ message: 'Failed to load price history', error: error.message });
+  }
+};

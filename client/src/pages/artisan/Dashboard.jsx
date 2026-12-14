@@ -5,6 +5,12 @@ import { useAuth } from '../../context/AuthContext';
 import { useAuthLang } from '../../context/AuthLangContext';
 import LanguageSelector from '../../components/auth/LanguageSelector';
 import { SpotlightCard } from '../../components/ui/spotlight-card';
+import {
+  isVoiceGuidanceEnabled,
+  setVoiceGuidanceEnabled,
+  speakText,
+  stopSpeaking,
+} from '../../utils/voiceGuidance';
 
 const SIDEBAR_ITEMS = [
   { id: 'overview', label: 'Overview' },
@@ -33,7 +39,7 @@ function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [editingProfile, setEditingProfile] = useState(false);
-  const [voiceGuidance, setVoiceGuidance] = useState(true);
+  const [voiceGuidance, setVoiceGuidance] = useState(() => isVoiceGuidanceEnabled());
   const [helplineNote, setHelplineNote] = useState(false);
 
   // Editable profile form inside My Profile tab
@@ -119,6 +125,60 @@ function Dashboard() {
 
   const artisanDisplayName =
     artisan?.displayName || dashboard?.user?.name || user?.name || 'Artisan';
+
+  const toggleVoiceGuidance = () => {
+    setVoiceGuidance((prev) => {
+      const next = !prev;
+      setVoiceGuidanceEnabled(next);
+      if (next) {
+        const msg =
+          lang === 'kn'
+            ? 'ಧ್ವನಿ ಮಾರ್ಗದರ್ಶನ ಆನ್ ಆಗಿದೆ.'
+            : lang === 'hi'
+            ? 'वॉइस गाइडेंस चालू है।'
+            : 'Voice guidance is now on.';
+        speakText(msg, lang);
+      }
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (!voiceGuidance || loading) return;
+    const prompts = {
+      en: {
+        overview: `Overview. You have ${stats.totalProducts} products and ${stats.totalOrders} orders.`,
+        products: `My Products. Showing ${products.length} crafts.`,
+        'add-product': 'Add New Product. Tap the card to open AI Studio and upload your craft photo.',
+        orders: `Orders. You have ${orders.length} orders.`,
+        bulk: `Bulk Inquiries. You have ${bulkInquiries.length} inquiries.`,
+        passports: `My Craft Passports. ${passports.length} passports issued.`,
+        profile: 'Profile and Help. Manage your artisan details, language, and voice guidance.',
+      },
+      kn: {
+        overview: `ಅವಲೋಕನ. ನಿಮ್ಮ ಬಳಿ ${stats.totalProducts} ಕಲಾಕೃತಿಗಳು ಮತ್ತು ${stats.totalOrders} ಆರ್ಡರ್‌ಗಳಿವೆ.`,
+        products: `ನನ್ನ ಕಲಾಕೃತಿಗಳು. ಒಟ್ಟು ${products.length} ಕಲಾಕೃತಿಗಳು.`,
+        'add-product': 'ಹೊಸ ಕಲಾಕೃತಿ ಸೇರಿಸಿ. AI ಸ್ಟುಡಿಯೋ ತೆರೆಯಲು ಕಾರ್ಡ್ ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ.',
+        orders: `ಆರ್ಡರ್‌ಗಳು. ಒಟ್ಟು ${orders.length} ಆರ್ಡರ್‌ಗಳಿವೆ.`,
+        bulk: `ಬಲ್ಕ್ ವಿಚಾರಣೆಗಳು. ${bulkInquiries.length} ವಿಚಾರಣೆಗಳಿವೆ.`,
+        passports: `ನನ್ನ ಕ್ರಾಫ್ಟ್ ಪಾಸ್‌ಪೋರ್ಟ್. ${passports.length} ಪಾಸ್‌ಪೋರ್ಟ್‌ಗಳು.`,
+        profile: 'ಪ್ರೊಫೈಲ್ ಮತ್ತು ಸಹಾಯ. ಭಾಷೆ ಮತ್ತು ಧ್ವನಿ ಮಾರ್ಗದರ್ಶನವನ್ನು ಬದಲಾಯಿಸಿ.',
+      },
+      hi: {
+        overview: `सारांश। आपके पास ${stats.totalProducts} उत्पाद और ${stats.totalOrders} ऑर्डर हैं।`,
+        products: `मेरे उत्पाद। कुल ${products.length} शिल्प दिखाए जा रहे हैं।`,
+        'add-product': 'नया उत्पाद जोड़ें। AI स्टूडियो खोलने के लिए कार्ड पर टैप करें।',
+        orders: `ऑर्डर। आपके पास ${orders.length} ऑर्डर हैं।`,
+        bulk: `थोक पूछताछ। ${bulkInquiries.length} पूछताछ उपलब्ध हैं।`,
+        passports: `मेरा क्राफ्ट पासपोर्ट। ${passports.length} पासपोर्ट जारी किए गए हैं।`,
+        profile: 'प्रोफ़ाइल और सहायता। अपनी भाषा और वॉइस गाइडेंस यहाँ बदलें।',
+      },
+    };
+    const msg = (prompts[lang] || prompts.en)[activeTab];
+    if (msg) speakText(msg, lang);
+  }, [activeTab, voiceGuidance, loading, lang]);
+
+  useEffect(() => () => stopSpeaking(), []);
 
   const selectTab = (id) => {
     setActiveTab(id);
@@ -610,7 +670,7 @@ function Dashboard() {
                       <LanguageSelector />
                       <button
                         type="button"
-                        onClick={() => setVoiceGuidance((v) => !v)}
+                        onClick={toggleVoiceGuidance}
                         aria-label="Toggle voice guidance"
                         className={`w-9 h-9 rounded-full flex items-center justify-center text-sm transition ${
                           voiceGuidance
@@ -820,7 +880,7 @@ function Dashboard() {
                       </div>
                       <button
                         type="button"
-                        onClick={() => setVoiceGuidance((v) => !v)}
+                        onClick={toggleVoiceGuidance}
                         className={`px-3.5 py-1 rounded-full text-xs font-semibold transition ${
                           voiceGuidance
                             ? 'bg-forest/15 text-forest'

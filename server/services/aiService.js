@@ -9,7 +9,7 @@ const sharp = require('sharp');
  * - AI NEVER publishes a product, sets isGI, or locks the final price.
  */
 
-const GEMINI_MODELS = ['gemini-flash-latest', 'gemini-3-flash-preview'];
+const GEMINI_MODELS = ['gemini-3-flash-preview', 'gemini-flash-latest', 'gemini-3.1-flash-lite-preview'];
 const getApiKey = () => (process.env.GEMINI_API_KEY || process.env.AI_API_KEY || '').trim();
 const isMockMode = () => !getApiKey();
 
@@ -22,7 +22,7 @@ function sanitizeText(str = '') {
 }
 
 /**
- * Helper: call Gemini generateContent API with text and optional local image.
+ * Helper: call Gemini generateContent API with text and optional resized local image.
  */
 async function callGemini(prompt, rawUrl = null) {
   const apiKey = getApiKey();
@@ -31,32 +31,49 @@ async function callGemini(prompt, rawUrl = null) {
   if (rawUrl && rawUrl.startsWith('/uploads/')) {
     const filePath = path.join(__dirname, '..', rawUrl);
     if (fs.existsSync(filePath)) {
-      const ext = path.extname(filePath).toLowerCase();
-      const mimeType = ext === '.png' ? 'image/png' : 'image/jpeg';
-      const data = fs.readFileSync(filePath).toString('base64');
-      parts.push({ inlineData: { mimeType, data } });
+      try {
+        const resizedBuf = await sharp(filePath)
+          .rotate()
+          .resize({ width: 768, height: 768, fit: 'inside', withoutEnlargement: true })
+          .jpeg({ quality: 78 })
+          .toBuffer();
+        parts.push({ inlineData: { mimeType: 'image/jpeg', data: resizedBuf.toString('base64') } });
+      } catch {
+        const ext = path.extname(filePath).toLowerCase();
+        const mimeType = ext === '.png' ? 'image/png' : 'image/jpeg';
+        const data = fs.readFileSync(filePath).toString('base64');
+        parts.push({ inlineData: { mimeType, data } });
+      }
     }
   }
 
   let lastError = null;
   for (const model of GEMINI_MODELS) {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts }],
-        generationConfig: { temperature: 0.4 },
-      }),
-    });
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(20000),
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: {
+            temperature: 0.4,
+            responseMimeType: 'application/json',
+          },
+        }),
+      });
 
-    if (res.ok) {
-      const json = await res.json();
-      return json.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      if (res.ok) {
+        const json = await res.json();
+        return json.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      }
+
+      const errText = await res.text();
+      lastError = new Error(`Gemini API ${res.status} (${model}): ${errText}`);
+    } catch (err) {
+      lastError = err;
     }
-
-    const errText = await res.text();
-    lastError = new Error(`Gemini API ${res.status} (${model}): ${errText}`);
   }
 
   throw lastError;
@@ -346,6 +363,99 @@ function applyPriceOverrides(currentPrice = {}, overrides = {}) {
   };
 }
 
+/**
+ * Step 6: Transcribe artisan voice audio faithfully in the spoken language via Gemini.
+ * Never returns fake template text on failure.
+ */
+async function transcribeAudio({ buffer, mimeType = 'audio/webm', language = 'auto' }) {
+  if (!buffer || !buffer.length) {
+    return {
+      transcript: '',
+      language,
+      source: 'fallback',
+      aiError: 'Audio recording was empty.',
+    };
+  }
+
+  if (isMockMode()) {
+    return {
+      transcript: '',
+      language,
+      source: 'fallback',
+      aiError: 'Voice to text is unavailable right now, please type your note',
+    };
+  }
+
+  const cleanMime = String(mimeType || 'audio/webm').split(';')[0].trim() || 'audio/webm';
+  const langInstruction =
+    language === 'kn'
+      ? 'The speaker is speaking Kannada. Transcribe faithfully in Kannada script.'
+      : language === 'hi'
+      ? 'The speaker is speaking Hindi. Transcribe faithfully in Devanagari script.'
+      : language === 'en'
+      ? 'The speaker is speaking English. Transcribe faithfully in English.'
+      : 'Auto-detect the spoken language (Kannada in Kannada script, Hindi in Devanagari, or English in English) and transcribe faithfully.';
+
+  const prompt = `Transcribe this short artisan voice recording about their handmade craft.
+${langInstruction}
+
+Rules:
+- Transcribe word-for-word as spoken. Do NOT translate, summarise, embellish, or add any facts.
+- Never mention "GI tagged" or "Geographical Indication".
+- Return ONLY valid JSON: { "transcript": "...", "language": "en | kn | hi" }`;
+
+  const apiKey = getApiKey();
+  const parts = [
+    { text: prompt },
+    { inlineData: { mimeType: cleanMime, data: buffer.toString('base64') } },
+  ];
+
+  let lastError = null;
+  for (const model of GEMINI_MODELS) {
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(25000),
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: {
+            temperature: 0.1,
+            responseMimeType: 'application/json',
+          },
+        }),
+      });
+
+      if (res.ok) {
+        const json = await res.json();
+        const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const parsed = parseJsonResponse(rawText);
+        if (parsed?.transcript) {
+          return {
+            transcript: sanitizeText(parsed.transcript),
+            language: parsed.language || language,
+            source: 'gemini',
+          };
+        }
+      } else {
+        const errText = await res.text();
+        lastError = new Error(`Gemini API ${res.status} (${model}): ${errText}`);
+      }
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  console.warn('Gemini transcribeAudio failed:', lastError?.message);
+  return {
+    transcript: '',
+    language,
+    source: 'fallback',
+    aiError: 'Voice to text is unavailable right now, please type your note',
+  };
+}
+
 module.exports = {
   isMockMode,
   cleanPhoto,
@@ -354,4 +464,5 @@ module.exports = {
   generateListingCopy,
   suggestPrice,
   applyPriceOverrides,
+  transcribeAudio,
 };

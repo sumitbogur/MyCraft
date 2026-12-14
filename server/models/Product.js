@@ -28,6 +28,13 @@ const productSchema = new mongoose.Schema(
     occasion: { type: String, default: 'Festive', trim: true },
     craft: { type: String, required: true, trim: true },
     state: { type: String, required: true, trim: true },
+    location: {
+      village: { type: String, default: '' },
+      taluk: { type: String, default: '' },
+      district: { type: String, default: '' },
+      state: { type: String, default: '' },
+      pincode: { type: String, default: '' },
+    },
     isGI: { type: Boolean, default: false },
     materials: [{ type: String }],
     images: {

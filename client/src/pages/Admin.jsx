@@ -9,6 +9,7 @@ function Admin() {
   const [pendingArtisans, setPendingArtisans] = useState([]);
   const [pendingProducts, setPendingProducts] = useState([]);
   const [allProducts, setAllProducts] = useState([]);
+  const [priceChanges, setPriceChanges] = useState([]);
   const [flags, setFlags] = useState([]);
   const [inquiries, setInquiries] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -19,17 +20,19 @@ function Admin() {
     setLoading(true);
     setError('');
     try {
-      const [pendingRes, flagsRes, bulkRes, productsRes] = await Promise.all([
+      const [pendingRes, flagsRes, bulkRes, productsRes, priceRes] = await Promise.all([
         api.get('/admin/pending'),
         api.get('/admin/flags'),
         api.get('/bulk'),
         api.get('/admin/products'),
+        api.get('/admin/price-history').catch(() => ({ data: [] })),
       ]);
       setPendingArtisans(pendingRes.data.artisans || []);
       setPendingProducts(pendingRes.data.products || []);
       setFlags(flagsRes.data || []);
       setInquiries(bulkRes.data || []);
       setAllProducts(productsRes.data || []);
+      setPriceChanges(Array.isArray(priceRes.data) ? priceRes.data : []);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to load admin data');
     } finally {
@@ -406,6 +409,53 @@ function Admin() {
                     />
                   </div>
                 ))}
+              </div>
+            )}
+          </section>
+
+          {/* 6. Recent Price Changes (Read-only) */}
+          <section className="bg-white border border-sand rounded-3xl p-6 space-y-4">
+            <h2 className="font-serif text-xl font-bold text-ink">
+              Recent Price Changes ({priceChanges.length})
+            </h2>
+            {priceChanges.length === 0 ? (
+              <p className="text-sm text-muted">No price history recorded yet.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-sand text-muted uppercase">
+                      <th className="py-2 pr-3">Product</th>
+                      <th className="py-2 pr-3">Old Price</th>
+                      <th className="py-2 pr-3">New Price</th>
+                      <th className="py-2 pr-3">Changed By</th>
+                      <th className="py-2">Date</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-sand/60">
+                    {priceChanges.map((row) => (
+                      <tr key={row._id}>
+                        <td className="py-2.5 pr-3 font-semibold text-ink">
+                          {row.productTitle}
+                        </td>
+                        <td className="py-2.5 pr-3 text-muted">
+                          {row.oldPrice !== null
+                            ? `₹${Number(row.oldPrice).toLocaleString('en-IN')}`
+                            : 'Initial'}
+                        </td>
+                        <td className="py-2.5 pr-3 font-semibold text-terracotta">
+                          ₹{Number(row.newPrice).toLocaleString('en-IN')}
+                        </td>
+                        <td className="py-2.5 pr-3 uppercase text-[11px] font-semibold text-indigo">
+                          {row.changedBy}
+                        </td>
+                        <td className="py-2.5 text-muted">
+                          {new Date(row.createdAt).toLocaleDateString('en-IN')}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             )}
           </section>

@@ -7,6 +7,8 @@ const {
   getDuplicateFlags,
   getAllProducts,
   deleteProduct,
+  updateProductPrice,
+  getRecentPriceHistory,
 } = require('../controllers/adminController');
 
 const router = express.Router();
@@ -18,6 +20,8 @@ router.get('/pending', getPending);
 router.put('/approve/:id', approveItem);
 router.get('/flags', getDuplicateFlags);
 router.get('/products', getAllProducts);
+router.put('/products/:id/price', updateProductPrice);
 router.delete('/products/:id', deleteProduct);
+router.get('/price-history', getRecentPriceHistory);
 
 module.exports = router;

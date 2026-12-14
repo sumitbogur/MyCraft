@@ -35,7 +35,7 @@ function BuyerLogin() {
 
   useEffect(() => {
     if (user?.role === 'buyer') {
-      navigate('/buyer/dashboard', { replace: true });
+      navigate('/', { replace: true });
     }
   }, [user, navigate]);
 
@@ -144,7 +144,7 @@ function BuyerLogin() {
 
     try {
       await verifyBuyerOtp(otpSentTo.mobileNumber, otp);
-      navigate('/buyer/dashboard', { replace: true });
+      navigate('/', { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Verification failed.');
     } finally {
@@ -185,7 +185,7 @@ function BuyerLogin() {
     setVerifying(true);
     try {
       await demoBuyerLogin();
-      navigate('/buyer/dashboard', { replace: true });
+      navigate('/', { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Demo customer login failed.');
     } finally {

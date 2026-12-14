@@ -12,6 +12,7 @@ const verifyRoutes = require('./routes/verify');
 const orderRoutes = require('./routes/orders');
 const bulkRoutes = require('./routes/bulk');
 const adminRoutes = require('./routes/admin');
+const pricingRoutes = require('./routes/pricing');
 
 // Load environment variables from server/.env
 dotenv.config();
@@ -35,6 +36,7 @@ app.use('/api/verify', verifyRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/bulk', bulkRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/pricing', pricingRoutes);
 
 // Health check endpoint (Step 1)
 app.get('/api/health', (req, res) => {

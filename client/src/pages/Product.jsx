@@ -15,23 +15,57 @@ function Product() {
   const [lang, setLang] = useState(siteLang || 'en');
   const [added, setAdded] = useState(false);
   const [product, setProduct] = useState(null);
+  const [priceHistory, setPriceHistory] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const loadProduct = async () => {
       setLoading(true);
       try {
-        const { data } = await api.get(`/products/${id}`);
+        const [{ data }, histRes] = await Promise.all([
+          api.get(`/products/${id}`),
+          api.get(`/products/${id}/price-history`).catch(() => ({ data: [] })),
+        ]);
         setProduct(data);
+        setPriceHistory(Array.isArray(histRes.data) ? histRes.data : []);
       } catch {
         // Fallback to mock data if DB isn't connected or using mock id
         const fallback = mockProducts.find((p) => p.id === id) || null;
         setProduct(fallback);
+        setPriceHistory([]);
       } finally {
         setLoading(false);
       }
     };
     loadProduct();
+  }, [id]);
+
+  // Silent 60s live price refresh (paused when browser tab is hidden)
+  useEffect(() => {
+    const refreshPrice = async () => {
+      if (document.hidden) return;
+      try {
+        const [{ data }, histRes] = await Promise.all([
+          api.get(`/products/${id}`),
+          api.get(`/products/${id}/price-history`).catch(() => ({ data: [] })),
+        ]);
+        if (data?.price) {
+          setProduct((prev) =>
+            prev && prev.price?.total !== data.price.total
+              ? { ...prev, price: data.price }
+              : prev
+          );
+        }
+        if (Array.isArray(histRes.data)) {
+          setPriceHistory(histRes.data);
+        }
+      } catch {
+        // Ignore background refresh errors
+      }
+    };
+
+    const timer = setInterval(refreshPrice, 60000);
+    return () => clearInterval(timer);
   }, [id]);
 
   if (loading) {
@@ -111,13 +145,20 @@ function Product() {
           <div className="bg-white border border-sand rounded-2xl p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold text-ink">{t.craftStory}</h2>
-              <div className="flex gap-1.5">
+              <div className="flex flex-wrap gap-1.5">
                 <InteractiveHoverButton
                   type="button"
                   size="sm"
                   active={lang === 'en'}
                   onClick={() => setLang('en')}
                   text="English"
+                />
+                <InteractiveHoverButton
+                  type="button"
+                  size="sm"
+                  active={lang === 'kn'}
+                  onClick={() => setLang('kn')}
+                  text="ಕನ್ನಡ"
                 />
                 <InteractiveHoverButton
                   type="button"
@@ -129,8 +170,16 @@ function Product() {
               </div>
             </div>
             <p className="font-serif text-base text-ink leading-relaxed">
-              {product.story[lang] || product.story.en}
+              {lang === 'kn'
+                ? product.story?.kn || product.story?.local || product.story?.en
+                : product.story?.[lang] || product.story?.en}
             </p>
+            {(product.careInstructions?.[lang] || product.careInstructions?.en) && (
+              <p className="text-xs text-muted bg-cream border border-sand rounded-xl p-3 leading-relaxed">
+                <strong className="text-ink">{t.studioCareLabel}: </strong>
+                {product.careInstructions?.[lang] || product.careInstructions?.en}
+              </p>
+            )}
             <div className="flex flex-wrap gap-2 pt-1">
               {product.materials.map((mat) => (
                 <span
@@ -145,6 +194,74 @@ function Product() {
 
           {/* Price breakdown */}
           <PriceBar price={product.price} />
+
+          {/* Price Over Time Chart */}
+          <div className="bg-white border border-sand rounded-2xl p-4 space-y-2">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-ink">
+              {t.priceHistoryTitle}
+            </h3>
+            {priceHistory.length <= 1 ? (
+              <p className="text-xs text-muted">{t.noPriceChangesYet}</p>
+            ) : (
+              (() => {
+                const totals = priceHistory.map((h) => Number(h.total) || 0);
+                const minP = Math.min(...totals);
+                const maxP = Math.max(...totals);
+                const span = Math.max(1, maxP - minP);
+                const w = 280;
+                const h = 72;
+                const pad = 10;
+                const pts = priceHistory.map((pt, idx) => {
+                  const x =
+                    pad +
+                    (idx / (priceHistory.length - 1)) * (w - pad * 2);
+                  const y =
+                    h - pad - ((Number(pt.total) - minP) / span) * (h - pad * 2);
+                  return { x, y, total: pt.total, date: pt.createdAt };
+                });
+                const poly = pts.map((p) => `${p.x},${p.y}`).join(' ');
+
+                return (
+                  <div className="space-y-1.5">
+                    <svg
+                      viewBox={`0 0 ${w} ${h}`}
+                      className="w-full h-20 overflow-visible"
+                      role="img"
+                      aria-label={t.priceHistoryTitle}
+                    >
+                      <polyline
+                        fill="none"
+                        stroke="#C05621"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        points={poly}
+                      />
+                      {pts.map((p, idx) => (
+                        <circle
+                          key={idx}
+                          cx={p.x}
+                          cy={p.y}
+                          r="3.5"
+                          fill="#FAF6F0"
+                          stroke="#C05621"
+                          strokeWidth="2"
+                        />
+                      ))}
+                    </svg>
+                    <div className="flex justify-between text-[11px] text-muted">
+                      <span>₹{minP.toLocaleString('en-IN')}</span>
+                      <span>
+                        {new Date(pts[0].date).toLocaleDateString('en-IN')} →{' '}
+                        {new Date(pts[pts.length - 1].date).toLocaleDateString('en-IN')}
+                      </span>
+                      <span>₹{maxP.toLocaleString('en-IN')}</span>
+                    </div>
+                  </div>
+                );
+              })()
+            )}
+          </div>
 
           {/* Add to Cart */}
           <div className="flex flex-wrap items-center gap-3">

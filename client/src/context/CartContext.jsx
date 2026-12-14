@@ -52,6 +52,15 @@ export function CartProvider({ children }) {
 
   const clearCart = () => setItems([]);
 
+  const syncPrices = (updatedPrices = {}) => {
+    setItems((prev) =>
+      prev.map((item) => {
+        const nextPrice = updatedPrices[item.id];
+        return nextPrice !== undefined ? { ...item, price: Number(nextPrice) } : item;
+      })
+    );
+  };
+
   const cartCount = items.reduce((sum, i) => sum + i.qty, 0);
   const cartTotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
 
@@ -63,6 +72,7 @@ export function CartProvider({ children }) {
         updateQty,
         removeFromCart,
         clearCart,
+        syncPrices,
         cartCount,
         cartTotal,
       }}

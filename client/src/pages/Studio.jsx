@@ -26,7 +26,7 @@ function Studio() {
   const [sources, setSources] = useState({ copy: 'fallback', price: 'fallback' });
   const [mockMode, setMockMode] = useState(true);
   const [reusedCache, setReusedCache] = useState(false);
-  const [marketAvg, setMarketAvg] = useState(null);
+  const [marketStats, setMarketStats] = useState(null);
   const [editedFields, setEditedFields] = useState({ copy: false, price: false, craft: false });
   const [confirmedCraft, setConfirmedCraft] = useState('');
   const [regenerating, setRegenerating] = useState(false);
@@ -103,7 +103,12 @@ function Studio() {
     const {
       photo,
       craft: wizardCraft = '',
+      village: wizardVillage = '',
+      taluk: wizardTaluk = '',
+      district: wizardDistrict = '',
+      state: wizardState = '',
       region: wizardRegion = '',
+      pincode: wizardPincode = '',
       materials: wizardMaterials = '',
       note: wizardNote = '',
       materialCost: wizardCost = 200,
@@ -116,7 +121,11 @@ function Studio() {
       return;
     }
 
-    setRegion(wizardRegion);
+    const effectiveRegion = [wizardVillage, wizardTaluk, wizardDistrict, wizardState || wizardRegion]
+      .map((s) => String(s || '').trim())
+      .filter(Boolean)
+      .join(', ');
+    setRegion(effectiveRegion || wizardState || wizardRegion);
     setMaterialsInput(wizardMaterials);
     setNote(wizardNote);
     setBusy(true);
@@ -135,7 +144,12 @@ function Studio() {
       const processRes = await api.post(`/studio/${targetId}/process`, {
         note: wizardNote,
         craft: wizardCraft,
-        region: wizardRegion,
+        region: wizardState || wizardRegion,
+        village: wizardVillage,
+        taluk: wizardTaluk,
+        district: wizardDistrict,
+        state: wizardState || wizardRegion,
+        pincode: wizardPincode,
         materials: wizardMaterials,
         materialCost: Number(wizardCost),
         labourHours: Number(wizardHours),
@@ -149,7 +163,7 @@ function Studio() {
       populateReview(processRes.data.product, processRes.data.sources, initialDetected);
       setMockMode(processRes.data.mockMode);
       setReusedCache(Boolean(processRes.data.reusedCache));
-      setMarketAvg(processRes.data.priceSuggestion?.marketAvg ?? null);
+      setMarketStats(processRes.data.priceSuggestion?.market || null);
       setMessage(
         processRes.data.reusedCache
           ? t.studioReusedCache
@@ -281,7 +295,7 @@ function Studio() {
           </div>
         )}
 
-        <div className="grid gap-8 lg:grid-cols-2 items-start">
+        <div className="max-w-3xl mx-auto space-y-8">
           {/* Step 1 & 2: Step-by-step Upload Wizard */}
           <SpotlightCard
             color="rgba(192, 86, 33, 0.12)"
@@ -295,33 +309,29 @@ function Studio() {
               <StudioUploadWizard
                 loading={busy}
                 defaultRegion={artisan?.state || 'Rajasthan'}
+                defaultDistrict={artisan?.district || ''}
+                defaultVillage={artisan?.village || ''}
                 onGenerate={handleGenerate}
               />
             </div>
           </SpotlightCard>
 
-          {/* Step 3 & 4: Review AI Draft, Edit & Submit */}
-          <SpotlightCard
-            color="rgba(192, 86, 33, 0.12)"
-            size={360}
-            className="bg-white border-sand rounded-3xl p-6 space-y-5 shadow-sm"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-serif text-xl font-bold text-ink leading-snug">
-                {t.studioStep2Title}
-              </h2>
-              {draft && (
+          {/* Step 3 & 4: Review AI Draft, Edit & Submit (shown below Step 1 after Generate with AI) */}
+          {draft && (
+            <SpotlightCard
+              color="rgba(192, 86, 33, 0.12)"
+              size={360}
+              className="bg-white border-sand rounded-3xl p-6 space-y-5 shadow-sm"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-serif text-xl font-bold text-ink leading-snug">
+                  {t.studioStep2Title}
+                </h2>
                 <span className="text-xs font-semibold uppercase px-2.5 py-1 rounded-full bg-cream border border-sand text-ink">
                   {draft.status}
                 </span>
-              )}
-            </div>
+              </div>
 
-            {!draft ? (
-              <p className="text-sm text-muted py-12 text-center leading-relaxed">
-                {t.studioEmptyState}
-              </p>
-            ) : (
               <div className="space-y-4">
                 {/* Raw vs AI Photos */}
                 <div className="grid grid-cols-2 gap-3">
@@ -463,9 +473,11 @@ function Studio() {
                       {priceBadge}
                     </span>
                   </div>
-                  {marketAvg > 0 && (
+                  {marketStats?.count >= 3 && marketStats?.avg > 0 && (
                     <p className="text-xs text-forest font-medium leading-relaxed">
-                      {t.studioMarketAvgPrefix} ₹{Number(marketAvg).toLocaleString('en-IN')}
+                      {t.studioMarketAvgPrefix} ₹{Number(marketStats.avg).toLocaleString('en-IN')} (₹
+                      {Number(marketStats.min).toLocaleString('en-IN')} to ₹
+                      {Number(marketStats.max).toLocaleString('en-IN')})
                     </p>
                   )}
                   <div className="grid grid-cols-2 gap-2.5 text-xs">
@@ -525,8 +537,8 @@ function Studio() {
                   />
                 </div>
               </div>
-            )}
-          </SpotlightCard>
+            </SpotlightCard>
+          )}
         </div>
 
         {/* Artisan's Existing Uploads */}

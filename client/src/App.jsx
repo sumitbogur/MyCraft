@@ -5,6 +5,7 @@ import { CartProvider } from './context/CartContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
+import ArtisanVoiceGuide from './components/ArtisanVoiceGuide';
 import Home from './pages/Home';
 import Shop from './pages/Shop';
 import CraftStories from './pages/CraftStories';
@@ -35,6 +36,7 @@ function AppShell() {
 
   return (
     <div className={`min-h-screen flex flex-col bg-cream text-ink ${!isAuthPage ? 'pb-20 md:pb-0' : ''}`}>
+      <ArtisanVoiceGuide />
       {!isAuthPage && <Navbar />}
       <main className="flex-1">
             <Routes>

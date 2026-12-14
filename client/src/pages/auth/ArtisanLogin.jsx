@@ -41,7 +41,7 @@ function ArtisanLogin() {
       if (artisan && !artisan.profileCompleted && (!artisan.displayName || !artisan.craft)) {
         navigate('/artisan/complete-profile', { replace: true });
       } else {
-        navigate('/artisan/dashboard', { replace: true });
+        navigate('/', { replace: true });
       }
     }
   }, [user, artisan, navigate]);
@@ -155,7 +155,7 @@ function ArtisanLogin() {
       if (data.needsProfileCompletion) {
         navigate('/artisan/complete-profile', { replace: true });
       } else {
-        navigate('/artisan/dashboard', { replace: true });
+        navigate('/', { replace: true });
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Verification failed.');
@@ -197,7 +197,7 @@ function ArtisanLogin() {
     setVerifying(true);
     try {
       await demoArtisanLogin();
-      navigate('/artisan/dashboard', { replace: true });
+      navigate('/', { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Demo artisan login failed.');
     } finally {
