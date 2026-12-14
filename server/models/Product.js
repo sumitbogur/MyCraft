@@ -8,10 +8,21 @@ const productSchema = new mongoose.Schema(
   {
     artisanId: { type: mongoose.Schema.Types.ObjectId, ref: 'Artisan', required: true },
     title: { type: String, required: true, trim: true },
+    titleI18n: {
+      en: { type: String, default: '' },
+      kn: { type: String, default: '' },
+      hi: { type: String, default: '' },
+    },
     story: {
       en: { type: String, default: '' },
+      kn: { type: String, default: '' },
       hi: { type: String, default: '' },
       local: { type: String, default: '' },
+    },
+    careInstructions: {
+      en: { type: String, default: '' },
+      kn: { type: String, default: '' },
+      hi: { type: String, default: '' },
     },
     category: { type: String, required: true, trim: true },
     occasion: { type: String, default: 'Festive', trim: true },
@@ -30,6 +41,11 @@ const productSchema = new mongoose.Schema(
       material: { type: Number, default: 0 },
       packaging: { type: Number, default: 0 },
       platformFee: { type: Number, default: 0 },
+      suggested: { type: Boolean, default: true },
+    },
+    aiSource: {
+      copy: { type: String, default: 'fallback' },
+      price: { type: String, default: 'fallback' },
     },
     status: {
       type: String,

@@ -23,6 +23,8 @@ import ArtisanVerifyOtp from './pages/auth/ArtisanVerifyOtp';
 import ArtisanRegister from './pages/auth/ArtisanRegister';
 import BuyerLogin from './pages/auth/BuyerLogin';
 import BuyerRegister from './pages/auth/BuyerRegister';
+import AdminLogin from './pages/auth/AdminLogin';
+import AdminRegister from './pages/auth/AdminRegister';
 import CompleteProfile from './pages/artisan/CompleteProfile';
 import ArtisanDashboard from './pages/artisan/Dashboard';
 import BuyerDashboard from './pages/buyer/Dashboard';
@@ -46,13 +48,15 @@ function AppShell() {
               <Route path="/verify/:code" element={<Verify />} />
               <Route path="/bulk" element={<Bulk />} />
               <Route path="/cart" element={<Cart />} />
-              <Route path="/login" element={<Login />} />
+              <Route path="/login" element={<Navigate to="/auth/admin/login" replace />} />
               <Route path="/auth/role-selection" element={<RoleSelection />} />
               <Route path="/auth/artisan/login" element={<ArtisanLogin />} />
               <Route path="/auth/artisan/verify-otp" element={<ArtisanVerifyOtp />} />
               <Route path="/auth/artisan/register" element={<ArtisanRegister />} />
               <Route path="/auth/buyer/login" element={<BuyerLogin />} />
               <Route path="/auth/buyer/register" element={<BuyerRegister />} />
+              <Route path="/auth/admin/login" element={<AdminLogin />} />
+              <Route path="/auth/admin/register" element={<AdminRegister />} />
               <Route
                 path="/artisan/complete-profile"
                 element={

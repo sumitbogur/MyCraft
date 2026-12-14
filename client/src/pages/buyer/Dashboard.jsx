@@ -83,7 +83,7 @@ function BuyerDashboard() {
         {/* Mobile sidebar toggle */}
         <div className="lg:hidden flex items-center justify-between bg-white border border-sand rounded-2xl p-3">
           <span className="font-serif font-bold text-ink text-sm">
-            Buyer Dashboard
+            Customer Dashboard
           </span>
           <button
             type="button"
@@ -106,7 +106,7 @@ function BuyerDashboard() {
             </div>
             <div className="min-w-0">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-terracotta">
-                Buyer Workspace
+                Customer Workspace
               </p>
               <p className="font-serif font-bold text-sm text-ink truncate">
                 {buyerName}
@@ -372,7 +372,7 @@ function BuyerDashboard() {
                           <h3 className="font-serif text-lg font-bold text-ink truncate">
                             {buyerName}
                           </h3>
-                          <p className="text-xs text-muted">Verified Buyer</p>
+                          <p className="text-xs text-muted">Verified Customer</p>
                           <p className="text-xs text-muted mt-0.5 truncate">
                             {user?.mobileNumber || user?.email}
                           </p>

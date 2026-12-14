@@ -6,6 +6,7 @@ const {
   getMyProducts,
   uploadCraft,
   processCraft,
+  regenerateStory,
   updateDraft,
   submitForApproval,
 } = require('../controllers/studioController');
@@ -18,6 +19,7 @@ router.use(auth, requireRole('artisan'));
 router.get('/mine', getMyProducts);
 router.post('/upload', upload.single('photo'), uploadCraft);
 router.post('/:id/process', processCraft);
+router.post('/:id/regenerate-story', regenerateStory);
 router.put('/:id', updateDraft);
 router.post('/:id/submit', submitForApproval);
 

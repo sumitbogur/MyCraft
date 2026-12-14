@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import InteractiveHoverButton from '../components/ui/interactive-hover-button';
+import { SpotlightCard } from '../components/ui/spotlight-card';
 
 function Admin() {
   const { user } = useAuth();
@@ -83,30 +84,30 @@ function Admin() {
 
       {/* Summary Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="bg-white border border-sand rounded-2xl p-5">
+        <SpotlightCard color="rgba(192, 86, 33, 0.14)" size={260} className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition">
           <p className="text-xs text-muted">Pending Products</p>
           <p className="font-serif text-3xl font-bold text-terracotta mt-1">
             {pendingProducts.length}
           </p>
-        </div>
-        <div className="bg-white border border-sand rounded-2xl p-5">
+        </SpotlightCard>
+        <SpotlightCard color="rgba(192, 86, 33, 0.14)" size={260} className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition">
           <p className="text-xs text-muted">Pending Artisans</p>
           <p className="font-serif text-3xl font-bold text-indigo mt-1">
             {pendingArtisans.length}
           </p>
-        </div>
-        <div className="bg-white border border-sand rounded-2xl p-5">
+        </SpotlightCard>
+        <SpotlightCard color="rgba(192, 86, 33, 0.14)" size={260} className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition">
           <p className="text-xs text-muted">Duplicate Photo Flags</p>
           <p className="font-serif text-3xl font-bold text-red-600 mt-1">
             {flags.length}
           </p>
-        </div>
-        <div className="bg-white border border-sand rounded-2xl p-5">
+        </SpotlightCard>
+        <SpotlightCard color="rgba(192, 86, 33, 0.14)" size={260} className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition">
           <p className="text-xs text-muted">Bulk Inquiries</p>
           <p className="font-serif text-3xl font-bold text-forest mt-1">
             {inquiries.length}
           </p>
-        </div>
+        </SpotlightCard>
       </div>
 
       {message && (
@@ -234,14 +235,14 @@ function Admin() {
                       </p>
                     </div>
                     {flag.productId?._id && flag.productId?.status !== 'rejected' && (
-                      <button
+                      <InteractiveHoverButton
+                        type="button"
+                        size="sm"
                         onClick={() =>
                           handleDecision(flag.productId._id, 'product', 'reject')
                         }
-                        className="px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-semibold"
-                      >
-                        Reject Duplicate
-                      </button>
+                        text="Reject Duplicate"
+                      />
                     )}
                   </div>
                 ))}

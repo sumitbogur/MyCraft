@@ -13,7 +13,7 @@ function Product() {
   const { id } = useParams();
   const { addToCart } = useCart();
   const { t, lang: siteLang } = useAuthLang();
-  const [lang, setLang] = useState(siteLang === 'hi' ? 'hi' : 'en');
+  const [lang, setLang] = useState(siteLang || 'en');
   const [added, setAdded] = useState(false);
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -100,8 +100,8 @@ function Product() {
               </span>
             </div>
 
-            <h1 className="font-serif text-3xl font-bold text-ink">
-              {product.title}
+            <h1 className="font-serif text-3xl font-bold text-ink leading-snug">
+              {product.titleI18n?.[lang] || product.titleI18n?.en || product.title}
             </h1>
             <p className="text-2xl font-bold text-ink">
               ₹{product.price.total.toLocaleString('en-IN')}

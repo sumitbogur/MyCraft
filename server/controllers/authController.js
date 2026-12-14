@@ -32,7 +32,7 @@ exports.register = async (req, res) => {
       return res.status(409).json({ message: 'Email is already registered' });
     }
 
-    const safeRole = role === 'artisan' ? 'artisan' : 'buyer';
+    const safeRole = ['artisan', 'admin', 'buyer'].includes(role) ? role : 'buyer';
     const passwordHash = await bcrypt.hash(password, 10);
 
     const user = await User.create({

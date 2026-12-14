@@ -1,27 +1,18 @@
 const Product = require('../models/Product');
+const { suggestPrice: computeSuggestedPrice } = require('./aiService');
 
 /**
- * Suggests a fair price range using:
- *   materials + (labourHours * hourlyRate) + packaging + platformOverhead
- * and compares with similar live products in MongoDB.
+ * Delegates price calculation to aiService.suggestPrice (single source of truth)
+ * and enriches with average live market price from MongoDB when available.
  */
 async function suggestPrice({
   materialCost = 200,
   labourHours = 4,
-  hourlyRate = 180,
-  packaging = 100,
+  weightKg = 0.5,
   craft = '',
 }) {
-  const mat = Number(materialCost) || 200;
-  const hours = Number(labourHours) || 4;
-  const pack = Number(packaging) || 100;
+  const result = computeSuggestedPrice({ materialCost, labourHours, weightKg });
 
-  const artisanShare = Math.round(hours * hourlyRate);
-  const subtotal = mat + artisanShare + pack;
-  const platformFee = Math.round(subtotal * 0.08);
-  const recommendedTotal = subtotal + platformFee;
-
-  // Check average price of similar craft in DB if available
   let marketAvg = null;
   if (craft) {
     const similar = await Product.find({ craft, status: 'live' }).select('price.total');
@@ -32,17 +23,8 @@ async function suggestPrice({
   }
 
   return {
-    suggestedMin: Math.round(recommendedTotal * 0.9),
-    suggestedMax: Math.round(recommendedTotal * 1.15),
-    recommendedTotal,
+    ...result,
     marketAvg,
-    breakdown: {
-      total: recommendedTotal,
-      artisanShare,
-      material: mat,
-      packaging: pack,
-      platformFee,
-    },
   };
 }
 

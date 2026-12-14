@@ -874,7 +874,7 @@ function Dashboard() {
                       to="/shop"
                       className="block w-full py-3 text-center text-xs font-semibold text-ink"
                     >
-                      → Switch to Buyer Marketplace
+                      → Switch to Customer Marketplace
                     </Link>
                   </SpotlightCard>
                 </div>

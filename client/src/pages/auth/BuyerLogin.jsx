@@ -187,7 +187,7 @@ function BuyerLogin() {
       await demoBuyerLogin();
       navigate('/buyer/dashboard', { replace: true });
     } catch (err) {
-      setError(err.response?.data?.message || 'Demo buyer login failed.');
+      setError(err.response?.data?.message || 'Demo customer login failed.');
     } finally {
       setVerifying(false);
     }

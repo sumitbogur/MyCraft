@@ -41,6 +41,12 @@ function AuthTopBar({ fallbackTo = '/' }) {
             onClick={() => setHelpOpen(true)}
             text={`? ${t.help}`}
           />
+          <InteractiveHoverButton
+            type="button"
+            size="sm"
+            onClick={() => navigate('/auth/admin/login')}
+            text="Admin"
+          />
         </div>
       </div>
 

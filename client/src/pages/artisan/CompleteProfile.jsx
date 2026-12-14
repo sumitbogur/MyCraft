@@ -60,7 +60,7 @@ function CompleteProfile() {
             Complete Your Artisan Profile
           </h1>
           <p className="text-sm text-muted">
-            Tell buyers about your craft and workshop. You can prepare product
+            Tell customers about your craft and workshop. You can prepare product
             drafts right away while our team reviews your profile.
           </p>
         </div>
