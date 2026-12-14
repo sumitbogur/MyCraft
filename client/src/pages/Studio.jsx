@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useAuthLang } from '../context/AuthLangContext';
 import InteractiveHoverButton from '../components/ui/interactive-hover-button';
 import { SpotlightCard } from '../components/ui/spotlight-card';
+import StudioUploadWizard from '../components/StudioUploadWizard';
 
 const REVIEW_LANGS = [
   { code: 'en', label: 'EN' },
@@ -15,15 +16,10 @@ function Studio() {
   const { user, artisan } = useAuth();
   const { t, lang: siteLang } = useAuthLang();
 
-  // Step 1: Upload & craft details
-  const [file, setFile] = useState(null);
-  const [craft, setCraft] = useState('');
+  // Step 1 metadata synced from wizard for regenerate-story
   const [region, setRegion] = useState(artisan?.state || '');
   const [materialsInput, setMaterialsInput] = useState('');
   const [note, setNote] = useState('');
-  const [materialCost, setMaterialCost] = useState(200);
-  const [labourHours, setLabourHours] = useState(4);
-  const [weightKg, setWeightKg] = useState(0.5);
 
   // Active draft & AI metadata
   const [draft, setDraft] = useState(null);
@@ -100,22 +96,36 @@ function Studio() {
     });
   };
 
-  const handleUploadAndProcess = async (e) => {
-    e.preventDefault();
+  const handleGenerate = async (values) => {
     setError('');
     setMessage('');
 
-    if (!file && !draft) {
-      setError('Please select a craft photo first.');
+    const {
+      photo,
+      craft: wizardCraft = '',
+      region: wizardRegion = '',
+      materials: wizardMaterials = '',
+      note: wizardNote = '',
+      materialCost: wizardCost = 200,
+      hours: wizardHours = 4,
+      weightKg: wizardWeight = 0.5,
+    } = values;
+
+    if (!photo && !draft) {
+      setError(t.wizardNeedPhoto);
       return;
     }
 
+    setRegion(wizardRegion);
+    setMaterialsInput(wizardMaterials);
+    setNote(wizardNote);
     setBusy(true);
+
     try {
       let targetId = draft?._id;
-      if (file) {
+      if (photo) {
         const formData = new FormData();
-        formData.append('photo', file);
+        formData.append('photo', photo);
         const uploadRes = await api.post('/studio/upload', formData, {
           headers: { 'Content-Type': 'multipart/form-data' },
         });
@@ -123,24 +133,23 @@ function Studio() {
       }
 
       const processRes = await api.post(`/studio/${targetId}/process`, {
-        note,
-        craft,
-        region,
-        materials: materialsInput,
-        materialCost: Number(materialCost),
-        labourHours: Number(labourHours),
-        weightKg: Number(weightKg),
+        note: wizardNote,
+        craft: wizardCraft,
+        region: wizardRegion,
+        materials: wizardMaterials,
+        materialCost: Number(wizardCost),
+        labourHours: Number(wizardHours),
+        weightKg: Number(wizardWeight),
       });
 
       const initialDetected =
-        processRes.data.confidence === 'low' && !craft.trim()
+        processRes.data.confidence === 'low' && !wizardCraft.trim()
           ? ''
           : processRes.data.detectedCraft ?? processRes.data.product.craft;
       populateReview(processRes.data.product, processRes.data.sources, initialDetected);
       setMockMode(processRes.data.mockMode);
       setReusedCache(Boolean(processRes.data.reusedCache));
       setMarketAvg(processRes.data.priceSuggestion?.marketAvg ?? null);
-      setFile(null);
       setMessage(
         processRes.data.reusedCache
           ? t.studioReusedCache
@@ -273,129 +282,22 @@ function Studio() {
         )}
 
         <div className="grid gap-8 lg:grid-cols-2 items-start">
-          {/* Step 1 & 2: Upload & Generate with AI */}
+          {/* Step 1 & 2: Step-by-step Upload Wizard */}
           <SpotlightCard
             color="rgba(192, 86, 33, 0.12)"
             size={340}
             className="bg-white border-sand rounded-3xl p-6 shadow-sm"
           >
-            <form onSubmit={handleUploadAndProcess} className="space-y-4">
+            <div className="space-y-4">
               <h2 className="font-serif text-xl font-bold text-ink leading-snug">
                 {t.studioStep1Title}
               </h2>
-
-              <div>
-                <label className="block text-xs font-medium text-ink mb-1">
-                  {t.studioPhotoLabel}
-                </label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => setFile(e.target.files?.[0] || null)}
-                  className="w-full text-sm text-muted file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-cream file:text-terracotta hover:file:bg-sand/50"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-ink mb-1">
-                    {t.studioCraftLabel}
-                  </label>
-                  <input
-                    type="text"
-                    value={craft}
-                    onChange={(e) => setCraft(e.target.value)}
-                    placeholder="e.g. Channapatna Toys"
-                    className="w-full px-3.5 py-2 rounded-xl border border-sand bg-cream text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-ink mb-1">
-                    {t.studioRegionLabel}
-                  </label>
-                  <input
-                    type="text"
-                    value={region}
-                    onChange={(e) => setRegion(e.target.value)}
-                    placeholder="e.g. Karnataka"
-                    className="w-full px-3.5 py-2 rounded-xl border border-sand bg-cream text-sm"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-ink mb-1">
-                  {t.studioMaterialsLabel}
-                </label>
-                <input
-                  type="text"
-                  value={materialsInput}
-                  onChange={(e) => setMaterialsInput(e.target.value)}
-                  placeholder="e.g. Ivory wood, natural lac, vegetable dyes"
-                  className="w-full px-3.5 py-2 rounded-xl border border-sand bg-cream text-sm"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-ink mb-1">
-                  {t.studioNoteLabel}
-                </label>
-                <textarea
-                  rows="3"
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  placeholder="e.g. Hand-turned wooden spinning tops painted with natural lac..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-sand bg-cream text-sm focus:outline-none focus:border-terracotta"
-                />
-              </div>
-
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-ink mb-1">
-                    {t.studioCostLabel}
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={materialCost}
-                    onChange={(e) => setMaterialCost(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-sand bg-cream text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-ink mb-1">
-                    {t.studioHoursLabel}
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    value={labourHours}
-                    onChange={(e) => setLabourHours(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-sand bg-cream text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-ink mb-1">
-                    {t.studioWeightLabel}
-                  </label>
-                  <input
-                    type="number"
-                    min="0.1"
-                    step="0.1"
-                    value={weightKg}
-                    onChange={(e) => setWeightKg(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-sand bg-cream text-sm"
-                  />
-                </div>
-              </div>
-
-              <InteractiveHoverButton
-                type="submit"
-                disabled={busy}
-                text={busy ? t.studioGeneratingBtn : t.studioGenerateBtn}
-                className="w-full py-3"
+              <StudioUploadWizard
+                loading={busy}
+                defaultRegion={artisan?.state || 'Rajasthan'}
+                onGenerate={handleGenerate}
               />
-            </form>
+            </div>
           </SpotlightCard>
 
           {/* Step 3 & 4: Review AI Draft, Edit & Submit */}
