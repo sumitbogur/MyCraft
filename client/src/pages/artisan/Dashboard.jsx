@@ -88,8 +88,13 @@ const DASHBOARD_COPY = {
     workshopLocation: 'Workshop Location',
     update: 'Update',
     needHelp: 'Need Help?',
-    freeSupport: 'Free support in Kannada, Hindi & English.',
-    callHelpline: '📞 Call MyCraft Helpline',
+    freeSupport: 'Free artisan support in Kannada, Hindi & English.',
+    callHelpline: '📞 Call MyCraft Helpline: 1800-123-CRAFT',
+    helplineHours: 'Mon–Sat, 9:00 AM – 6:00 PM IST',
+    helplineEmail: 'support@mycraft.in',
+    helplineTip1: '• AI Studio photo upload & pricing help',
+    helplineTip2: '• Craft Passport & admin approval status',
+    helplineTip3: '• Order fulfillment & artisan payout support',
     switchMarketplace: '→ Switch to Customer Marketplace',
     mockTips: [
       { id: 'm1', text: 'Tip: Upload a raw phone photo in AI Studio to generate stories in English, Kannada & Hindi.', time: 'Sample guide' },
@@ -170,8 +175,13 @@ const DASHBOARD_COPY = {
     workshopLocation: 'ಕಾರ್ಯಾಗಾರದ ಸ್ಥಳ',
     update: 'ನವೀಕರಿಸಿ',
     needHelp: 'ಸಹಾಯ ಬೇಕೇ?',
-    freeSupport: 'ಕನ್ನಡ, ಹಿಂದಿ ಮತ್ತು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಉಚಿತ ಬೆಂಬಲ.',
-    callHelpline: '📞 MyCraft ಸಹಾಯವಾಣಿಗೆ ಕರೆ ಮಾಡಿ',
+    freeSupport: 'ಕನ್ನಡ, ಹಿಂದಿ ಮತ್ತು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಉಚಿತ ಕಲಾವಿದರ ಬೆಂಬಲ.',
+    callHelpline: '📞 MyCraft ಸಹಾಯವಾಣಿ: 1800-123-CRAFT',
+    helplineHours: 'ಸೋಮ–ಶನಿ, ಬೆಳಿಗ್ಗೆ 9:00 – ಸಂಜೆ 6:00 IST',
+    helplineEmail: 'support@mycraft.in',
+    helplineTip1: '• AI ಸ್ಟುಡಿಯೋ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮತ್ತು ಬೆಲೆ ಸಹಾಯ',
+    helplineTip2: '• ಕ್ರಾಫ್ಟ್ ಪಾಸ್‌ಪೋರ್ಟ್ ಮತ್ತು ಅನುಮೋದನೆ ಸ್ಥಿತಿ',
+    helplineTip3: '• ಆರ್ಡರ್ ಪೂರೈಕೆ ಮತ್ತು ಪಾವತಿ ಬೆಂಬಲ',
     switchMarketplace: '→ ಗ್ರಾಹಕ ಮಾರುಕಟ್ಟೆಗೆ ಬದಲಾಯಿಸಿ',
     mockTips: [
       { id: 'm1', text: 'ಸಲಹೆ: ಇಂಗ್ಲಿಷ್, ಕನ್ನಡ ಮತ್ತು ಹಿಂದಿಯಲ್ಲಿ ಕಥೆಗಳನ್ನು ರಚಿಸಲು AI ಸ್ಟುಡಿಯೋದಲ್ಲಿ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.', time: 'ಮಾದರಿ ಮಾರ್ಗದರ್ಶಿ' },
@@ -252,8 +262,13 @@ const DASHBOARD_COPY = {
     workshopLocation: 'कार्यशाला स्थान',
     update: 'अपडेट करें',
     needHelp: 'मदद चाहिए?',
-    freeSupport: 'कन्नड़, हिन्दी और अंग्रेज़ी में मुफ़्त सहायता।',
-    callHelpline: '📞 MyCraft हेल्पलाइन पर कॉल करें',
+    freeSupport: 'कन्नड़, हिन्दी और अंग्रेज़ी में मुफ़्त कारीगर सहायता।',
+    callHelpline: '📞 MyCraft हेल्पलाइन: 1800-123-CRAFT',
+    helplineHours: 'सोम–शनि, सुबह 9:00 – शाम 6:00 IST',
+    helplineEmail: 'support@mycraft.in',
+    helplineTip1: '• AI स्टूडियो फोटो अपलोड और कीमत सहायता',
+    helplineTip2: '• क्राफ्ट पासपोर्ट और एडमिन स्वीकृति स्थिति',
+    helplineTip3: '• ऑर्डर और कारीगर भुगतान सहायता',
     switchMarketplace: '→ ग्राहक बाज़ार में जाएं',
     mockTips: [
       { id: 'm1', text: 'सुझाव: अंग्रेज़ी, कन्नड़ और हिन्दी में कहानियाँ बनाने के लिए AI स्टूडियो में फोटो अपलोड करें।', time: 'सैंपल गाइड' },
@@ -1175,30 +1190,47 @@ function Dashboard() {
                   </SpotlightCard>
 
                   {/* Need Help? Teal Card */}
-                  <SpotlightCard
-                    color="rgba(255, 255, 255, 0.18)"
-                    size={300}
-                    className="bg-[#0D6E7A] border-[#0D6E7A] text-white p-5 space-y-3 shadow-sm"
-                  >
-                    <div>
-                      <h3 className="font-serif text-lg font-bold">{c.needHelp}</h3>
-                      <p className="text-xs text-white/85">
-                        {c.freeSupport}
-                      </p>
+                  <div className="rounded-2xl bg-[#0D6E7A] border border-[#0D6E7A] text-white p-5 space-y-3.5 shadow-sm">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <h3 className="font-serif text-lg font-bold text-white">{c.needHelp}</h3>
+                        <p className="text-xs text-white/85 mt-0.5">
+                          {c.freeSupport}
+                        </p>
+                      </div>
+                      <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/15 text-white">
+                        {c.helplineHours}
+                      </span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setHelplineNote((h) => !h)}
-                      className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-cream text-ink text-xs font-semibold transition"
-                    >
-                      {c.callHelpline}
-                    </button>
+
+                    <div className="grid gap-1 text-xs text-white/90 bg-white/10 rounded-xl p-3">
+                      <p>{c.helplineTip1}</p>
+                      <p>{c.helplineTip2}</p>
+                      <p>{c.helplineTip3}</p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <a
+                        href="tel:180012327238"
+                        onClick={() => setHelplineNote(true)}
+                        className="flex-1 min-w-[200px] py-2.5 px-4 rounded-xl bg-white hover:bg-cream text-ink text-xs font-semibold text-center transition"
+                      >
+                        {c.callHelpline}
+                      </a>
+                      <a
+                        href={`mailto:${c.helplineEmail}`}
+                        className="py-2.5 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold text-center transition"
+                      >
+                        ✉ {c.helplineEmail}
+                      </a>
+                    </div>
+
                     {helplineNote && (
                       <p className="text-xs text-white/90 text-center">
-                        Toll-free Artisan Helpline: <strong>1800-123-CRAFT</strong> (Mon–Sat, 9 AM – 6 PM)
+                        1800-123-CRAFT (27238) • {c.helplineHours}
                       </p>
                     )}
-                  </SpotlightCard>
+                  </div>
 
                   {/* Switch to Buyer Marketplace */}
                   <SpotlightCard

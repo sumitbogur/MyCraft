@@ -8,18 +8,163 @@ import LanguageSelector from '../../components/auth/LanguageSelector';
 import { useCart } from '../../context/CartContext';
 import { SpotlightCard } from '../../components/ui/spotlight-card';
 
+const BUYER_COPY = {
+  en: {
+    mobileTitle: 'Customer Dashboard',
+    menu: 'Menu ☰',
+    closeMenu: 'Close Menu',
+    workspace: 'Customer Workspace',
+    logout: 'Logout',
+    tabs: {
+      overview: 'Overview',
+      orders: 'My Orders',
+      shop: 'Browse Crafts',
+      verify: 'Verify Passport',
+      bulk: 'Bulk Order Portal',
+      profile: 'My Profile',
+    },
+    loading: 'Loading your dashboard...',
+    totalOrders: 'Total Orders',
+    activeOrders: 'Active Orders',
+    itemsInCart: 'Items in Cart',
+    totalSpent: 'Total Spent',
+    recentOrders: 'Recent Orders',
+    browseMore: 'Browse More Crafts →',
+    noOrdersPlaced: "You haven't placed any orders yet.",
+    exploreCrafts: 'Explore Handmade Crafts',
+    orderPrefix: 'Order #',
+    craftFallback: 'Craft',
+    myOrdersTitle: 'My Orders',
+    goToCart: 'Go to Cart',
+    noOrdersSimple: 'No orders placed yet.',
+    settings: 'Settings',
+    profileAndHelp: 'Profile & Help',
+    verifiedCustomer: 'Verified Customer',
+    appLanguage: 'App Language',
+    change: 'Change',
+    voiceGuidance: 'Voice Guidance',
+    readScreensAloud: 'Read screens aloud',
+    on: 'On',
+    off: 'Off',
+    needHelp: 'Need Help?',
+    freeSupport: 'Free customer support in Kannada, Hindi & English.',
+    callHelpline: '📞 Call MyCraft Helpline: 1800-123-CRAFT',
+    helplineHours: 'Mon–Sat, 9:00 AM – 6:00 PM IST',
+    helplineEmail: 'support@mycraft.in',
+    helplineTip1: '• Order tracking & delivery updates',
+    helplineTip2: '• Craft Passport authenticity checks',
+    helplineTip3: '• Custom & corporate bulk order help',
+    browseMarketplace: '→ Browse Craft Marketplace',
+  },
+  kn: {
+    mobileTitle: 'ಗ್ರಾಹಕ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್',
+    menu: 'ಮೆನು ☰',
+    closeMenu: 'ಮೆನು ಮುಚ್ಚಿ',
+    workspace: 'ಗ್ರಾಹಕ ಕಾರ್ಯಕ್ಷೇತ್ರ',
+    logout: 'ಲಾಗ್‌ಔಟ್',
+    tabs: {
+      overview: 'ಅವಲೋಕನ',
+      orders: 'ನನ್ನ ಆರ್ಡರ್‌ಗಳು',
+      shop: 'ಕಲೆಗಳನ್ನು ನೋಡಿ',
+      verify: 'ಪಾಸ್‌ಪೋರ್ಟ್ ಪರಿಶೀಲಿಸಿ',
+      bulk: 'ಸಗಟು ಆರ್ಡರ್ ಪೋರ್ಟಲ್',
+      profile: 'ನನ್ನ ಪ್ರೊಫೈಲ್',
+    },
+    loading: 'ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಲೋಡ್ ಆಗುತ್ತಿದೆ...',
+    totalOrders: 'ಒಟ್ಟು ಆರ್ಡರ್‌ಗಳು',
+    activeOrders: 'ಸಕ್ರಿಯ ಆರ್ಡರ್‌ಗಳು',
+    itemsInCart: 'ಕಾರ್ಟ್‌ನಲ್ಲಿರುವ ವಸ್ತುಗಳು',
+    totalSpent: 'ಒಟ್ಟು ವೆಚ್ಚ',
+    recentOrders: 'ಇತ್ತೀಚಿನ ಆರ್ಡರ್‌ಗಳು',
+    browseMore: 'ಹೆಚ್ಚು ಕಲೆಗಳನ್ನು ನೋಡಿ →',
+    noOrdersPlaced: 'ನೀವು ಇನ್ನೂ ಯಾವುದೇ ಆರ್ಡರ್‌ಗಳನ್ನು ಮಾಡಿಲ್ಲ.',
+    exploreCrafts: 'ಕೈಯಿಂದ ಮಾಡಿದ ಕಲೆಗಳನ್ನು ನೋಡಿ',
+    orderPrefix: 'ಆರ್ಡರ್ #',
+    craftFallback: 'ಕಲೆ',
+    myOrdersTitle: 'ನನ್ನ ಆರ್ಡರ್‌ಗಳು',
+    goToCart: 'ಕಾರ್ಟ್‌ಗೆ ಹೋಗಿ',
+    noOrdersSimple: 'ಇನ್ನೂ ಯಾವುದೇ ಆರ್ಡರ್‌ಗಳಿಲ್ಲ.',
+    settings: 'ಸೆಟ್ಟಿಂಗ್‌ಗಳು',
+    profileAndHelp: 'ಪ್ರೊಫೈಲ್ ಮತ್ತು ಸಹಾಯ',
+    verifiedCustomer: 'ಪರಿಶೀಲಿತ ಗ್ರಾಹಕ',
+    appLanguage: 'ಆ್ಯಪ್ ಭಾಷೆ',
+    change: 'ಬದಲಾಯಿಸಿ',
+    voiceGuidance: 'ಧ್ವನಿ ಮಾರ್ಗದರ್ಶನ',
+    readScreensAloud: 'ಪರದೆಯನ್ನು ಜೋರಾಗಿ ಓದಿ',
+    on: 'ಚಾಲೂ',
+    off: 'ಬಂದ್',
+    needHelp: 'ಸಹಾಯ ಬೇಕೇ?',
+    freeSupport: 'ಕನ್ನಡ, ಹಿಂದಿ ಮತ್ತು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಉಚಿತ ಗ್ರಾಹಕ ಬೆಂಬಲ.',
+    callHelpline: '📞 MyCraft ಸಹಾಯವಾಣಿ: 1800-123-CRAFT',
+    helplineHours: 'ಸೋಮ–ಶನಿ, ಬೆಳಿಗ್ಗೆ 9:00 – ಸಂಜೆ 6:00 IST',
+    helplineEmail: 'support@mycraft.in',
+    helplineTip1: '• ಆರ್ಡರ್ ಟ್ರ್ಯಾಕಿಂಗ್ ಮತ್ತು ವಿತರಣೆ ಮಾಹಿತಿ',
+    helplineTip2: '• ಕ್ರಾಫ್ಟ್ ಪಾಸ್‌ಪೋರ್ಟ್ ಸತ್ಯಾಸತ್ಯತೆ ಪರಿಶೀಲನೆ',
+    helplineTip3: '• ಕಸ್ಟಮ್ ಮತ್ತು ಕಾರ್ಪೊರೇಟ್ ಸಗಟು ಆರ್ಡರ್ ಸಹಾಯ',
+    browseMarketplace: '→ ಕಲಾ ಮಾರುಕಟ್ಟೆಯನ್ನು ನೋಡಿ',
+  },
+  hi: {
+    mobileTitle: 'ग्राहक डैशबोर्ड',
+    menu: 'मेनू ☰',
+    closeMenu: 'मेनू बंद करें',
+    workspace: 'ग्राहक कार्यक्षेत्र',
+    logout: 'लॉगआउट',
+    tabs: {
+      overview: 'अवलोकन',
+      orders: 'मेरे ऑर्डर',
+      shop: 'शिल्प देखें',
+      verify: 'पासपोर्ट सत्यापित करें',
+      bulk: 'थोक ऑर्डर पोर्टल',
+      profile: 'मेरी प्रोफ़ाइल',
+    },
+    loading: 'आपका डैशबोर्ड लोड हो रहा है...',
+    totalOrders: 'कुल ऑर्डर',
+    activeOrders: 'सक्रिय ऑर्डर',
+    itemsInCart: 'कार्ट में वस्तुएं',
+    totalSpent: 'कुल खर्च',
+    recentOrders: 'हालिया ऑर्डर',
+    browseMore: 'और शिल्प देखें →',
+    noOrdersPlaced: 'आपने अभी तक कोई ऑर्डर नहीं दिया है।',
+    exploreCrafts: 'हस्तनिर्मित शिल्प देखें',
+    orderPrefix: 'ऑर्डर #',
+    craftFallback: 'शिल्प',
+    myOrdersTitle: 'मेरे ऑर्डर',
+    goToCart: 'कार्ट पर जाएं',
+    noOrdersSimple: 'अभी तक कोई ऑर्डर नहीं।',
+    settings: 'सेटिंग्स',
+    profileAndHelp: 'प्रोफ़ाइल और सहायता',
+    verifiedCustomer: 'सत्यापित ग्राहक',
+    appLanguage: 'ऐप की भाषा',
+    change: 'बदलें',
+    voiceGuidance: 'आवाज़ मार्गदर्शन',
+    readScreensAloud: 'स्क्रीन को ज़ोर से पढ़ें',
+    on: 'चालू',
+    off: 'बंद',
+    needHelp: 'मदद चाहिए?',
+    freeSupport: 'कन्नड़, हिन्दी और अंग्रेज़ी में मुफ़्त ग्राहक सहायता।',
+    callHelpline: '📞 MyCraft हेल्पलाइन: 1800-123-CRAFT',
+    helplineHours: 'सोम–शनि, सुबह 9:00 – शाम 6:00 IST',
+    helplineEmail: 'support@mycraft.in',
+    helplineTip1: '• ऑर्डर ट्रैकिंग और डिलीवरी अपडेट',
+    helplineTip2: '• क्राफ्ट पासपोर्ट प्रामाणिकता जांच',
+    helplineTip3: '• कस्टम और कॉर्पोरेट थोक ऑर्डर सहायता',
+    browseMarketplace: '→ शिल्प बाज़ार देखें',
+  },
+};
+
 const SIDEBAR_ITEMS = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'orders', label: 'My Orders' },
-  { id: 'shop', label: 'Browse Crafts' },
-  { id: 'verify', label: 'Verify Passport' },
-  { id: 'bulk', label: 'Bulk Order Portal' },
-  { id: 'profile', label: 'My Profile' },
+  { id: 'overview' },
+  { id: 'orders' },
+  { id: 'shop' },
+  { id: 'verify' },
+  { id: 'bulk' },
+  { id: 'profile' },
 ];
 
 function BuyerDashboard() {
   const { user, logout } = useAuth();
   const { lang, setLang } = useAuthLang();
+  const c = BUYER_COPY[lang] || BUYER_COPY.en;
   const { cartCount } = useCart();
   const navigate = useNavigate();
 
@@ -84,14 +229,14 @@ function BuyerDashboard() {
         {/* Mobile sidebar toggle */}
         <div className="lg:hidden flex items-center justify-between bg-white border border-sand rounded-2xl p-3">
           <span className="font-serif font-bold text-ink text-sm">
-            Customer Dashboard
+            {c.mobileTitle}
           </span>
           <button
             type="button"
             onClick={() => setSidebarOpen((o) => !o)}
             className="px-3 py-1.5 rounded-xl border border-sand bg-cream text-xs font-semibold"
           >
-            {sidebarOpen ? 'Close Menu' : 'Menu ☰'}
+            {sidebarOpen ? c.closeMenu : c.menu}
           </button>
         </div>
 
@@ -107,7 +252,7 @@ function BuyerDashboard() {
             </div>
             <div className="min-w-0">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-terracotta">
-                Customer Workspace
+                {c.workspace}
               </p>
               <p className="font-serif font-bold text-sm text-ink truncate">
                 {buyerName}
@@ -136,7 +281,7 @@ function BuyerDashboard() {
                     transition={{ type: 'spring', stiffness: 320, damping: 28 }}
                   />
                 )}
-                <span className="relative z-10">{item.label}</span>
+                <span className="relative z-10">{c.tabs[item.id]}</span>
               </button>
             );
           })}
@@ -147,7 +292,7 @@ function BuyerDashboard() {
               onClick={handleLogout}
               className="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-red-700 hover:bg-red-50 transition"
             >
-              Logout
+              {c.logout}
             </button>
           </div>
         </aside>
@@ -171,7 +316,7 @@ function BuyerDashboard() {
 
           {loading ? (
             <div className="bg-white border border-sand rounded-2xl p-10 text-center text-sm text-muted">
-              Loading your dashboard...
+              {c.loading}
             </div>
           ) : (
             <>
@@ -185,7 +330,7 @@ function BuyerDashboard() {
                       size={260}
                       className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition"
                     >
-                      <p className="text-xs text-muted">Total Orders</p>
+                      <p className="text-xs text-muted">{c.totalOrders}</p>
                       <p className="font-serif text-3xl font-bold text-ink mt-1">
                         {orders.length}
                       </p>
@@ -195,7 +340,7 @@ function BuyerDashboard() {
                       size={260}
                       className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition"
                     >
-                      <p className="text-xs text-muted">Active Orders</p>
+                      <p className="text-xs text-muted">{c.activeOrders}</p>
                       <p className="font-serif text-3xl font-bold text-forest mt-1">
                         {activeOrders}
                       </p>
@@ -205,7 +350,7 @@ function BuyerDashboard() {
                       size={260}
                       className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition"
                     >
-                      <p className="text-xs text-muted">Items in Cart</p>
+                      <p className="text-xs text-muted">{c.itemsInCart}</p>
                       <p className="font-serif text-3xl font-bold text-terracotta mt-1">
                         {cartCount}
                       </p>
@@ -215,7 +360,7 @@ function BuyerDashboard() {
                       size={260}
                       className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition"
                     >
-                      <p className="text-xs text-muted">Total Spent</p>
+                      <p className="text-xs text-muted">{c.totalSpent}</p>
                       <p className="font-serif text-3xl font-bold text-indigo mt-1">
                         ₹{totalSpent.toLocaleString('en-IN')}
                       </p>
@@ -230,26 +375,26 @@ function BuyerDashboard() {
                   >
                     <div className="flex items-center justify-between">
                       <h2 className="font-serif text-lg font-bold text-ink">
-                        Recent Orders
+                        {c.recentOrders}
                       </h2>
                       <Link
                         to="/shop"
                         className="text-xs font-semibold text-terracotta hover:underline"
                       >
-                        Browse More Crafts →
+                        {c.browseMore}
                       </Link>
                     </div>
 
                     {orders.length === 0 ? (
                       <div className="p-6 rounded-xl bg-cream border border-sand text-center space-y-2">
                         <p className="text-sm text-muted">
-                          You haven&apos;t placed any orders yet.
+                          {c.noOrdersPlaced}
                         </p>
                         <Link
                           to="/shop"
                           className="inline-block px-4 py-2 rounded-xl bg-terracotta text-white text-xs font-semibold"
                         >
-                          Explore Handmade Crafts
+                          {c.exploreCrafts}
                         </Link>
                       </div>
                     ) : (
@@ -261,11 +406,11 @@ function BuyerDashboard() {
                           >
                             <div>
                               <p className="font-semibold text-ink">
-                                Order #{ord._id.slice(-6).toUpperCase()}
+                                {c.orderPrefix}{ord._id.slice(-6).toUpperCase()}
                               </p>
                               <p className="text-muted">
                                 {ord.items
-                                  .map((i) => `${i.productId?.title || 'Craft'} × ${i.qty}`)
+                                  .map((i) => `${i.productId?.title || c.craftFallback} × ${i.qty}`)
                                   .join(', ')}
                               </p>
                             </div>
@@ -290,18 +435,18 @@ function BuyerDashboard() {
                 <div className="bg-white border border-sand rounded-2xl p-6 space-y-4">
                   <div className="flex items-center justify-between">
                     <h2 className="font-serif text-2xl font-bold text-ink">
-                      My Orders ({orders.length})
+                      {c.myOrdersTitle} ({orders.length})
                     </h2>
                     <Link
                       to="/cart"
                       className="px-4 py-2 rounded-xl bg-terracotta text-white text-xs font-semibold"
                     >
-                      Go to Cart ({cartCount})
+                      {c.goToCart} ({cartCount})
                     </Link>
                   </div>
 
                   {orders.length === 0 ? (
-                    <p className="text-sm text-muted">No orders placed yet.</p>
+                    <p className="text-sm text-muted">{c.noOrdersSimple}</p>
                   ) : (
                     <div className="space-y-3">
                       {orders.map((ord) => (
@@ -314,11 +459,11 @@ function BuyerDashboard() {
                           <div className="flex flex-wrap justify-between gap-4 text-sm">
                             <div>
                               <p className="font-semibold text-ink">
-                                Order #{ord._id.slice(-6).toUpperCase()}
+                                {c.orderPrefix}{ord._id.slice(-6).toUpperCase()}
                               </p>
                               <p className="text-xs text-muted">
                                 {ord.items
-                                  .map((i) => `${i.productId?.title || 'Craft'} × ${i.qty}`)
+                                  .map((i) => `${i.productId?.title || c.craftFallback} × ${i.qty}`)
                                   .join(', ')}{' '}
                                 • {new Date(ord.createdAt).toLocaleDateString('en-IN')}
                               </p>
@@ -344,9 +489,9 @@ function BuyerDashboard() {
                 <div className="max-w-3xl space-y-5">
                   <div className="flex items-center justify-between gap-4 pb-2 border-b border-sand">
                     <div>
-                      <p className="text-xs text-muted">Settings</p>
+                      <p className="text-xs text-muted">{c.settings}</p>
                       <h2 className="font-serif text-2xl font-bold text-ink">
-                        Profile &amp; Help
+                        {c.profileAndHelp}
                       </h2>
                     </div>
 
@@ -390,7 +535,7 @@ function BuyerDashboard() {
                           <h3 className="font-serif text-lg font-bold text-ink truncate">
                             {buyerName}
                           </h3>
-                          <p className="text-xs text-muted">Verified Customer</p>
+                          <p className="text-xs text-muted">{c.verifiedCustomer}</p>
                           <p className="text-xs text-muted mt-0.5 truncate">
                             {user?.mobileNumber || user?.email}
                           </p>
@@ -412,13 +557,13 @@ function BuyerDashboard() {
                           文A
                         </span>
                         <div>
-                          <p className="text-sm font-semibold text-ink">App Language</p>
+                          <p className="text-sm font-semibold text-ink">{c.appLanguage}</p>
                           <p className="text-xs text-muted">
                             {lang === 'en'
                               ? 'English (active) / ಕನ್ನಡ / हिन्दी'
                               : lang === 'kn'
-                              ? 'ಕನ್ನಡ (active) / English / हिन्दी'
-                              : 'हिन्दी (active) / English / ಕನ್ನಡ'}
+                              ? 'ಕನ್ನಡ (ಸಕ್ರಿಯ) / English / हिन्दी'
+                              : 'हिन्दी (सक्रिय) / English / ಕನ್ನಡ'}
                           </p>
                         </div>
                       </div>
@@ -429,7 +574,7 @@ function BuyerDashboard() {
                         }
                         className="px-3.5 py-1.5 rounded-full border border-sand bg-cream hover:bg-sand/50 text-xs font-semibold text-ink"
                       >
-                        Change
+                        {c.change}
                       </button>
                     </div>
 
@@ -439,8 +584,8 @@ function BuyerDashboard() {
                           🗣️
                         </span>
                         <div>
-                          <p className="text-sm font-semibold text-ink">Voice Guidance</p>
-                          <p className="text-xs text-muted">Read screens aloud</p>
+                          <p className="text-sm font-semibold text-ink">{c.voiceGuidance}</p>
+                          <p className="text-xs text-muted">{c.readScreensAloud}</p>
                         </div>
                       </div>
                       <button
@@ -452,37 +597,54 @@ function BuyerDashboard() {
                             : 'bg-sand/60 text-muted'
                         }`}
                       >
-                        {voiceGuidance ? 'On' : 'Off'}
+                        {voiceGuidance ? c.on : c.off}
                       </button>
                     </div>
                     </div>
                   </SpotlightCard>
 
                   {/* Need Help? Teal Card */}
-                  <SpotlightCard
-                    color="rgba(255, 255, 255, 0.18)"
-                    size={300}
-                    className="bg-[#0D6E7A] border-[#0D6E7A] text-white p-5 space-y-3 shadow-sm"
-                  >
-                    <div>
-                      <h3 className="font-serif text-lg font-bold">Need Help?</h3>
-                      <p className="text-xs text-white/85">
-                        Free support in Kannada &amp; English.
-                      </p>
+                  <div className="rounded-2xl bg-[#0D6E7A] border border-[#0D6E7A] text-white p-5 space-y-3.5 shadow-sm">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <h3 className="font-serif text-lg font-bold text-white">{c.needHelp}</h3>
+                        <p className="text-xs text-white/85 mt-0.5">
+                          {c.freeSupport}
+                        </p>
+                      </div>
+                      <span className="text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/15 text-white">
+                        {c.helplineHours}
+                      </span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setHelplineNote((h) => !h)}
-                      className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-cream text-ink text-xs font-semibold transition"
-                    >
-                      📞 Call MyCraft Helpline
-                    </button>
+
+                    <div className="grid gap-1 text-xs text-white/90 bg-white/10 rounded-xl p-3">
+                      <p>{c.helplineTip1}</p>
+                      <p>{c.helplineTip2}</p>
+                      <p>{c.helplineTip3}</p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <a
+                        href="tel:180012327238"
+                        onClick={() => setHelplineNote(true)}
+                        className="flex-1 min-w-[200px] py-2.5 px-4 rounded-xl bg-white hover:bg-cream text-ink text-xs font-semibold text-center transition"
+                      >
+                        {c.callHelpline}
+                      </a>
+                      <a
+                        href={`mailto:${c.helplineEmail}`}
+                        className="py-2.5 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold text-center transition"
+                      >
+                        ✉ {c.helplineEmail}
+                      </a>
+                    </div>
+
                     {helplineNote && (
                       <p className="text-xs text-white/90 text-center">
-                        Toll-free Helpline: <strong>1800-123-CRAFT</strong> (Mon–Sat, 9 AM – 6 PM)
+                        1800-123-CRAFT (27238) • {c.helplineHours}
                       </p>
                     )}
-                  </SpotlightCard>
+                  </div>
 
                   <SpotlightCard
                     color="rgba(192, 86, 33, 0.12)"
@@ -493,7 +655,7 @@ function BuyerDashboard() {
                       to="/shop"
                       className="block w-full py-3 text-center text-xs font-semibold text-ink"
                     >
-                      → Browse Craft Marketplace
+                      {c.browseMarketplace}
                     </Link>
                   </SpotlightCard>
                 </div>
