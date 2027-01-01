@@ -35,7 +35,10 @@ function ProductCard({ product, artisan }) {
         size={300}
         className="group shadow-sm hover:shadow-md transition flex flex-col h-full"
       >
-      <Link to={`/product/${productId}`} className="flex flex-col flex-1">
+      <Link
+        to={`/product/${productId}`}
+        className="flex flex-col flex-1 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2"
+      >
         <div className="relative aspect-[4/3] bg-cream overflow-hidden">
           <img
             src={product.images?.ai || product.images?.raw || '/images/cobalt-vase.webp'}

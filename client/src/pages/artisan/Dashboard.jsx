@@ -13,24 +13,269 @@ import {
   stopSpeaking,
 } from '../../utils/voiceGuidance';
 
-const SIDEBAR_ITEMS = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'products', label: 'My Products' },
-  { id: 'add-product', label: 'Add New Product' },
-  { id: 'orders', label: 'Orders' },
-  { id: 'bulk', label: 'Bulk Inquiries' },
-  { id: 'passports', label: 'My Craft Passport' },
-  { id: 'profile', label: 'My Profile' },
-];
+const DASHBOARD_COPY = {
+  en: {
+    mobileTitle: 'Artisan Dashboard',
+    menu: 'Menu ☰',
+    closeMenu: 'Close Menu',
+    workspace: 'Artisan Workspace',
+    logout: 'Logout',
+    tabs: {
+      overview: 'Overview',
+      products: 'My Products',
+      'add-product': 'Add New Product',
+      orders: 'Orders',
+      bulk: 'Bulk Inquiries',
+      passports: 'My Craft Passport',
+      profile: 'My Profile',
+    },
+    pendingBannerTitle: 'Approval Status: Pending Admin Review',
+    pendingBannerDesc:
+      'Your artisan profile has been submitted. Our team will review your details before approving your products for publication.',
+    loading: 'Loading your dashboard...',
+    totalProducts: 'Total Products',
+    activeProducts: 'Active Products',
+    pendingApproval: 'Pending Approval',
+    totalOrders: 'Total Orders',
+    recentOrders: 'Recent Orders',
+    recentActivity: 'Recent Activity',
+    liveDb: 'Live DB',
+    mockPreview: 'Mock Preview',
+    noOrdersYet: 'No orders placed for your crafts yet.',
+    orderPrefix: 'Order #',
+    buyerLabel: 'Buyer:',
+    customerFallback: 'Customer',
+    craftPrefix: 'Craft',
+    myProductsTitle: 'My Products',
+    newInStudio: '+ New in AI Studio',
+    noProductsYet:
+      'You have not added any products yet. Open AI Studio to create your first draft!',
+    deleteBtn: 'Delete',
+    addProductTitle: 'Add New Product',
+    addProductDesc:
+      'Use the MyCraft AI Studio to upload a raw photo, generate multilingual stories, and get a fair price suggestion.',
+    addProductPendingNote:
+      'Note: Your account is currently pending admin approval. You can save drafts in AI Studio, and submit them for publication once approved.',
+    ordersTitle: 'Orders',
+    noOrdersSimple: 'No orders yet.',
+    bulkTitle: 'Bulk Inquiries',
+    noBulkYet: 'No corporate bulk inquiries for your crafts yet.',
+    qtyLabel: 'Qty:',
+    estLabel: 'Est:',
+    daysLabel: 'days',
+    passportsTitle: 'My Craft Passports',
+    noPassportsYet: 'No Digital Craft Passports issued yet.',
+    editionLabel: 'Edition',
+    verifyPassport: 'Verify Passport →',
+    settings: 'Settings',
+    profileAndHelp: 'Profile & Help',
+    edit: 'Edit',
+    cancel: 'Cancel',
+    fullName: 'Full Name',
+    businessName: 'Artisan / Business Name',
+    state: 'State',
+    district: 'District',
+    village: 'Village / Town',
+    craftSpec: 'Craft Specialization',
+    shortBio: 'Short Biography',
+    saveChanges: 'Save Changes',
+    appLanguage: 'App Language',
+    change: 'Change',
+    voiceGuidance: 'Voice Guidance',
+    readScreensAloud: 'Read screens aloud',
+    on: 'On',
+    off: 'Off',
+    workshopLocation: 'Workshop Location',
+    update: 'Update',
+    needHelp: 'Need Help?',
+    freeSupport: 'Free support in Kannada, Hindi & English.',
+    callHelpline: '📞 Call MyCraft Helpline',
+    switchMarketplace: '→ Switch to Customer Marketplace',
+    mockTips: [
+      { id: 'm1', text: 'Tip: Upload a raw phone photo in AI Studio to generate stories in English, Kannada & Hindi.', time: 'Sample guide' },
+      { id: 'm2', text: 'Tip: Every craft gets a unique SHA-256 Digital Craft Passport.', time: 'Sample guide' },
+    ],
+  },
+  kn: {
+    mobileTitle: 'ಕಲಾವಿದರ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್',
+    menu: 'ಮೆನು ☰',
+    closeMenu: 'ಮೆನು ಮುಚ್ಚಿ',
+    workspace: 'ಕಲಾವಿದರ ಕಾರ್ಯಕ್ಷೇತ್ರ',
+    logout: 'ಲಾಗ್‌ಔಟ್',
+    tabs: {
+      overview: 'ಅವಲೋಕನ',
+      products: 'ನನ್ನ ಕಲೆಗಳು',
+      'add-product': 'ಹೊಸ ಕಲೆ ಸೇರಿಸಿ',
+      orders: 'ಆರ್ಡರ್‌ಗಳು',
+      bulk: 'ಸಗಟು ವಿಚಾರಣೆಗಳು',
+      passports: 'ನನ್ನ ಕ್ರಾಫ್ಟ್ ಪಾಸ್‌ಪೋರ್ಟ್',
+      profile: 'ನನ್ನ ಪ್ರೊಫೈಲ್',
+    },
+    pendingBannerTitle: 'ಅನುಮೋದನೆ ಸ್ಥಿತಿ: ನಿರ್ವಾಹಕರ ಪರಿಶೀಲನೆ ಬಾಕಿ ಇದೆ',
+    pendingBannerDesc:
+      'ನಿಮ್ಮ ಕಲಾವಿದರ ಪ್ರೊಫೈಲ್ ಸಲ್ಲಿಸಲಾಗಿದೆ. ಪ್ರಕಟಣೆಗೆ ಅನುಮೋದಿಸುವ ಮೊದಲು ನಮ್ಮ ತಂಡವು ನಿಮ್ಮ ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ.',
+    loading: 'ನಿಮ್ಮ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಲೋಡ್ ಆಗುತ್ತಿದೆ...',
+    totalProducts: 'ಒಟ್ಟು ಕಲೆಗಳು',
+    activeProducts: 'ಸಕ್ರಿಯ ಕಲೆಗಳು',
+    pendingApproval: 'ಅನುಮೋದನೆ ಬಾಕಿ',
+    totalOrders: 'ಒಟ್ಟು ಆರ್ಡರ್‌ಗಳು',
+    recentOrders: 'ಇತ್ತೀಚಿನ ಆರ್ಡರ್‌ಗಳು',
+    recentActivity: 'ಇತ್ತೀಚಿನ ಚಟುವಟಿಕೆ',
+    liveDb: 'ಲೈವ್ DB',
+    mockPreview: 'ಮಾದರಿ ನೋಟ',
+    noOrdersYet: 'ನಿಮ್ಮ ಕಲೆಗಳಿಗೆ ಇನ್ನೂ ಯಾವುದೇ ಆರ್ಡರ್‌ಗಳು ಬಂದಿಲ್ಲ.',
+    orderPrefix: 'ಆರ್ಡರ್ #',
+    buyerLabel: 'ಖರೀದಿದಾರರು:',
+    customerFallback: 'ಗ್ರಾಹಕ',
+    craftPrefix: 'ಕಲೆ',
+    myProductsTitle: 'ನನ್ನ ಕಲೆಗಳು',
+    newInStudio: '+ AI ಸ್ಟುಡಿಯೋದಲ್ಲಿ ಹೊಸದು',
+    noProductsYet:
+      'ನೀವು ಇನ್ನೂ ಯಾವುದೇ ಕಲೆಗಳನ್ನು ಸೇರಿಸಿಲ್ಲ. ನಿಮ್ಮ ಮೊದಲ ಕರಡು ರಚಿಸಲು AI ಸ್ಟುಡಿಯೋ ತೆರೆಯಿರಿ!',
+    deleteBtn: 'ಅಳಿಸಿ',
+    addProductTitle: 'ಹೊಸ ಕಲೆ ಸೇರಿಸಿ',
+    addProductDesc:
+      'ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಲು, ಬಹುಭಾಷಾ ಕಥೆಗಳನ್ನು ರಚಿಸಲು ಮತ್ತು ನ್ಯಾಯಯುತ ಬೆಲೆ ಸಲಹೆ ಪಡೆಯಲು MyCraft AI ಸ್ಟುಡಿಯೋ ಬಳಸಿ.',
+    addProductPendingNote:
+      'ಸೂಚನೆ: ನಿಮ್ಮ ಖಾತೆಗೆ ನಿರ್ವಾಹಕರ ಅನುಮೋದನೆ ಬಾಕಿ ಇದೆ. ನೀವು AI ಸ್ಟುಡಿಯೋದಲ್ಲಿ ಕರಡುಗಳನ್ನು ಉಳಿಸಬಹುದು.',
+    ordersTitle: 'ಆರ್ಡರ್‌ಗಳು',
+    noOrdersSimple: 'ಇನ್ನೂ ಆರ್ಡರ್‌ಗಳಿಲ್ಲ.',
+    bulkTitle: 'ಸಗಟು ವಿಚಾರಣೆಗಳು',
+    noBulkYet: 'ನಿಮ್ಮ ಕಲೆಗಳಿಗೆ ಇನ್ನೂ ಸಗಟು ವಿಚಾರಣೆಗಳಿಲ್ಲ.',
+    qtyLabel: 'ಪ್ರಮಾಣ:',
+    estLabel: 'ಅಂದಾಜು:',
+    daysLabel: 'ದಿನಗಳು',
+    passportsTitle: 'ನನ್ನ ಕ್ರಾಫ್ಟ್ ಪಾಸ್‌ಪೋರ್ಟ್‌ಗಳು',
+    noPassportsYet: 'ಇನ್ನೂ ಯಾವುದೇ ಡಿಜಿಟಲ್ ಕ್ರಾಫ್ಟ್ ಪಾಸ್‌ಪೋರ್ಟ್ ನೀಡಲಾಗಿಲ್ಲ.',
+    editionLabel: 'ಆವೃತ್ತಿ',
+    verifyPassport: 'ಪಾಸ್‌ಪೋರ್ಟ್ ಪರಿಶೀಲಿಸಿ →',
+    settings: 'ಸೆಟ್ಟಿಂಗ್‌ಗಳು',
+    profileAndHelp: 'ಪ್ರೊಫೈಲ್ ಮತ್ತು ಸಹಾಯ',
+    edit: 'ತಿದ್ದುಪಡಿ',
+    cancel: 'ರದ್ದುಮಾಡಿ',
+    fullName: 'ಪೂರ್ಣ ಹೆಸರು',
+    businessName: 'ಕಲಾವಿದರ / ವ್ಯಾಪಾರದ ಹೆಸರು',
+    state: 'ರಾಜ್ಯ',
+    district: 'ಜಿಲ್ಲೆ',
+    village: 'ಗ್ರಾಮ / ಪಟ್ಟಣ',
+    craftSpec: 'ಕಲಾ ಪರಿಣತಿ',
+    shortBio: 'ಸಂಕ್ಷಿಪ್ತ ಪರಿಚಯ',
+    saveChanges: 'ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಿ',
+    appLanguage: 'ಆ್ಯಪ್ ಭಾಷೆ',
+    change: 'ಬದಲಾಯಿಸಿ',
+    voiceGuidance: 'ಧ್ವನಿ ಮಾರ್ಗದರ್ಶನ',
+    readScreensAloud: 'ಪರದೆಯನ್ನು ಜೋರಾಗಿ ಓದಿ',
+    on: 'ಚಾಲೂ',
+    off: 'ಬಂದ್',
+    workshopLocation: 'ಕಾರ್ಯಾಗಾರದ ಸ್ಥಳ',
+    update: 'ನವೀಕರಿಸಿ',
+    needHelp: 'ಸಹಾಯ ಬೇಕೇ?',
+    freeSupport: 'ಕನ್ನಡ, ಹಿಂದಿ ಮತ್ತು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಉಚಿತ ಬೆಂಬಲ.',
+    callHelpline: '📞 MyCraft ಸಹಾಯವಾಣಿಗೆ ಕರೆ ಮಾಡಿ',
+    switchMarketplace: '→ ಗ್ರಾಹಕ ಮಾರುಕಟ್ಟೆಗೆ ಬದಲಾಯಿಸಿ',
+    mockTips: [
+      { id: 'm1', text: 'ಸಲಹೆ: ಇಂಗ್ಲಿಷ್, ಕನ್ನಡ ಮತ್ತು ಹಿಂದಿಯಲ್ಲಿ ಕಥೆಗಳನ್ನು ರಚಿಸಲು AI ಸ್ಟುಡಿಯೋದಲ್ಲಿ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.', time: 'ಮಾದರಿ ಮಾರ್ಗದರ್ಶಿ' },
+      { id: 'm2', text: 'ಸಲಹೆ: ಪ್ರತಿ ಕಲೆಗೂ ವಿಶಿಷ್ಟ SHA-256 ಡಿಜಿಟಲ್ ಕ್ರಾಫ್ಟ್ ಪಾಸ್‌ಪೋರ್ಟ್ ಸಿಗುತ್ತದೆ.', time: 'ಮಾದರಿ ಮಾರ್ಗದರ್ಶಿ' },
+    ],
+  },
+  hi: {
+    mobileTitle: 'कारीगर डैशबोर्ड',
+    menu: 'मेनू ☰',
+    closeMenu: 'मेनू बंद करें',
+    workspace: 'कारीगर कार्यक्षेत्र',
+    logout: 'लॉगआउट',
+    tabs: {
+      overview: 'अवलोकन',
+      products: 'मेरे शिल्प',
+      'add-product': 'नया शिल्प जोड़ें',
+      orders: 'ऑर्डर',
+      bulk: 'थोक पूछताछ',
+      passports: 'मेरा क्राफ्ट पासपोर्ट',
+      profile: 'मेरी प्रोफ़ाइल',
+    },
+    pendingBannerTitle: 'स्वीकृति स्थिति: एडमिन समीक्षा लंबित',
+    pendingBannerDesc:
+      'आपकी कारीगर प्रोफ़ाइल सबमिट हो गई है। उत्पादों को प्रकाशित करने से पहले हमारी टीम विवरण की समीक्षा करेगी।',
+    loading: 'आपका डैशबोर्ड लोड हो रहा है...',
+    totalProducts: 'कुल शिल्प',
+    activeProducts: 'सक्रिय शिल्प',
+    pendingApproval: 'स्वीकृति लंबित',
+    totalOrders: 'कुल ऑर्डर',
+    recentOrders: 'हालिया ऑर्डर',
+    recentActivity: 'हालिया गतिविधि',
+    liveDb: 'लाइव DB',
+    mockPreview: 'नमूना दृश्य',
+    noOrdersYet: 'आपके शिल्पों के लिए अभी तक कोई ऑर्डर नहीं आया है।',
+    orderPrefix: 'ऑर्डर #',
+    buyerLabel: 'खरीदार:',
+    customerFallback: 'ग्राहक',
+    craftPrefix: 'शिल्प',
+    myProductsTitle: 'मेरे शिल्प',
+    newInStudio: '+ AI स्टूडियो में नया जोड़ें',
+    noProductsYet:
+      'आपने अभी तक कोई शिल्प नहीं जोड़ा है। अपना पहला ड्राफ्ट बनाने के लिए AI स्टूडियो खोलें!',
+    deleteBtn: 'हटाएं',
+    addProductTitle: 'नया शिल्प जोड़ें',
+    addProductDesc:
+      'फोटो अपलोड करने, बहुभाषी कहानियाँ बनाने और उचित मूल्य सुझाव पाने के लिए MyCraft AI स्टूडियो का उपयोग करें।',
+    addProductPendingNote:
+      'नोट: आपका खाता अभी एडमिन स्वीकृति के लिए लंबित है। आप AI स्टूडियो में ड्राफ्ट सहेज सकते हैं।',
+    ordersTitle: 'ऑर्डर',
+    noOrdersSimple: 'अभी तक कोई ऑर्डर नहीं।',
+    bulkTitle: 'थोक पूछताछ',
+    noBulkYet: 'आपके शिल्पों के लिए अभी कोई थोक पूछताछ नहीं है।',
+    qtyLabel: 'मात्रा:',
+    estLabel: 'अनुमानित:',
+    daysLabel: 'दिन',
+    passportsTitle: 'मेरे क्राफ्ट पासपोर्ट',
+    noPassportsYet: 'अभी तक कोई डिजिटल क्राफ्ट पासपोर्ट जारी नहीं हुआ है।',
+    editionLabel: 'संस्करण',
+    verifyPassport: 'पासपोर्ट सत्यापित करें →',
+    settings: 'सेटिंग्स',
+    profileAndHelp: 'प्रोफ़ाइल और सहायता',
+    edit: 'संपादित करें',
+    cancel: 'रद्द करें',
+    fullName: 'पूरा नाम',
+    businessName: 'कारीगर / व्यवसाय का नाम',
+    state: 'राज्य',
+    district: 'जिला',
+    village: 'गाँव / शहर',
+    craftSpec: 'शिल्प विशेषज्ञता',
+    shortBio: 'संक्षिप्त परिचय',
+    saveChanges: 'बदलाव सहेजें',
+    appLanguage: 'ऐप की भाषा',
+    change: 'बदलें',
+    voiceGuidance: 'आवाज़ मार्गदर्शन',
+    readScreensAloud: 'स्क्रीन को ज़ोर से पढ़ें',
+    on: 'चालू',
+    off: 'बंद',
+    workshopLocation: 'कार्यशाला स्थान',
+    update: 'अपडेट करें',
+    needHelp: 'मदद चाहिए?',
+    freeSupport: 'कन्नड़, हिन्दी और अंग्रेज़ी में मुफ़्त सहायता।',
+    callHelpline: '📞 MyCraft हेल्पलाइन पर कॉल करें',
+    switchMarketplace: '→ ग्राहक बाज़ार में जाएं',
+    mockTips: [
+      { id: 'm1', text: 'सुझाव: अंग्रेज़ी, कन्नड़ और हिन्दी में कहानियाँ बनाने के लिए AI स्टूडियो में फोटो अपलोड करें।', time: 'सैंपल गाइड' },
+      { id: 'm2', text: 'सुझाव: हर शिल्प को एक अनूठा SHA-256 डिजिटल क्राफ्ट पासपोर्ट मिलता है।', time: 'सैंपल गाइड' },
+    ],
+  },
+};
 
-const MOCK_ACTIVITY = [
-  { id: 'm1', text: 'Tip: Upload a raw phone photo in AI Studio to generate stories in English & Hindi.', time: 'Sample guide' },
-  { id: 'm2', text: 'Tip: Every craft gets a unique SHA-256 Digital Craft Passport.', time: 'Sample guide' },
+const SIDEBAR_ITEMS = [
+  { id: 'overview' },
+  { id: 'products' },
+  { id: 'add-product' },
+  { id: 'orders' },
+  { id: 'bulk' },
+  { id: 'passports' },
+  { id: 'profile' },
 ];
 
 function Dashboard() {
   const { user, artisan: ctxArtisan, logout, updateSessionProfile } = useAuth();
   const { lang, setLang } = useAuthLang();
+  const c = DASHBOARD_COPY[lang] || DASHBOARD_COPY.en;
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -198,14 +443,14 @@ function Dashboard() {
         {/* Mobile sidebar toggle */}
         <div className="lg:hidden flex items-center justify-between bg-white border border-sand rounded-2xl p-3">
           <span className="font-serif font-bold text-ink text-sm">
-            Artisan Dashboard
+            {c.mobileTitle}
           </span>
           <button
             type="button"
             onClick={() => setSidebarOpen((o) => !o)}
             className="px-3 py-1.5 rounded-xl border border-sand bg-cream text-xs font-semibold"
           >
-            {sidebarOpen ? 'Close Menu' : 'Menu ☰'}
+            {sidebarOpen ? c.closeMenu : c.menu}
           </button>
         </div>
 
@@ -223,7 +468,7 @@ function Dashboard() {
             />
             <div className="min-w-0">
               <p className="text-[10px] font-semibold uppercase tracking-wider text-terracotta">
-                Artisan Workspace
+                {c.workspace}
               </p>
               <p className="font-serif font-bold text-sm text-ink truncate">
                 {artisanDisplayName}
@@ -252,7 +497,7 @@ function Dashboard() {
                     transition={{ type: 'spring', stiffness: 320, damping: 28 }}
                   />
                 )}
-                <span className="relative z-10">{item.label}</span>
+                <span className="relative z-10">{c.tabs[item.id]}</span>
               </button>
             );
           })}
@@ -263,7 +508,7 @@ function Dashboard() {
               onClick={handleLogout}
               className="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-red-700 hover:bg-red-50 transition"
             >
-              Logout
+              {c.logout}
             </button>
           </div>
         </aside>
@@ -283,11 +528,10 @@ function Dashboard() {
           {activeTab === 'overview' && artisan && !artisan.approved && (
             <div className="p-4 rounded-2xl bg-terracotta/10 border border-terracotta/30 text-sm text-ink space-y-1">
               <p className="font-semibold text-terracotta">
-                Approval Status: Pending Admin Review
+                {c.pendingBannerTitle}
               </p>
               <p className="text-xs text-ink">
-                {submittedNotice ||
-                  'Your artisan profile has been submitted. Our team will review your details before approving your products for publication.'}
+                {submittedNotice || c.pendingBannerDesc}
               </p>
             </div>
           )}
@@ -300,7 +544,7 @@ function Dashboard() {
 
           {loading ? (
             <div className="bg-white border border-sand rounded-2xl p-10 text-center text-sm text-muted">
-              Loading your dashboard...
+              {c.loading}
             </div>
           ) : (
             <>
@@ -314,7 +558,7 @@ function Dashboard() {
                       size={260}
                       className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition"
                     >
-                      <p className="text-xs text-muted">Total Products</p>
+                      <p className="text-xs text-muted">{c.totalProducts}</p>
                       <p className="font-serif text-3xl font-bold text-ink mt-1">
                         {stats.totalProducts}
                       </p>
@@ -324,7 +568,7 @@ function Dashboard() {
                       size={260}
                       className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition"
                     >
-                      <p className="text-xs text-muted">Active Products</p>
+                      <p className="text-xs text-muted">{c.activeProducts}</p>
                       <p className="font-serif text-3xl font-bold text-forest mt-1">
                         {stats.activeProducts}
                       </p>
@@ -334,7 +578,7 @@ function Dashboard() {
                       size={260}
                       className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition"
                     >
-                      <p className="text-xs text-muted">Pending Approval</p>
+                      <p className="text-xs text-muted">{c.pendingApproval}</p>
                       <p className="font-serif text-3xl font-bold text-terracotta mt-1">
                         {stats.pendingApproval}
                       </p>
@@ -344,7 +588,7 @@ function Dashboard() {
                       size={260}
                       className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition"
                     >
-                      <p className="text-xs text-muted">Total Orders</p>
+                      <p className="text-xs text-muted">{c.totalOrders}</p>
                       <p className="font-serif text-3xl font-bold text-indigo mt-1">
                         {stats.totalOrders}
                       </p>
@@ -360,15 +604,15 @@ function Dashboard() {
                     >
                       <div className="flex items-center justify-between">
                         <h2 className="font-serif text-lg font-bold text-ink">
-                          Recent Orders
+                          {c.recentOrders}
                         </h2>
                         <span className="text-[11px] px-2 py-0.5 rounded-full bg-forest/10 text-forest font-medium">
-                          Live DB
+                          {c.liveDb}
                         </span>
                       </div>
                       {orders.length === 0 ? (
                         <p className="text-xs text-muted py-4">
-                          No orders placed for your crafts yet.
+                          {c.noOrdersYet}
                         </p>
                       ) : (
                         <div className="space-y-2.5">
@@ -379,10 +623,10 @@ function Dashboard() {
                             >
                               <div>
                                 <p className="font-semibold text-ink">
-                                  Order #{ord._id.slice(-6).toUpperCase()}
+                                  {c.orderPrefix}{ord._id.slice(-6).toUpperCase()}
                                 </p>
                                 <p className="text-muted">
-                                  Buyer: {ord.buyerId?.name || 'Customer'}
+                                  {c.buyerLabel} {ord.buyerId?.name || c.customerFallback}
                                 </p>
                               </div>
                               <div className="text-right">
@@ -406,10 +650,10 @@ function Dashboard() {
                     >
                       <div className="flex items-center justify-between">
                         <h2 className="font-serif text-lg font-bold text-ink">
-                          Recent Activity
+                          {c.recentActivity}
                         </h2>
                         <span className="text-[11px] px-2 py-0.5 rounded-full bg-sand text-muted font-medium">
-                          {products.length > 0 ? 'Live DB' : 'Mock Preview'}
+                          {products.length > 0 ? c.liveDb : c.mockPreview}
                         </span>
                       </div>
                       {products.length > 0 ? (
@@ -420,7 +664,7 @@ function Dashboard() {
                               className="p-3 rounded-xl bg-cream border border-sand flex items-center justify-between text-xs"
                             >
                               <span className="text-ink font-medium truncate">
-                                Craft "{p.title}" ({p.status})
+                                {c.craftPrefix} "{p.title}" ({p.status})
                               </span>
                               <span className="text-muted shrink-0 ml-2">
                                 {new Date(p.createdAt).toLocaleDateString('en-IN')}
@@ -430,7 +674,7 @@ function Dashboard() {
                         </div>
                       ) : (
                         <div className="space-y-2.5">
-                          {MOCK_ACTIVITY.map((act) => (
+                          {c.mockTips.map((act) => (
                             <div
                               key={act.id}
                               className="p-3 rounded-xl bg-cream border border-sand text-xs space-y-0.5"
@@ -451,19 +695,18 @@ function Dashboard() {
                 <div className="bg-white border border-sand rounded-2xl p-6 space-y-4">
                   <div className="flex items-center justify-between">
                     <h2 className="font-serif text-2xl font-bold text-ink">
-                      My Products ({products.length})
+                      {c.myProductsTitle} ({products.length})
                     </h2>
                     <Link
                       to="/studio"
                       className="px-4 py-2 rounded-xl bg-terracotta text-white text-xs font-semibold"
                     >
-                      + New in AI Studio
+                      {c.newInStudio}
                     </Link>
                   </div>
                   {products.length === 0 ? (
                     <p className="text-sm text-muted">
-                      You have not added any products yet. Open AI Studio to create
-                      your first draft!
+                      {c.noProductsYet}
                     </p>
                   ) : (
                     <div className="grid gap-4 sm:grid-cols-2">
@@ -500,7 +743,7 @@ function Dashboard() {
                               onClick={() => handleDeleteProduct(p._id, p.title)}
                               className="px-3 py-1.5 rounded-xl border border-red-200 bg-white hover:bg-red-50 text-red-600 text-xs font-semibold shrink-0 transition"
                             >
-                              Delete
+                              {c.deleteBtn}
                             </button>
                           </div>
                         </SpotlightCard>
@@ -524,17 +767,14 @@ function Dashboard() {
                     <div className="flex items-center justify-between gap-4">
                       <div className="space-y-1.5">
                         <h2 className="font-serif text-2xl font-bold text-ink group-hover:text-terracotta transition">
-                          Add New Product
+                          {c.addProductTitle}
                         </h2>
                         <p className="text-sm text-muted">
-                          Use the MyCraft AI Studio to upload a raw photo, generate
-                          multilingual stories, and get a fair price suggestion.
+                          {c.addProductDesc}
                         </p>
                         {!artisan?.approved && (
                           <p className="text-xs text-terracotta bg-terracotta/10 p-2.5 rounded-xl mt-2">
-                            Note: Your account is currently pending admin approval. You
-                            can save drafts in AI Studio, and submit them for publication
-                            once approved.
+                            {c.addProductPendingNote}
                           </p>
                         )}
                       </div>
@@ -563,10 +803,10 @@ function Dashboard() {
               {activeTab === 'orders' && (
                 <div className="bg-white border border-sand rounded-2xl p-6 space-y-4">
                   <h2 className="font-serif text-2xl font-bold text-ink">
-                    Orders ({orders.length})
+                    {c.ordersTitle} ({orders.length})
                   </h2>
                   {orders.length === 0 ? (
-                    <p className="text-sm text-muted">No orders yet.</p>
+                    <p className="text-sm text-muted">{c.noOrdersSimple}</p>
                   ) : (
                     <div className="space-y-3">
                       {orders.map((ord) => (
@@ -576,10 +816,10 @@ function Dashboard() {
                         >
                           <div>
                             <p className="font-semibold text-ink">
-                              Order #{ord._id.slice(-6).toUpperCase()}
+                              {c.orderPrefix}{ord._id.slice(-6).toUpperCase()}
                             </p>
                             <p className="text-xs text-muted">
-                              Buyer: {ord.buyerId?.name || 'Customer'} •{' '}
+                              {c.buyerLabel} {ord.buyerId?.name || c.customerFallback} •{' '}
                               {new Date(ord.createdAt).toLocaleDateString('en-IN')}
                             </p>
                           </div>
@@ -602,11 +842,11 @@ function Dashboard() {
               {activeTab === 'bulk' && (
                 <div className="bg-white border border-sand rounded-2xl p-6 space-y-4">
                   <h2 className="font-serif text-2xl font-bold text-ink">
-                    Bulk Inquiries ({bulkInquiries.length})
+                    {c.bulkTitle} ({bulkInquiries.length})
                   </h2>
                   {bulkInquiries.length === 0 ? (
                     <p className="text-sm text-muted">
-                      No corporate bulk inquiries for your crafts yet.
+                      {c.noBulkYet}
                     </p>
                   ) : (
                     <div className="space-y-3">
@@ -618,8 +858,8 @@ function Dashboard() {
                           <div>
                             <p className="font-semibold text-ink">{inq.company}</p>
                             <p className="text-xs text-muted">
-                              {inq.productId?.title} • Qty: {inq.quantity} • Est:{' '}
-                              {inq.estimatedDays} days
+                              {inq.productId?.title} • {c.qtyLabel} {inq.quantity} • {c.estLabel}{' '}
+                              {inq.estimatedDays} {c.daysLabel}
                             </p>
                           </div>
                           <span className="text-xs font-semibold uppercase px-2.5 py-1 rounded-full bg-white border border-sand">
@@ -636,11 +876,11 @@ function Dashboard() {
               {activeTab === 'passports' && (
                 <div className="bg-white border border-sand rounded-2xl p-6 space-y-4">
                   <h2 className="font-serif text-2xl font-bold text-ink">
-                    My Craft Passports ({passports.length})
+                    {c.passportsTitle} ({passports.length})
                   </h2>
                   {passports.length === 0 ? (
                     <p className="text-sm text-muted">
-                      No Digital Craft Passports issued yet.
+                      {c.noPassportsYet}
                     </p>
                   ) : (
                     <div className="space-y-3">
@@ -655,14 +895,14 @@ function Dashboard() {
                             <div>
                               <p className="font-semibold text-ink">{pp.code}</p>
                               <p className="text-xs text-muted">
-                                {pp.productId?.title || 'Craft'} • Edition {pp.editionNo}
+                                {pp.productId?.title || c.craftPrefix} • {c.editionLabel} {pp.editionNo}
                               </p>
                             </div>
                             <Link
                               to={`/verify?code=${encodeURIComponent(pp.code)}`}
                               className="text-xs font-semibold text-terracotta hover:underline"
                             >
-                              Verify Passport →
+                              {c.verifyPassport}
                             </Link>
                           </div>
                         </SpotlightCard>
@@ -678,9 +918,9 @@ function Dashboard() {
                   {/* Top Header */}
                   <div className="flex items-center justify-between gap-4 pb-2 border-b border-sand">
                     <div>
-                      <p className="text-xs text-muted">Settings</p>
+                      <p className="text-xs text-muted">{c.settings}</p>
                       <h2 className="font-serif text-2xl font-bold text-ink">
-                        Profile &amp; Help
+                        {c.profileAndHelp}
                       </h2>
                     </div>
 
@@ -746,7 +986,7 @@ function Dashboard() {
                         onClick={() => setEditingProfile((e) => !e)}
                         className="text-xs font-semibold text-terracotta hover:underline shrink-0"
                       >
-                        {editingProfile ? 'Cancel' : 'Edit'}
+                        {editingProfile ? c.cancel : c.edit}
                       </button>
                     </div>
                   </SpotlightCard>
@@ -847,7 +1087,7 @@ function Dashboard() {
                         type="submit"
                         className="px-5 py-2 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-xs font-semibold"
                       >
-                        Save Changes
+                        {c.saveChanges}
                       </button>
                     </form>
                   )}
@@ -865,13 +1105,13 @@ function Dashboard() {
                           文A
                         </span>
                         <div>
-                          <p className="text-sm font-semibold text-ink">App Language</p>
+                          <p className="text-sm font-semibold text-ink">{c.appLanguage}</p>
                           <p className="text-xs text-muted">
                             {lang === 'en'
                               ? 'English (active) / ಕನ್ನಡ / हिन्दी'
                               : lang === 'kn'
-                              ? 'ಕನ್ನಡ (active) / English / हिन्दी'
-                              : 'हिन्दी (active) / English / ಕನ್ನಡ'}
+                              ? 'ಕನ್ನಡ (ಸಕ್ರಿಯ) / English / हिन्दी'
+                              : 'हिन्दी (सक्रिय) / English / ಕನ್ನಡ'}
                           </p>
                         </div>
                       </div>
@@ -882,7 +1122,7 @@ function Dashboard() {
                         }
                         className="px-3.5 py-1.5 rounded-full border border-sand bg-cream hover:bg-sand/50 text-xs font-semibold text-ink"
                       >
-                        Change
+                        {c.change}
                       </button>
                     </div>
 
@@ -892,8 +1132,8 @@ function Dashboard() {
                           🗣️
                         </span>
                         <div>
-                          <p className="text-sm font-semibold text-ink">Voice Guidance</p>
-                          <p className="text-xs text-muted">Read screens aloud</p>
+                          <p className="text-sm font-semibold text-ink">{c.voiceGuidance}</p>
+                          <p className="text-xs text-muted">{c.readScreensAloud}</p>
                         </div>
                       </div>
                       <button
@@ -905,7 +1145,7 @@ function Dashboard() {
                             : 'bg-sand/60 text-muted'
                         }`}
                       >
-                        {voiceGuidance ? 'On' : 'Off'}
+                        {voiceGuidance ? c.on : c.off}
                       </button>
                     </div>
 
@@ -915,7 +1155,7 @@ function Dashboard() {
                           📍
                         </span>
                         <div>
-                          <p className="text-sm font-semibold text-ink">Workshop Location</p>
+                          <p className="text-sm font-semibold text-ink">{c.workshopLocation}</p>
                           <p className="text-xs text-muted">
                             {[artisan?.village || artisan?.city, artisan?.district, artisan?.state]
                               .filter(Boolean)
@@ -928,7 +1168,7 @@ function Dashboard() {
                         onClick={() => setEditingProfile(true)}
                         className="text-xs font-semibold text-terracotta hover:underline"
                       >
-                        Update
+                        {c.update}
                       </button>
                     </div>
                     </div>
@@ -941,9 +1181,9 @@ function Dashboard() {
                     className="bg-[#0D6E7A] border-[#0D6E7A] text-white p-5 space-y-3 shadow-sm"
                   >
                     <div>
-                      <h3 className="font-serif text-lg font-bold">Need Help?</h3>
+                      <h3 className="font-serif text-lg font-bold">{c.needHelp}</h3>
                       <p className="text-xs text-white/85">
-                        Free support in Kannada &amp; English.
+                        {c.freeSupport}
                       </p>
                     </div>
                     <button
@@ -951,7 +1191,7 @@ function Dashboard() {
                       onClick={() => setHelplineNote((h) => !h)}
                       className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-cream text-ink text-xs font-semibold transition"
                     >
-                      📞 Call MyCraft Helpline
+                      {c.callHelpline}
                     </button>
                     {helplineNote && (
                       <p className="text-xs text-white/90 text-center">
@@ -970,7 +1210,7 @@ function Dashboard() {
                       to="/shop"
                       className="block w-full py-3 text-center text-xs font-semibold text-ink"
                     >
-                      → Switch to Customer Marketplace
+                      {c.switchMarketplace}
                     </Link>
                   </SpotlightCard>
                 </div>

@@ -71,7 +71,7 @@ async function seed() {
         state: 'Bihar',
         city: 'Madhubani',
         craft: 'Madhubani Painting',
-        bio: 'National-award-nominated Mithila artist painting folk tales using natural turmeric, indigo, and neem-bark pigments on handmade cotton paper.',
+        bio: 'Mithila folk artist painting traditional tales using natural turmeric, indigo, and neem-bark pigments on handmade cotton paper.',
         lineage: 'Passed down through three generations of women in Jitwarpur village.',
         avatar: '/images/artisan-2.svg',
         generations: 3,

@@ -24,22 +24,25 @@ const MARQUEE_COPY = {
     tagline: 'Artisan Hall of Fame • Living Heritage',
     title: 'Honoring the Master Artisans of India',
     description:
-      'Padma Shri and National Award legends whose hands kept Madhubani, Blue Pottery, Leather Puppetry, and Hand-Block Printing alive for generations.',
+      'Master artisans of India whose hands kept Madhubani, Blue Pottery, Leather Puppetry, and Hand-Block Printing alive for generations.',
     cta: 'Explore Craft Stories',
+    credit: 'Archival & workshop portraits: sample images — replace with credited artisan photography before public launch.',
   },
   kn: {
     tagline: 'ಕಲಾವಿದರ ಹಾಲ್ ಆಫ್ ಫೇಮ್ • ಜೀವಂತ ಪರಂಪರೆ',
     title: 'ಭಾರತದ ಮಹಾನ್ ಕರಕುಶಲ ಕಲಾವಿದರಿಗೆ ಗೌರವ',
     description:
-      'ಮಧುಬನಿ, ಬ್ಲೂ ಪಾಟರಿ, ತೊಗಲು ಗೊಂಬೆಯಾಟ ಮತ್ತು ಹ್ಯಾಂಡ್-ಬ್ಲಾಕ್ ಮುದ್ರಣವನ್ನು ತಲೆಮಾರುಗಳವರೆಗೆ ಉಳಿಸಿದ ಪದ್ಮಶ್ರೀ ಮತ್ತು ರಾಷ್ಟ್ರೀಯ ಪ್ರಶಸ್ತಿ ವಿಜೇತರು.',
+      'ಮಧುಬನಿ, ಬ್ಲೂ ಪಾಟರಿ, ತೊಗಲು ಗೊಂಬೆಯಾಟ ಮತ್ತು ಹ್ಯಾಂಡ್-ಬ್ಲಾಕ್ ಮುದ್ರಣವನ್ನು ತಲೆಮಾರುಗಳವರೆಗೆ ಉಳಿಸಿದ ಭಾರತದ ಶ್ರೇಷ್ಠ ಕಲಾವಿದರು.',
     cta: 'ಕರಕುಶಲ ಕಥೆಗಳನ್ನು ನೋಡಿ',
+    credit: 'ಚಿತ್ರಗಳ ಕ್ರೆಡಿಟ್: ಮಾದರಿ ಚಿತ್ರಗಳು — ಸಾರ್ವಜನಿಕ ಬಿಡುಗಡೆಗೆ ಮೊದಲು ಅಧಿಕೃತ ಕ್ರೆಡಿಟ್ ಸೇರಿಸಿ.',
   },
   hi: {
     tagline: 'कारीगर हॉल ऑफ़ फ़ेम • जीवंत विरासत',
     title: 'भारत के महान शिल्प गुरुओं को सम्मान',
     description:
-      'पद्म श्री और राष्ट्रीय पुरस्कार विजेता कारीगर, जिन्होंने मधुबनी, ब्लू पॉटरी, कठपुतली और हैंड-ब्लॉक प्रिंटिंग को पीढ़ियों तक जीवित रखा।',
+      'भारत के कुशल कारीगर जिन्होंने मधुबनी, ब्लू पॉटरी, कठपुतली और हैंड-ब्लॉक प्रिंटिंग को पीढ़ियों तक जीवित रखा।',
     cta: 'शिल्प कहानियाँ देखें',
+    credit: 'फोटो श्रेय: सैंपल चित्र — सार्वजनिक लॉन्च से पहले आधिकारिक श्रेय और अनुमति जोड़ें।',
   },
 };
 
@@ -142,13 +145,13 @@ function Home() {
               className="w-full aspect-[4/3] object-cover rounded-2xl"
             />
             <div className="pt-3 px-1 flex items-center justify-between text-xs text-muted">
-              <span>Handmade Craft</span>
+              <span>{t.navShopOnly}</span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Hall of Fame Animated Marquee (replaces How AI Protects the Craft strip) */}
+      {/* Hall of Fame Animated Marquee */}
       <AnimatedMarqueeHero
         tagline={marquee.tagline}
         title={marquee.title}
@@ -156,6 +159,7 @@ function Home() {
         ctaText={marquee.cta}
         ctaTo="/craft-stories"
         images={LEGEND_IMAGES}
+        creditText={marquee.credit}
       />
 
       {/* Gift shortcuts */}
