@@ -11,7 +11,7 @@ const LANGS = [
 /**
  * Modernized English / Kannada / Hindi language toggle with shared layoutId pill.
  */
-function LanguageSelector() {
+function LanguageSelector({ id = 'navbar' }) {
   const { lang, setLang } = useAuthLang();
 
   return (
@@ -39,7 +39,7 @@ function LanguageSelector() {
           >
             {isActive && (
               <motion.span
-                layoutId="modern-lang-pill"
+                layoutId={`modern-lang-pill-${id}`}
                 className="absolute inset-0 rounded-full bg-terracotta shadow-sm"
                 transition={{ type: 'spring', stiffness: 360, damping: 30 }}
               />

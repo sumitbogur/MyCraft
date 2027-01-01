@@ -940,7 +940,7 @@ function Dashboard() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <LanguageSelector />
+                      <LanguageSelector id="artisan-profile" />
                       <button
                         type="button"
                         onClick={toggleVoiceGuidance}
@@ -952,14 +952,6 @@ function Dashboard() {
                         }`}
                       >
                         🔊
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setHelplineNote((h) => !h)}
-                        aria-label="Help"
-                        className="w-9 h-9 rounded-full border border-sand bg-white text-xs font-bold text-ink hover:bg-cream"
-                      >
-                        ?
                       </button>
                     </div>
                   </div>
