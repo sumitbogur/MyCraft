@@ -128,47 +128,51 @@ function Cart() {
             items.map((item) => (
               <div
                 key={item.id}
-                className="bg-white border border-sand rounded-2xl p-4 flex items-center gap-4"
+                className="bg-white border border-sand rounded-2xl p-4 flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4"
               >
                 <img
                   src={item.image}
                   alt={item.title}
-                  className="w-20 h-20 rounded-xl object-cover border border-sand"
+                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover border border-sand shrink-0"
                 />
-                <div className="flex-1 min-w-0">
+                <div className="flex-1 min-w-[140px]">
                   <h3 className="font-serif text-base font-semibold text-ink truncate">
                     {item.title}
                   </h3>
-                  <p className="text-xs text-muted">{item.craft}</p>
+                  <p className="text-xs text-muted truncate">{item.craft}</p>
                   <p className="text-sm font-bold text-ink mt-1">
                     ₹{item.price.toLocaleString('en-IN')}
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-sand">
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => updateQty(item.id, item.qty - 1)}
+                      aria-label="Decrease quantity"
+                      className="w-8 h-8 rounded-lg border border-sand bg-cream text-sm font-bold"
+                    >
+                      -
+                    </button>
+                    <span className="w-6 text-center text-sm font-medium">
+                      {item.qty}
+                    </span>
+                    <button
+                      onClick={() => updateQty(item.id, item.qty + 1)}
+                      aria-label="Increase quantity"
+                      className="w-8 h-8 rounded-lg border border-sand bg-cream text-sm font-bold"
+                    >
+                      +
+                    </button>
+                  </div>
+
                   <button
-                    onClick={() => updateQty(item.id, item.qty - 1)}
-                    className="w-7 h-7 rounded-lg border border-sand bg-cream text-sm font-bold"
+                    onClick={() => removeFromCart(item.id)}
+                    className="text-xs text-red-600 hover:underline px-2 py-1 shrink-0"
                   >
-                    -
-                  </button>
-                  <span className="w-6 text-center text-sm font-medium">
-                    {item.qty}
-                  </span>
-                  <button
-                    onClick={() => updateQty(item.id, item.qty + 1)}
-                    className="w-7 h-7 rounded-lg border border-sand bg-cream text-sm font-bold"
-                  >
-                    +
+                    Remove
                   </button>
                 </div>
-
-                <button
-                  onClick={() => removeFromCart(item.id)}
-                  className="text-xs text-red-600 hover:underline ml-2"
-                >
-                  Remove
-                </button>
               </div>
             ))
           )}

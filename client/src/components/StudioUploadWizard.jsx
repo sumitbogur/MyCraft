@@ -510,7 +510,7 @@ export default function StudioUploadWizard({
                   controls
                   src={audioUrl}
                   onLoadedMetadata={handleAudioMetadata}
-                  className="flex-1 min-w-[200px] h-10"
+                  className="w-full sm:w-auto sm:flex-1 sm:min-w-[200px] h-10"
                 />
                 <span className="text-xs font-semibold text-muted px-2">
                   {formatSec(recordedSec)}
@@ -684,7 +684,7 @@ export default function StudioUploadWizard({
 
       {/* STEP 4: Cost, Hours, Weight */}
       {STEPS[step] === 'price' && (
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label className="mb-1 block text-xs sm:text-sm font-medium text-ink">
               {t.studioCostLabel}

@@ -183,7 +183,7 @@ function Verify() {
                 Provenance &amp; Verification Details
               </h3>
 
-              <dl className="grid grid-cols-2 gap-3 bg-cream border border-sand rounded-2xl p-4 text-xs">
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-cream border border-sand rounded-2xl p-4 text-xs">
                 <div>
                   <dt className="text-muted">Artisan</dt>
                   <dd className="font-semibold text-ink mt-0.5">

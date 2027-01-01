@@ -23,7 +23,7 @@ const InteractiveHoverButton = React.forwardRef(
     const sizeClasses =
       size === 'sm'
         ? 'min-w-0 px-3.5 py-1.5 text-xs'
-        : 'min-w-[7.5rem] px-5 py-2.5 text-sm';
+        : 'min-w-0 sm:min-w-[7rem] px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm';
 
     const stateClasses = active
       ? 'border-terracotta bg-terracotta text-white'

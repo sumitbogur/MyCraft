@@ -55,7 +55,7 @@ function AppShell() {
 
   return (
     <SmoothScroll>
-      <div className={`min-h-screen flex flex-col bg-cream text-ink ${!isAuthPage ? 'pb-20 md:pb-0' : ''}`}>
+      <div className={`min-h-[100dvh] flex flex-col bg-cream text-ink ${!isAuthPage ? 'pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-0' : ''}`}>
         <ArtisanVoiceGuide />
         {!isAuthPage && <Navbar />}
         <main className="flex-1">

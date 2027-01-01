@@ -425,8 +425,8 @@ function Admin() {
             {priceChanges.length === 0 ? (
               <p className="text-sm text-muted">No price history recorded yet.</p>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+              <div className="overflow-x-auto -mx-2 px-2">
+                <table className="w-full min-w-[520px] text-left text-xs">
                   <thead>
                     <tr className="border-b border-sand text-muted uppercase">
                       <th className="py-2 pr-3">Product</th>

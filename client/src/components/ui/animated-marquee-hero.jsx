@@ -29,7 +29,7 @@ export function AnimatedMarqueeHero({
 
   return (
     <section
-      className={`relative w-full min-h-[540px] sm:min-h-[620px] md:min-h-[680px] overflow-hidden bg-sand/35 border-y border-sand flex flex-col items-center justify-start pt-10 sm:pt-14 md:pt-16 pb-56 sm:pb-64 md:pb-72 text-center px-4 ${className}`}
+      className={`relative w-full min-h-[480px] sm:min-h-[580px] md:min-h-[650px] overflow-hidden bg-sand/35 border-y border-sand flex flex-col items-center justify-start pt-8 sm:pt-14 md:pt-16 pb-48 sm:pb-60 md:pb-72 text-center px-4 ${className}`}
     >
       <div className="z-10 flex flex-col items-center max-w-3xl mx-auto">
         {/* Tagline */}
@@ -93,9 +93,9 @@ export function AnimatedMarqueeHero({
       </div>
 
       {/* Animated Image Marquee */}
-      <div className="absolute bottom-4 left-0 w-full h-52 md:h-64 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+      <div className="absolute bottom-4 left-0 w-full h-40 sm:h-52 md:h-64 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
         <motion.div
-          className="flex gap-5 w-max will-change-transform"
+          className="flex gap-3.5 sm:gap-5 w-max will-change-transform"
           animate={
             reduceMotion
               ? undefined
@@ -112,7 +112,7 @@ export function AnimatedMarqueeHero({
           {duplicatedImages.map((src, index) => (
             <div
               key={index}
-              className="relative aspect-[3/4] h-44 md:h-56 flex-shrink-0"
+              className="relative aspect-[3/4] h-36 sm:h-44 md:h-56 flex-shrink-0"
               style={{
                 transform: `rotate(${index % 2 === 0 ? -2 : 4}deg)`,
               }}

@@ -122,7 +122,7 @@ function Home() {
             <span className="inline-block text-xs font-semibold uppercase tracking-widest text-terracotta bg-white px-3 py-1 rounded-full border border-sand">
               {t.heroBadge}
             </span>
-            <h1 className="font-serif text-4xl sm:text-5xl font-bold text-ink leading-tight">
+            <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-ink leading-tight">
               {t.heroTitle}
             </h1>
             <p className="text-base text-muted leading-relaxed">
@@ -164,7 +164,7 @@ function Home() {
 
       {/* Gift shortcuts */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="bg-indigo text-white rounded-3xl p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="bg-indigo text-white rounded-3xl p-5 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6">
           <div>
             <h2 className="font-serif text-2xl font-bold">
               {t.giftTitle}
@@ -188,7 +188,7 @@ function Home() {
 
       {/* Shop by Artisan */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="flex items-end justify-between mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
           <div>
             <h2 className="font-serif text-2xl sm:text-3xl font-bold text-ink">
               {t.shopByArtisan}
@@ -199,7 +199,7 @@ function Home() {
           </div>
           <Link
             to="/shop"
-            className="text-sm font-semibold text-terracotta hover:underline"
+            className="text-sm font-semibold text-terracotta hover:underline shrink-0"
           >
             {t.viewAllCrafts}
           </Link>

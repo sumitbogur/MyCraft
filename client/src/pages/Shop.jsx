@@ -147,8 +147,8 @@ function Shop() {
       </div>
 
       {/* Minimalistic Filters Bar */}
-      <div className="bg-white/95 border border-sand rounded-2xl p-3 flex flex-wrap lg:flex-nowrap items-center gap-2.5">
-        <div className="relative flex-1 min-w-[180px]">
+      <div className="bg-white/95 border border-sand rounded-2xl p-3 grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-nowrap items-center gap-2.5">
+        <div className="relative sm:col-span-2 lg:flex-1 lg:min-w-[200px]">
           <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
@@ -163,7 +163,7 @@ function Shop() {
           value={stateFilter}
           onChange={(e) => setStateFilter(e.target.value)}
           aria-label="Filter by state"
-          className="px-3 py-2 rounded-xl bg-cream/70 text-xs font-medium text-ink focus:outline-none focus:ring-1 focus:ring-terracotta"
+          className="w-full lg:w-auto px-3 py-2 rounded-xl bg-cream/70 text-xs font-medium text-ink focus:outline-none focus:ring-1 focus:ring-terracotta"
         >
           {states.map((s) => (
             <option key={s} value={s}>
@@ -176,7 +176,7 @@ function Shop() {
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
           aria-label="Filter by category"
-          className="px-3 py-2 rounded-xl bg-cream/70 text-xs font-medium text-ink focus:outline-none focus:ring-1 focus:ring-terracotta"
+          className="w-full lg:w-auto px-3 py-2 rounded-xl bg-cream/70 text-xs font-medium text-ink focus:outline-none focus:ring-1 focus:ring-terracotta"
         >
           {categories.map((c) => (
             <option key={c} value={c}>
@@ -189,7 +189,7 @@ function Shop() {
           value={occasionFilter}
           onChange={(e) => setOccasionFilter(e.target.value)}
           aria-label="Filter by occasion"
-          className="px-3 py-2 rounded-xl bg-cream/70 text-xs font-medium text-ink focus:outline-none focus:ring-1 focus:ring-terracotta"
+          className="w-full lg:w-auto px-3 py-2 rounded-xl bg-cream/70 text-xs font-medium text-ink focus:outline-none focus:ring-1 focus:ring-terracotta"
         >
           {occasions.map((o) => (
             <option key={o} value={o}>
@@ -198,8 +198,8 @@ function Shop() {
           ))}
         </select>
 
-        <label className="flex items-center gap-2 px-2 text-xs text-muted whitespace-nowrap">
-          <span>
+        <label className="flex items-center gap-2 px-1 sm:px-2 text-xs text-muted whitespace-nowrap w-full lg:w-auto">
+          <span className="shrink-0">
             ₹{maxPrice}
           </span>
           <input
@@ -210,7 +210,7 @@ function Shop() {
             value={maxPrice}
             onChange={(e) => setMaxPrice(Number(e.target.value))}
             aria-label="Maximum price"
-            className="w-20 accent-terracotta cursor-pointer"
+            className="flex-1 min-w-[80px] lg:w-20 lg:flex-none accent-terracotta cursor-pointer"
           />
         </label>
 
@@ -220,6 +220,7 @@ function Shop() {
             size="sm"
             onClick={resetFilters}
             text="Reset"
+            className="justify-self-start lg:justify-self-auto shrink-0"
           />
         )}
       </div>

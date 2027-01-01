@@ -154,7 +154,7 @@ function Bulk() {
             </select>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-medium text-ink mb-1">
                 Quantity (units)
@@ -237,7 +237,7 @@ function Bulk() {
             </p>
           ) : (
             <div className="space-y-4 text-sm">
-              <div className="grid grid-cols-2 gap-3 bg-cream border border-sand rounded-2xl p-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-cream border border-sand rounded-2xl p-4">
                 <div>
                   <p className="text-xs text-muted">Estimated Lead Time</p>
                   <p className="font-serif text-2xl font-bold text-indigo">

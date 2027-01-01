@@ -556,7 +556,7 @@ function Product() {
                   maxLength={80}
                   className="px-3 py-2 text-xs bg-white border border-sand rounded-xl text-ink focus:outline-none focus:border-terracotta"
                 />
-                <div className="sm:col-span-2 flex gap-2">
+                <div className="sm:col-span-2 flex flex-col sm:flex-row gap-2">
                   <input
                     id="review-statement"
                     type="text"
@@ -564,7 +564,7 @@ function Product() {
                     onChange={(e) => setReviewStatement(e.target.value)}
                     placeholder="Write a brief statement about this craft..."
                     maxLength={1000}
-                    className="flex-1 px-3 py-2 text-xs bg-white border border-sand rounded-xl text-ink focus:outline-none focus:border-terracotta"
+                    className="flex-1 min-w-0 px-3 py-2 text-xs bg-white border border-sand rounded-xl text-ink focus:outline-none focus:border-terracotta"
                   />
                   <button
                     type="submit"

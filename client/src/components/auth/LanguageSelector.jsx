@@ -20,7 +20,7 @@ function LanguageSelector({ id = 'navbar' }) {
       role="group"
       aria-label="Language selector"
     >
-      <span className="hidden sm:inline-flex items-center justify-center pl-2 pr-1 text-muted">
+      <span className="hidden md:inline-flex items-center justify-center pl-2 pr-1 text-muted">
         <Globe className="w-3.5 h-3.5" aria-hidden="true" />
       </span>
 
@@ -33,7 +33,7 @@ function LanguageSelector({ id = 'navbar' }) {
             type="button"
             onClick={() => setLang(item.code)}
             aria-pressed={isActive}
-            className={`relative cursor-pointer text-[11px] sm:text-xs font-semibold px-2.5 sm:px-3 py-1 rounded-full transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
+            className={`relative cursor-pointer text-[10px] sm:text-xs font-semibold px-2 sm:px-2.5 py-1 rounded-full transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta ${
               isActive ? 'text-white' : 'text-ink/75 hover:text-terracotta'
             }`}
           >

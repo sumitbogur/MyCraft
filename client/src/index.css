@@ -5,9 +5,22 @@
 @layer base {
   html,
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-tap-highlight-color: transparent;
   }
+
+  img {
+    max-width: 100%;
+  }
+}
+
+/* Hide scrollbars cleanly for horizontal pill bars on very small screens */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Subtle handmade paper grain & floating dust particles for About Us */
