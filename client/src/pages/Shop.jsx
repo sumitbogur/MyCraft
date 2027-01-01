@@ -7,7 +7,7 @@ import mockProducts from '../mock/products.json';
 import mockArtisans from '../mock/artisans.json';
 import ProductCard from '../components/ProductCard';
 import InteractiveHoverButton from '../components/ui/interactive-hover-button';
-import Wave from '../components/ui/wave';
+import { LumaSpin } from '../components/ui/luma-spin';
 
 function Shop() {
   const { t } = useAuthLang();
@@ -227,8 +227,8 @@ function Shop() {
 
       {/* Results */}
       {loading ? (
-        <div className="py-16 flex flex-col items-center justify-center gap-3 text-sm text-muted">
-          <Wave size={32} />
+        <div className="py-16 flex flex-col items-center justify-center gap-4 text-sm text-muted">
+          <LumaSpin label="Loading crafts" />
           <span>Loading crafts...</span>
         </div>
       ) : products.length === 0 ? (

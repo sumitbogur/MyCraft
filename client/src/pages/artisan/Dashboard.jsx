@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useAuthLang } from '../../context/AuthLangContext';
 import LanguageSelector from '../../components/auth/LanguageSelector';
 import { SpotlightCard } from '../../components/ui/spotlight-card';
+import { LumaSpin } from '../../components/ui/luma-spin';
 import {
   isVoiceGuidanceEnabled,
   setVoiceGuidanceEnabled,
@@ -558,8 +559,9 @@ function Dashboard() {
           )}
 
           {loading ? (
-            <div className="bg-white border border-sand rounded-2xl p-10 text-center text-sm text-muted">
-              {c.loading}
+            <div className="bg-white border border-sand rounded-2xl p-12 flex flex-col items-center justify-center gap-4 text-sm text-muted">
+              <LumaSpin label={c.loading} />
+              <span>{c.loading}</span>
             </div>
           ) : (
             <>

@@ -2,7 +2,7 @@ import { Suspense, lazy, useRef } from 'react';
 import { motion, useReducedMotion, useScroll } from 'motion/react';
 import { useAuthLang } from '../context/AuthLangContext';
 import ThreadOverlay from '../components/about/ThreadOverlay';
-import Wave from '../components/ui/wave';
+import { LumaSpin } from '../components/ui/luma-spin';
 import AboutHero from '../components/about/AboutHero';
 import OurStorySection from '../components/about/OurStorySection';
 
@@ -43,8 +43,8 @@ function About() {
 
         <Suspense
           fallback={
-            <div className="py-12 flex flex-col items-center justify-center gap-2.5 text-xs text-muted">
-              <Wave size={24} />
+            <div className="py-12 flex flex-col items-center justify-center gap-3 text-xs text-muted">
+              <LumaSpin />
               <span>Loading...</span>
             </div>
           }

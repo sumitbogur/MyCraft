@@ -1,5 +1,6 @@
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { LumaSpin } from './ui/luma-spin';
 
 /**
  * Protects a route by requiring authentication and optionally specific roles.
@@ -9,8 +10,9 @@ function ProtectedRoute({ children, allowedRoles, redirectTo = '/auth/role-selec
 
   if (loading) {
     return (
-      <div className="max-w-md mx-auto py-16 text-center text-sm text-muted">
-        Checking session...
+      <div className="max-w-md mx-auto py-20 flex flex-col items-center justify-center gap-4 text-sm text-muted">
+        <LumaSpin label="Checking session" />
+        <span>Checking session...</span>
       </div>
     );
   }

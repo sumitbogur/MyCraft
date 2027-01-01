@@ -9,7 +9,7 @@ import mockArtisans from '../mock/artisans.json';
 import PriceBar from '../components/PriceBar';
 import InteractiveHoverButton from '../components/ui/interactive-hover-button';
 import { SpotlightCard } from '../components/ui/spotlight-card';
-import Wave from '../components/ui/wave';
+import { LumaSpin } from '../components/ui/luma-spin';
 
 function Product() {
   const { id } = useParams();
@@ -58,8 +58,8 @@ function Product() {
       if (document.hidden) return;
       try {
         const [{ data }, histRes] = await Promise.all([
-          api.get(`/products/${id}`),
-          api.get(`/products/${id}/price-history`).catch(() => ({ data: [] })),
+          api.get(`/products/${id}`, { skipLoader: true }),
+          api.get(`/products/${id}/price-history`, { skipLoader: true }).catch(() => ({ data: [] })),
         ]);
         if (data?.price) {
           setProduct((prev) =>
@@ -82,8 +82,8 @@ function Product() {
 
   if (loading) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-20 flex flex-col items-center justify-center gap-3 text-sm text-muted">
-        <Wave size={32} />
+      <div className="max-w-3xl mx-auto px-4 py-20 flex flex-col items-center justify-center gap-4 text-sm text-muted">
+        <LumaSpin label="Loading craft story" />
         <span>Loading craft story...</span>
       </div>
     );

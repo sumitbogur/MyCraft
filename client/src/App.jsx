@@ -9,7 +9,8 @@ import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
 import ArtisanVoiceGuide from './components/ArtisanVoiceGuide';
 import SmoothScroll from './components/SmoothScroll';
-import Wave from './components/ui/wave';
+import NetworkLoadingIndicator from './components/NetworkLoadingIndicator';
+import { LumaSpin } from './components/ui/luma-spin';
 
 // Keep primary landing & shop routes eager; lazy-load secondary/heavy routes
 import Home from './pages/Home';
@@ -41,8 +42,8 @@ const PAGE_EASE = [0.22, 1, 0.36, 1];
 
 function PageFallback() {
   return (
-    <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3 text-sm text-muted">
-      <Wave size={32} />
+    <div className="min-h-[55vh] flex flex-col items-center justify-center gap-4 text-sm text-muted">
+      <LumaSpin />
       <span>Loading...</span>
     </div>
   );
@@ -56,6 +57,7 @@ function AppShell() {
   return (
     <SmoothScroll>
       <div className={`min-h-[100dvh] flex flex-col bg-cream text-ink ${!isAuthPage ? 'pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-0' : ''}`}>
+        <NetworkLoadingIndicator />
         <ArtisanVoiceGuide />
         {!isAuthPage && <Navbar />}
         <main className="flex-1">

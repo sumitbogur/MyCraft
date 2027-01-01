@@ -3,7 +3,7 @@ import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import InteractiveHoverButton from '../components/ui/interactive-hover-button';
 import { SpotlightCard } from '../components/ui/spotlight-card';
-import Wave from '../components/ui/wave';
+import { LumaSpin } from '../components/ui/luma-spin';
 
 function Admin() {
   const { user } = useAuth();
@@ -149,8 +149,8 @@ function Admin() {
       )}
 
       {loading ? (
-        <div className="py-12 flex flex-col items-center justify-center gap-3 text-sm text-muted">
-          <Wave size={28} />
+        <div className="py-16 flex flex-col items-center justify-center gap-4 text-sm text-muted">
+          <LumaSpin label="Loading dashboard" />
           <span>Loading dashboard...</span>
         </div>
       ) : (

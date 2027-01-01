@@ -4,7 +4,7 @@ import api from '../api/api';
 import mockArtisans from '../mock/artisans.json';
 import mockProducts from '../mock/products.json';
 import ProductCard from '../components/ProductCard';
-import Wave from '../components/ui/wave';
+import { LumaSpin } from '../components/ui/luma-spin';
 import InteractiveHoverButton from '../components/ui/interactive-hover-button';
 
 function Artisan() {
@@ -36,8 +36,8 @@ function Artisan() {
 
   if (loading) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-20 flex flex-col items-center justify-center gap-3 text-sm text-muted">
-        <Wave size={32} />
+      <div className="max-w-3xl mx-auto px-4 py-20 flex flex-col items-center justify-center gap-4 text-sm text-muted">
+        <LumaSpin label="Loading artisan profile" />
         <span>Loading artisan profile...</span>
       </div>
     );
