@@ -2,9 +2,11 @@ import { Check, Copy, MessageCircle, Phone, MapPin } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import {
+  canCancelOrder,
   formatINR,
   formatOrderDateTime,
   formatOrderId,
+  getCancelHoursRemaining,
   getOrderContact,
   getOrderStatusMeta,
   TIMELINE_KEYS,
@@ -18,8 +20,12 @@ import StatusPill from './StatusPill';
  * - Hides the contact row completely unless real contact data exists.
  * - Respects prefers-reduced-motion.
  */
-export function TrackingTimeline({ order, lang = 'en', t }) {
+export function TrackingTimeline({ order, lang = 'en', t, onCancelOrder }) {
   const [copied, setCopied] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState('');
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState('');
 
   if (!order) return null;
 
@@ -27,8 +33,25 @@ export function TrackingTimeline({ order, lang = 'en', t }) {
   const currentStep = statusMeta.stepIndex;
   const isCancelled = order.status === 'cancelled';
   const isDelivered = order.status === 'delivered';
+  const eligibleToCancel = canCancelOrder(order);
+  const hoursLeft = getCancelHoursRemaining(order);
   const contact = getOrderContact(order);
   const orderCode = formatOrderId(order._id);
+
+  const handleConfirmCancel = async () => {
+    if (!onCancelOrder) return;
+    setCancelError('');
+    setCancelling(true);
+    try {
+      await onCancelOrder(order._id, cancelReason.trim());
+      setConfirmOpen(false);
+      setCancelReason('');
+    } catch (err) {
+      setCancelError(err.response?.data?.message || t.ordersCancelError);
+    } finally {
+      setCancelling(false);
+    }
+  };
 
   const stepLabels = [
     { key: 'placed', title: t.ordersStepOrdered, sub: t.ordersStepOrderedSub, time: order.createdAt ? formatOrderDateTime(order.createdAt, lang) : '' },
@@ -103,6 +126,23 @@ export function TrackingTimeline({ order, lang = 'en', t }) {
           <StatusPill status={order.paymentStatus} type="payment" lang={lang} />
         </div>
       </div>
+
+      {/* Cancelled Banner */}
+      {isCancelled && (
+        <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800 space-y-1">
+          <p className="font-semibold">
+            {t.ordersCancelledOn}{' '}
+            <span className="num-lining">
+              {formatOrderDateTime(order.cancelledAt || order.updatedAt || order.createdAt, lang)}
+            </span>
+          </p>
+          {order.cancelReason && (
+            <p className="text-red-700">
+              <span className="font-medium">{t.ordersCancelReasonLabel}</span> {order.cancelReason}
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Estimated delivery */}
       {!isCancelled && !isDelivered && (
@@ -238,6 +278,78 @@ export function TrackingTimeline({ order, lang = 'en', t }) {
             <p className="font-semibold text-ink">{t.ordersDeliveringTo}</p>
             <p className="text-muted leading-relaxed break-words">{addrLine}</p>
           </div>
+        </div>
+      )}
+
+      {/* Order Cancellation Section (2-day window rule) */}
+      {onCancelOrder && !isCancelled && !isDelivered && (
+        <div className="border-t border-sand pt-4 space-y-3">
+          {eligibleToCancel ? (
+            !confirmOpen ? (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-xs text-muted leading-relaxed">
+                  {t.ordersCancelWindowHint}
+                  {hoursLeft > 0 && (
+                    <span className="ml-1 font-semibold text-ink num-lining">
+                      ({hoursLeft} {t.ordersCancelHoursLeft})
+                    </span>
+                  )}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmOpen(true);
+                    setCancelError('');
+                  }}
+                  className="rounded-full border border-red-200 bg-white px-4 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 transition shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+                >
+                  {t.ordersCancelBtn}
+                </button>
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-red-200 bg-red-50/70 p-4 space-y-3">
+                <p className="text-sm font-semibold text-red-800">
+                  {t.ordersCancelConfirmTitle}
+                </p>
+                <input
+                  type="text"
+                  maxLength={300}
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                  placeholder={t.ordersCancelReasonPh}
+                  className="w-full rounded-xl border border-red-200 bg-white px-3.5 py-2 text-xs text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-red-200"
+                />
+                {cancelError && (
+                  <p className="text-xs font-medium text-red-700">{cancelError}</p>
+                )}
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    disabled={cancelling}
+                    onClick={() => {
+                      setConfirmOpen(false);
+                      setCancelError('');
+                    }}
+                    className="rounded-full border border-sand bg-white px-4 py-1.5 text-xs font-semibold text-ink hover:bg-cream transition"
+                  >
+                    {t.ordersCancelKeepBtn}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={cancelling}
+                    onClick={handleConfirmCancel}
+                    className="rounded-full bg-red-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50 transition"
+                  >
+                    {cancelling ? t.ordersCancelling : t.ordersCancelConfirmBtn}
+                  </button>
+                </div>
+              </div>
+            )
+          ) : (
+            <p className="text-xs text-muted leading-relaxed">
+              {t.ordersCancelExpired}
+            </p>
+          )}
         </div>
       )}
 

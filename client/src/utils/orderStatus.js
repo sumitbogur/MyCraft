@@ -193,6 +193,32 @@ export function getFirstArtisanName(order) {
   return '';
 }
 
+export const CANCEL_WINDOW_MS = 2 * 24 * 60 * 60 * 1000;
+
+/**
+ * Returns true if the customer is still allowed to cancel this order
+ * (within 2 days / 48 hours of placement, and not delivered or already cancelled).
+ */
+export function canCancelOrder(order) {
+  if (!order || !order.createdAt) return false;
+  const status = String(order.status || '').toLowerCase();
+  if (status === 'cancelled' || status === 'delivered') return false;
+  const createdMs = new Date(order.createdAt).getTime();
+  if (Number.isNaN(createdMs)) return false;
+  return Date.now() - createdMs <= CANCEL_WINDOW_MS;
+}
+
+/**
+ * Returns remaining whole hours inside the 2-day cancellation window (0 if expired).
+ */
+export function getCancelHoursRemaining(order) {
+  if (!order?.createdAt) return 0;
+  const createdMs = new Date(order.createdAt).getTime();
+  if (Number.isNaN(createdMs)) return 0;
+  const remainingMs = CANCEL_WINDOW_MS - (Date.now() - createdMs);
+  return Math.max(0, Math.ceil(remainingMs / (60 * 60 * 1000)));
+}
+
 /**
  * Extracts contact info only if real courier/artisan contact data exists on the order.
  */
