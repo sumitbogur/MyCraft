@@ -1,11 +1,11 @@
 const mongoose = require('mongoose');
 
 /**
- * Buyer order with line items and mock payment status.
+ * Customer order with line items and mock payment status.
  */
 const orderSchema = new mongoose.Schema(
   {
-    buyerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    customerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     items: [
       {
         productId: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', required: true },
@@ -24,9 +24,11 @@ const orderSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['placed', 'packed', 'shipped', 'delivered'],
+      enum: ['placed', 'packed', 'shipped', 'delivered', 'cancelled'],
       default: 'placed',
     },
+    cancelledAt: { type: Date },
+    cancelReason: { type: String, default: '', trim: true },
     paymentStatus: {
       type: String,
       enum: ['pending', 'paid_mock'],
