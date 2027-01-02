@@ -132,7 +132,7 @@ function Product() {
     setSubmittingReview(true);
     try {
       const { data } = await api.post(`/products/${targetId}/reviews`, {
-        author: reviewAuthor.trim() || 'Craft Buyer',
+        author: reviewAuthor.trim() || 'Craft Customer',
         rating,
         statement: trimmed,
       });
@@ -150,7 +150,7 @@ function Product() {
       if (!product._id) {
         const localReview = {
           _id: `local-${Date.now()}`,
-          author: reviewAuthor.trim() || 'Craft Buyer',
+          author: reviewAuthor.trim() || 'Craft Customer',
           rating,
           statement: trimmed,
           createdAt: new Date().toISOString(),
@@ -591,7 +591,7 @@ function Product() {
             <div className="space-y-3">
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {(showAllReviews ? reviews : reviews.slice(0, 3)).map((rev, idx) => {
-                  const name = rev.author || 'Craft Buyer';
+                  const name = rev.author || 'Craft Customer';
                   const initial = name.charAt(0).toUpperCase();
                   return (
                     <div

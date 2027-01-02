@@ -22,7 +22,7 @@ const FOOTER_COPY = {
         links: [
           { name: 'About Us', to: '/about' },
           { name: 'Artisan Login', to: '/auth/artisan/login' },
-          { name: 'Customer Login', to: '/auth/buyer/login' },
+          { name: 'Customer Login', to: '/auth/customer/login' },
           { name: 'Cart', to: '/cart' },
           { name: 'Responsible AI', to: '/about' },
         ],
@@ -57,7 +57,7 @@ const FOOTER_COPY = {
         links: [
           { name: 'ನಮ್ಮ ಬಗ್ಗೆ', to: '/about' },
           { name: 'ಕಲಾವಿದರ ಲಾಗಿನ್', to: '/auth/artisan/login' },
-          { name: 'ಗ್ರಾಹಕರ ಲಾಗಿನ್', to: '/auth/buyer/login' },
+          { name: 'ಗ್ರಾಹಕರ ಲಾಗಿನ್', to: '/auth/customer/login' },
           { name: 'ಕಾರ್ಟ್', to: '/cart' },
           { name: 'ಜವಾಬ್ದಾರಿಯುತ AI', to: '/about' },
         ],
@@ -92,7 +92,7 @@ const FOOTER_COPY = {
         links: [
           { name: 'हमारे बारे में', to: '/about' },
           { name: 'कारीगर लॉगिन', to: '/auth/artisan/login' },
-          { name: 'ग्राहक लॉगिन', to: '/auth/buyer/login' },
+          { name: 'ग्राहक लॉगिन', to: '/auth/customer/login' },
           { name: 'कार्ट', to: '/cart' },
           { name: 'जिम्मेदार AI', to: '/about' },
         ],

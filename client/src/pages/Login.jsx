@@ -8,7 +8,7 @@ function Login() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('buyer');
+  const [role, setRole] = useState('customer');
   const [craft, setCraft] = useState('');
   const [state, setState] = useState('');
   const [error, setError] = useState('');
@@ -78,8 +78,8 @@ function Login() {
           </h1>
           <p className="text-xs text-muted mt-1">
             {mode === 'login'
-              ? 'Sign in as a Buyer, Artisan, or Admin.'
-              : 'Join MyCraft as a craft buyer or Indian artisan.'}
+              ? 'Sign in as a Customer, Artisan, or Admin.'
+              : 'Join MyCraft as a craft customer or Indian artisan.'}
           </p>
         </div>
 
@@ -111,7 +111,7 @@ function Login() {
                   onChange={(e) => setRole(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-sand bg-cream text-sm focus:outline-none focus:border-terracotta"
                 >
-                  <option value="buyer">Buyer</option>
+                  <option value="customer">Customer</option>
                   <option value="artisan">Artisan (Craft Maker)</option>
                 </select>
               </div>
@@ -204,10 +204,10 @@ function Login() {
             </button>
             <button
               type="button"
-              onClick={() => fillDemo('buyer@mycraft.in')}
+              onClick={() => fillDemo('customer@mycraft.in')}
               className="text-xs px-3 py-1.5 rounded-lg bg-cream border border-sand hover:border-terracotta text-ink"
             >
-              Buyer
+              Customer
             </button>
           </div>
         </div>

@@ -87,7 +87,7 @@ function Checkout() {
 
   const handlePlaceOrder = async () => {
     if (!user) {
-      navigate('/auth/buyer/login', { state: { from: location } });
+      navigate('/auth/customer/login', { state: { from: location } });
       return;
     }
 
@@ -413,7 +413,7 @@ function Checkout() {
                               {t.checkoutLoginRequired}
                             </p>
                             <Link
-                              to="/auth/buyer/login"
+                              to="/auth/customer/login"
                               state={{ from: location }}
                               className="rounded-full bg-terracotta px-5 py-2 text-xs font-semibold text-white hover:opacity-90 transition shrink-0"
                             >

@@ -30,8 +30,8 @@ export default function Navbar() {
       { name: t.navDashboard, url: '/artisan/dashboard', icon: LayoutDashboard },
       { name: t.navStudio, url: '/studio', icon: Sparkles }
     );
-  } else if (user?.role === 'buyer') {
-    navItems.push({ name: t.navDashboard, url: '/buyer/dashboard', icon: LayoutDashboard });
+  } else if (user?.role === 'customer') {
+    navItems.push({ name: t.navDashboard, url: '/customer/dashboard', icon: LayoutDashboard });
   } else if (user?.role === 'admin') {
     navItems.push({ name: t.navAdmin, url: '/admin', icon: Shield });
   }

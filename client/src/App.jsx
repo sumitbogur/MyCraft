@@ -33,13 +33,13 @@ const RoleSelection = lazy(() => import('./pages/auth/RoleSelection'));
 const ArtisanLogin = lazy(() => import('./pages/auth/ArtisanLogin'));
 const ArtisanVerifyOtp = lazy(() => import('./pages/auth/ArtisanVerifyOtp'));
 const ArtisanRegister = lazy(() => import('./pages/auth/ArtisanRegister'));
-const BuyerLogin = lazy(() => import('./pages/auth/BuyerLogin'));
-const BuyerRegister = lazy(() => import('./pages/auth/BuyerRegister'));
+const CustomerLogin = lazy(() => import('./pages/auth/CustomerLogin'));
+const CustomerRegister = lazy(() => import('./pages/auth/CustomerRegister'));
 const AdminLogin = lazy(() => import('./pages/auth/AdminLogin'));
 const AdminRegister = lazy(() => import('./pages/auth/AdminRegister'));
 const CompleteProfile = lazy(() => import('./pages/artisan/CompleteProfile'));
 const ArtisanDashboard = lazy(() => import('./pages/artisan/Dashboard'));
-const BuyerDashboard = lazy(() => import('./pages/buyer/Dashboard'));
+const CustomerDashboard = lazy(() => import('./pages/customer/Dashboard'));
 
 const PAGE_EASE = [0.22, 1, 0.36, 1];
 
@@ -88,7 +88,7 @@ function AppShell() {
                   <Route
                     path="/order-success/:orderId"
                     element={
-                      <ProtectedRoute redirectTo="/auth/buyer/login">
+                      <ProtectedRoute redirectTo="/auth/customer/login">
                         <OrderSuccess />
                       </ProtectedRoute>
                     }
@@ -96,7 +96,7 @@ function AppShell() {
                   <Route
                     path="/account/orders"
                     element={
-                      <ProtectedRoute redirectTo="/auth/buyer/login">
+                      <ProtectedRoute redirectTo="/auth/customer/login">
                         <Orders />
                       </ProtectedRoute>
                     }
@@ -107,8 +107,10 @@ function AppShell() {
                   <Route path="/auth/artisan/login" element={<ArtisanLogin />} />
                   <Route path="/auth/artisan/verify-otp" element={<ArtisanVerifyOtp />} />
                   <Route path="/auth/artisan/register" element={<ArtisanRegister />} />
-                  <Route path="/auth/buyer/login" element={<BuyerLogin />} />
-                  <Route path="/auth/buyer/register" element={<BuyerRegister />} />
+                  <Route path="/auth/customer/login" element={<CustomerLogin />} />
+                  <Route path="/auth/customer/register" element={<CustomerRegister />} />
+                  <Route path="/auth/buyer/login" element={<Navigate to="/auth/customer/login" replace />} />
+                  <Route path="/auth/buyer/register" element={<Navigate to="/auth/customer/register" replace />} />
                   <Route path="/auth/admin/login" element={<AdminLogin />} />
                   <Route path="/auth/admin/register" element={<AdminRegister />} />
                   <Route
@@ -128,13 +130,14 @@ function AppShell() {
                     }
                   />
                   <Route
-                    path="/buyer/dashboard"
+                    path="/customer/dashboard"
                     element={
-                      <ProtectedRoute allowedRoles={['buyer']} redirectTo="/auth/buyer/login">
-                        <BuyerDashboard />
+                      <ProtectedRoute allowedRoles={['customer']} redirectTo="/auth/customer/login">
+                        <CustomerDashboard />
                       </ProtectedRoute>
                     }
                   />
+                  <Route path="/buyer/dashboard" element={<Navigate to="/customer/dashboard" replace />} />
                   <Route
                     path="/studio"
                     element={
