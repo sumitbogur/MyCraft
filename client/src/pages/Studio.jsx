@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useAuthLang } from '../context/AuthLangContext';
 import InteractiveHoverButton from '../components/ui/interactive-hover-button';
 import { SpotlightCard } from '../components/ui/spotlight-card';
-import StudioUploadWizard from '../components/StudioUploadWizard';
+import StudioUploadWizard from '../components/features/studio/StudioUploadWizard';
 
 const REVIEW_LANGS = [
   { code: 'en', label: 'EN' },

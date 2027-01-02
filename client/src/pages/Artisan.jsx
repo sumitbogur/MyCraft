@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import api from '../api/api';
 import mockArtisans from '../mock/artisans.json';
 import mockProducts from '../mock/products.json';
-import ProductCard from '../components/ProductCard';
+import ProductCard from '../components/features/products/ProductCard';
 import { LumaSpin } from '../components/ui/luma-spin';
 import InteractiveHoverButton from '../components/ui/interactive-hover-button';
 

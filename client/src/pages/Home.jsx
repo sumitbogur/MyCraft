@@ -4,8 +4,8 @@ import api from '../api/api';
 import { useAuthLang } from '../context/AuthLangContext';
 import mockArtisans from '../mock/artisans.json';
 import mockProducts from '../mock/products.json';
-import ArtisanCard from '../components/ArtisanCard';
-import ProductCard from '../components/ProductCard';
+import ArtisanCard from '../components/features/products/ArtisanCard';
+import ProductCard from '../components/features/products/ProductCard';
 import AnimatedMarqueeHero from '../components/ui/animated-marquee-hero';
 import InteractiveHoverButton from '../components/ui/interactive-hover-button';
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import AuthTopBar from '../../components/auth/AuthTopBar';
+import AuthTopBar from '../../components/features/auth/AuthTopBar';
 
 /**
  * 6-digit OTP Verification screen (/auth/artisan/verify-otp).

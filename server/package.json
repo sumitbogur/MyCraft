@@ -2,11 +2,14 @@
   "name": "mycraft-server",
   "version": "1.0.0",
   "description": "MyCraft backend API (Express + MongoDB Atlas)",
-  "main": "index.js",
+  "main": "src/server.js",
   "scripts": {
-    "start": "node index.js",
-    "dev": "nodemon index.js",
-    "seed": "node seed.js"
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "seed": "node src/seeds/seed.js",
+    "test": "node --test tests/constants.test.js",
+    "backfill:phash": "node scripts/backfillPHash.js",
+    "seed:price-history": "node scripts/seedPriceHistory.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

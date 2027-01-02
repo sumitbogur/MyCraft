@@ -8,8 +8,8 @@ import { useCart } from '../context/CartContext';
 import { useAuthLang } from '../context/AuthLangContext';
 import { translateTerm } from '../i18n/catalogTranslations';
 import { formatINR } from '../utils/orderStatus';
-import OrderSummary from '../components/orders/OrderSummary';
-import EmptyState from '../components/orders/EmptyState';
+import OrderSummary from '../components/features/orders/OrderSummary';
+import EmptyState from '../components/features/orders/EmptyState';
 
 /**
  * Dedicated Cart page (/cart).

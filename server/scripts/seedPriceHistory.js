@@ -1,9 +1,10 @@
+const path = require('path');
 const dotenv = require('dotenv');
 const mongoose = require('mongoose');
-const Product = require('../models/Product');
-const PriceHistory = require('../models/PriceHistory');
+const Product = require('../src/models/Product');
+const PriceHistory = require('../src/models/PriceHistory');
 
-dotenv.config();
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 /**
  * Safe, idempotent seed script: creates one initial PriceHistory row per existing product.

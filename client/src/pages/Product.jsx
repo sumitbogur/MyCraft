@@ -3,10 +3,11 @@ import { Link, useParams } from 'react-router-dom';
 import { Star, Plus, X, ChevronDown } from 'lucide-react';
 import api from '../api/api';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
 import { useAuthLang } from '../context/AuthLangContext';
 import mockProducts from '../mock/products.json';
 import mockArtisans from '../mock/artisans.json';
-import PriceBar from '../components/PriceBar';
+import PriceBar from '../components/features/products/PriceBar';
 import InteractiveHoverButton from '../components/ui/interactive-hover-button';
 import { SpotlightCard } from '../components/ui/spotlight-card';
 import { LumaSpin } from '../components/ui/luma-spin';
@@ -14,6 +15,7 @@ import { LumaSpin } from '../components/ui/luma-spin';
 function Product() {
   const { id } = useParams();
   const { addToCart } = useCart();
+  const { user } = useAuth();
   const { t, lang: siteLang } = useAuthLang();
   const [lang, setLang] = useState(siteLang || 'en');
   const [added, setAdded] = useState(false);
@@ -472,29 +474,38 @@ function Product() {
               )}
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setShowReviewForm((prev) => !prev);
-                setReviewError('');
-                setReviewSuccess('');
-              }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-sand bg-cream text-ink hover:border-terracotta hover:text-terracotta transition"
-            >
-              {showReviewForm ? (
-                <>
-                  <X className="w-3.5 h-3.5" /> Close
-                </>
-              ) : (
-                <>
-                  <Plus className="w-3.5 h-3.5" /> Write a review
-                </>
-              )}
-            </button>
+            {user ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setShowReviewForm((prev) => !prev);
+                  setReviewError('');
+                  setReviewSuccess('');
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-sand bg-cream text-ink hover:border-terracotta hover:text-terracotta transition"
+              >
+                {showReviewForm ? (
+                  <>
+                    <X className="w-3.5 h-3.5" /> Close
+                  </>
+                ) : (
+                  <>
+                    <Plus className="w-3.5 h-3.5" /> Write a review
+                  </>
+                )}
+              </button>
+            ) : (
+              <Link
+                to="/auth/customer/login"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-terracotta/40 bg-terracotta/5 text-terracotta hover:bg-terracotta hover:text-white transition"
+              >
+                Log in to review
+              </Link>
+            )}
           </div>
 
           {/* Collapsible Minimalistic Composer */}
-          {showReviewForm && (
+          {user && showReviewForm && (
             <form
               onSubmit={handleReviewSubmit}
               className="bg-cream/70 border border-sand rounded-xl p-4 space-y-3"

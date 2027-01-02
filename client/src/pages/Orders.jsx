@@ -5,11 +5,11 @@ import { ArrowLeft, PackageSearch } from 'lucide-react';
 import api from '../api/api';
 import { useAuthLang } from '../context/AuthLangContext';
 import { getOrderFilterCategory } from '../utils/orderStatus';
-import OrderCard from '../components/orders/OrderCard';
-import TrackingTimeline from '../components/orders/TrackingTimeline';
-import EmptyState from '../components/orders/EmptyState';
+import OrderCard from '../components/features/orders/OrderCard';
+import TrackingTimeline from '../components/features/orders/TrackingTimeline';
+import EmptyState from '../components/features/orders/EmptyState';
 import { LumaSpin } from '../components/ui/luma-spin';
-import CustomerSidebar from '../components/CustomerSidebar';
+import CustomerSidebar from '../components/features/dashboard/CustomerSidebar';
 
 /**
  * Master-detail Orders & Tracking page (/account/orders).

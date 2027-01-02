@@ -5,7 +5,7 @@ import api from '../api/api';
 import { useAuthLang } from '../context/AuthLangContext';
 import mockProducts from '../mock/products.json';
 import mockArtisans from '../mock/artisans.json';
-import ProductCard from '../components/ProductCard';
+import ProductCard from '../components/features/products/ProductCard';
 import InteractiveHoverButton from '../components/ui/interactive-hover-button';
 import { LumaSpin } from '../components/ui/luma-spin';
 

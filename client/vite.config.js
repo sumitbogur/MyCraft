@@ -17,4 +17,16 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          'motion-vendor': ['motion'],
+          'ui-vendor': ['lucide-react', 'vaul', 'lenis'],
+          'shaders-vendor': ['@paper-design/shaders-react'],
+        },
+      },
+    },
+  },
 });

@@ -8,10 +8,10 @@ import { useAuth } from '../context/AuthContext';
 import { useAuthLang } from '../context/AuthLangContext';
 import { translateTerm } from '../i18n/catalogTranslations';
 import { formatINR } from '../utils/orderStatus';
-import Stepper from '../components/orders/Stepper';
-import AddressForm, { validateAddress } from '../components/orders/AddressForm';
-import OrderSummary from '../components/orders/OrderSummary';
-import EmptyState from '../components/orders/EmptyState';
+import Stepper from '../components/features/orders/Stepper';
+import AddressForm, { validateAddress } from '../components/features/orders/AddressForm';
+import OrderSummary from '../components/features/orders/OrderSummary';
+import EmptyState from '../components/features/orders/EmptyState';
 
 /**
  * 3-step Checkout page (/checkout): Address -> Payment -> Review.

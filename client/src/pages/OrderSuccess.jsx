@@ -10,8 +10,8 @@ import {
   formatOrderId,
   getFirstArtisanName,
 } from '../utils/orderStatus';
-import StatusPill from '../components/orders/StatusPill';
-import EmptyState from '../components/orders/EmptyState';
+import StatusPill from '../components/features/orders/StatusPill';
+import EmptyState from '../components/features/orders/EmptyState';
 import { LumaSpin } from '../components/ui/luma-spin';
 
 /**

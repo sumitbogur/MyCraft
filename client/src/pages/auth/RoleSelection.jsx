@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuthLang } from '../../context/AuthLangContext';
-import AuthTopBar from '../../components/auth/AuthTopBar';
-import RoleCard from '../../components/auth/RoleCard';
+import AuthTopBar from '../../components/features/auth/AuthTopBar';
+import RoleCard from '../../components/features/auth/RoleCard';
 
 /**
  * Role Selection page (/auth/role-selection).

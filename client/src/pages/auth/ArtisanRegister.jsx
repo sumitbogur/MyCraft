@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useAuthLang } from '../../context/AuthLangContext';
-import AuthTopBar from '../../components/auth/AuthTopBar';
+import AuthTopBar from '../../components/features/auth/AuthTopBar';
 import InteractiveHoverButton from '../../components/ui/interactive-hover-button';
 
 function ArtisanRegister() {

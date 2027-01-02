@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/api';
 import mockArtisans from '../mock/artisans.json';
-import ArtisanCard from '../components/ArtisanCard';
-import HallOfFame from '../components/HallOfFame';
+import ArtisanCard from '../components/features/products/ArtisanCard';
+import HallOfFame from '../components/features/products/HallOfFame';
 import { useAuthLang } from '../context/AuthLangContext';
 
 const STORIES_COPY = {

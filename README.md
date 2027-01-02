@@ -252,3 +252,17 @@ More languages, real payments (Razorpay), voice notes in dialects, blockchain-an
 - **Step 10 (Done):** Added Bulk Portal (`/api/bulk/estimate`, `/api/bulk/inquiry`, Admin `/api/bulk` list & status update, `Bulk.jsx`, and bulk inquiry view in `Admin.jsx`). Saved `AI_API_KEY` to `server/.env`.
 - **Step 11 (Done):** Added Admin endpoints (`GET /api/admin/pending`, `PUT /api/admin/approve/:id`, `GET /api/admin/flags`) and full `Admin.jsx` dashboard for product/artisan approvals, duplicate photo flags, and bulk inquiries.
 - **Step 12 (Done):** Added responsive mobile navigation menu in `Navbar.jsx`, Team & Demo Walkthrough sections on `About.jsx`, and verified all 8 backend route modules and production frontend build. Ready for demo!
+
+---
+
+## Documentation Index
+
+| Document | Purpose |
+| --- | --- |
+| [README.md](./README.md) | Project overview, setup, and core architecture |
+| [CODEBASE_REPORT.md](./CODEBASE_REPORT.md) | Detailed technical audit: schemas, API map, routes, metrics, and debt |
+| [PROJECT_OVERVIEW_REPORT.md](./PROJECT_OVERVIEW_REPORT.md) | High-level project overview and viva/presentation Q&A |
+| [PROGRESS_REPORT.md](./PROGRESS_REPORT.md) | Milestone status report |
+| [AI_WORKFLOW.md](./AI_WORKFLOW.md) | Guide for building, testing, and extending AI-assisted features |
+| [AI_TASK_HANDLING.md](./AI_TASK_HANDLING.md) | Breakdown of AI engines, task handling, and guardrails |
+| [CONTENT_WORKFLOW.md](./CONTENT_WORKFLOW.md) | Trilingual (`en`/`kn`/`hi`) content generation workflow |

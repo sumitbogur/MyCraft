@@ -4,12 +4,13 @@ import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { AuthProvider } from './context/AuthContext';
 import { AuthLangProvider } from './context/AuthLangContext';
 import { CartProvider } from './context/CartContext';
-import Navbar from './components/Navbar';
-import Footer from './components/Footer';
-import ProtectedRoute from './components/ProtectedRoute';
-import ArtisanVoiceGuide from './components/ArtisanVoiceGuide';
-import SmoothScroll from './components/SmoothScroll';
-import NetworkLoadingIndicator from './components/NetworkLoadingIndicator';
+import Navbar from './components/layout/Navbar';
+import Footer from './components/layout/Footer';
+import ProtectedRoute from './routes/ProtectedRoute';
+import { legacyRedirectRoutes } from './routes/legacyRedirects';
+import ArtisanVoiceGuide from './components/features/studio/ArtisanVoiceGuide';
+import SmoothScroll from './components/layout/SmoothScroll';
+import NetworkLoadingIndicator from './components/layout/NetworkLoadingIndicator';
 import { LumaSpin } from './components/ui/luma-spin';
 
 // Keep primary landing & shop routes eager; lazy-load secondary/heavy routes
@@ -20,7 +21,6 @@ import Product from './pages/Product';
 const CraftStories = lazy(() => import('./pages/CraftStories'));
 const Artisan = lazy(() => import('./pages/Artisan'));
 const About = lazy(() => import('./pages/About'));
-const Login = lazy(() => import('./pages/Login'));
 const Studio = lazy(() => import('./pages/Studio'));
 const Admin = lazy(() => import('./pages/Admin'));
 const Verify = lazy(() => import('./pages/Verify'));
@@ -101,16 +101,13 @@ function AppShell() {
                       </ProtectedRoute>
                     }
                   />
-                  <Route path="/orders" element={<Navigate to="/account/orders" replace />} />
-                  <Route path="/login" element={<Navigate to="/auth/admin/login" replace />} />
+                  {legacyRedirectRoutes}
                   <Route path="/auth/role-selection" element={<RoleSelection />} />
                   <Route path="/auth/artisan/login" element={<ArtisanLogin />} />
                   <Route path="/auth/artisan/verify-otp" element={<ArtisanVerifyOtp />} />
                   <Route path="/auth/artisan/register" element={<ArtisanRegister />} />
                   <Route path="/auth/customer/login" element={<CustomerLogin />} />
                   <Route path="/auth/customer/register" element={<CustomerRegister />} />
-                  <Route path="/auth/buyer/login" element={<Navigate to="/auth/customer/login" replace />} />
-                  <Route path="/auth/buyer/register" element={<Navigate to="/auth/customer/register" replace />} />
                   <Route path="/auth/admin/login" element={<AdminLogin />} />
                   <Route path="/auth/admin/register" element={<AdminRegister />} />
                   <Route
@@ -137,7 +134,6 @@ function AppShell() {
                       </ProtectedRoute>
                     }
                   />
-                  <Route path="/buyer/dashboard" element={<Navigate to="/customer/dashboard" replace />} />
                   <Route
                     path="/studio"
                     element={

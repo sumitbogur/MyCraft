@@ -1,17 +1,17 @@
 import { Suspense, lazy, useRef } from 'react';
 import { motion, useReducedMotion, useScroll } from 'motion/react';
 import { useAuthLang } from '../context/AuthLangContext';
-import ThreadOverlay from '../components/about/ThreadOverlay';
+import ThreadOverlay from '../components/features/about/ThreadOverlay';
 import { LumaSpin } from '../components/ui/luma-spin';
-import AboutHero from '../components/about/AboutHero';
-import OurStorySection from '../components/about/OurStorySection';
+import AboutHero from '../components/features/about/AboutHero';
+import OurStorySection from '../components/features/about/OurStorySection';
 
 // Lazy-load below-the-fold sections for performance
-const CraftMapSection = lazy(() => import('../components/about/CraftMapSection'));
-const FairShareSection = lazy(() => import('../components/about/FairShareSection'));
-const HowItWorksSection = lazy(() => import('../components/about/HowItWorksSection'));
-const ValuesSection = lazy(() => import('../components/about/ValuesSection'));
-const ClosingCtaSection = lazy(() => import('../components/about/ClosingCtaSection'));
+const CraftMapSection = lazy(() => import('../components/features/about/CraftMapSection'));
+const FairShareSection = lazy(() => import('../components/features/about/FairShareSection'));
+const HowItWorksSection = lazy(() => import('../components/features/about/HowItWorksSection'));
+const ValuesSection = lazy(() => import('../components/features/about/ValuesSection'));
+const ClosingCtaSection = lazy(() => import('../components/features/about/ClosingCtaSection'));
 
 function About() {
   const containerRef = useRef(null);

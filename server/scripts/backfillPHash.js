@@ -1,10 +1,11 @@
+const path = require('path');
 const dotenv = require('dotenv');
 const mongoose = require('mongoose');
-const Passport = require('../models/Passport');
-require('../models/Product');
-const { computePhotoPHash } = require('../services/passportService');
+const Passport = require('../src/models/Passport');
+require('../src/models/Product');
+const { computePhotoPHash } = require('../src/services/passportService');
 
-dotenv.config();
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
 
 async function backfill() {
   await mongoose.connect(process.env.MONGO_URI);
