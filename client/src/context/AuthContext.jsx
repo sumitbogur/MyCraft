@@ -116,6 +116,14 @@ export function AuthProvider({ children }) {
     return data;
   };
 
+  const demoAdminLogin = async () => {
+    const { data } = await api.post('/auth/admin/demo-login');
+    localStorage.setItem('mycraft_token', data.token);
+    setUser(data.user);
+    setArtisan(null);
+    return data;
+  };
+
   const updateSessionProfile = ({ user: nextUser, artisan: nextArtisan }) => {
     if (nextUser) setUser(nextUser);
     if (nextArtisan) setArtisan(nextArtisan);
@@ -149,6 +157,7 @@ export function AuthProvider({ children }) {
         resendCustomerOtp,
         verifyCustomerOtp,
         demoCustomerLogin,
+        demoAdminLogin,
         updateSessionProfile,
         logout,
       }}

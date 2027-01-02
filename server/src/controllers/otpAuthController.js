@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const Artisan = require('../models/Artisan');
@@ -501,6 +502,48 @@ exports.demoCustomerLogin = async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ message: 'Demo login failed', error: error.message });
+  }
+};
+
+/**
+ * POST /api/auth/admin/demo-login
+ * Development-only helper to sign in as a demo admin (admin@mycraft.in).
+ * Auto-creates the dev demo admin account if missing; disabled in production.
+ */
+exports.demoAdminLogin = async (req, res) => {
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(403).json({ message: 'Demo login is disabled in production' });
+  }
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({ message: 'Database not connected' });
+  }
+
+  try {
+    let user = await User.findOne({ email: 'admin@mycraft.in', role: 'admin' });
+    if (!user) {
+      const passwordHash = await bcrypt.hash('password123', 10);
+      user = await User.create({
+        name: 'MyCraft Demo Admin',
+        email: 'admin@mycraft.in',
+        passwordHash,
+        role: 'admin',
+        language: 'en',
+      });
+    }
+
+    const token = signToken(user);
+    res.json({
+      token,
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        language: user.language,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Demo admin login failed', error: error.message });
   }
 };
 

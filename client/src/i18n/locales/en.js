@@ -19,6 +19,9 @@ const en = {
     'For shoppers and corporate customers. Browse verified Indian crafts, check Digital Craft Passports, place single orders, or request bulk quotes.',
   helpAdminNote: 'Are you an Admin?',
   helpAdminLink: 'Sign in via Admin portal',
+  adminInviteCodeLabel: 'Invite code',
+  adminInviteCodePlaceholder: 'Enter admin invite code',
+  adminInviteCodeHint: 'Required to verify administrator registration.',
   close: 'Got it',
   artisanRegisterTitle: 'Register as an Artisan',
   artisanRegisterSub:
@@ -60,6 +63,8 @@ const en = {
   demoArtisanBtn: 'Sign in as Demo Artisan (Ramesh)',
   demoCustomerTitle: 'Demo Customer Account',
   demoCustomerBtn: 'Sign in as Demo Customer (Ananya)',
+  demoAdminTitle: 'Demo Admin Account',
+  demoAdminBtn: 'Sign in as Demo Admin',
   fillTestMobile: 'Fill Test Mobile',
 
   // Navbar & Footer

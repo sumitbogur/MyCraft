@@ -1,6 +1,6 @@
 const express = require('express');
 const auth = require('../middleware/auth');
-const { register, login, getMe } = require('../controllers/authController');
+const { register, login, getMe, getAdminRegisterConfig } = require('../controllers/authController');
 const {
   sendArtisanOtp,
   resendArtisanOtp,
@@ -8,12 +8,14 @@ const {
   demoArtisanLogin,
   verifyCustomerOtp,
   demoCustomerLogin,
+  demoAdminLogin,
   logout,
 } = require('../controllers/otpAuthController');
 
 const router = express.Router();
 
 // Email + password routes (Customer / Admin)
+router.get('/admin/register-config', getAdminRegisterConfig);
 router.post('/register', register);
 router.post('/login', login);
 router.get('/me', auth, getMe);
@@ -30,5 +32,8 @@ router.post('/customer/send-otp', sendArtisanOtp);
 router.post('/customer/resend-otp', resendArtisanOtp);
 router.post('/customer/verify-otp', verifyCustomerOtp);
 router.post('/customer/demo-login', demoCustomerLogin);
+
+// Admin demo login (development only)
+router.post('/admin/demo-login', demoAdminLogin);
 
 module.exports = router;

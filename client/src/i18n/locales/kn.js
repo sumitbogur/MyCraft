@@ -19,6 +19,9 @@ const kn = {
     'ಗ್ರಾಹಕರು ಮತ್ತು ಕಾರ್ಪೊರೇಟ್ ಖರೀದಿದಾರರಿಗಾಗಿ. ಅಧಿಕೃತ ಕರಕುಶಲ ವಸ್ತುಗಳನ್ನು ಖರೀದಿಸಿ, ಪಾಸ್‌ಪೋರ್ಟ್ ಪರಿಶೀಲಿಸಿ ಅಥವಾ ಬಲ್ಕ್ ಆರ್ಡರ್ ಮಾಡಿ.',
   helpAdminNote: 'ನೀವು ನಿರ್ವಾಹಕರೇ (Admin)?',
   helpAdminLink: 'ಇಲ್ಲಿ ಲಾಗಿನ್ ಮಾಡಿ',
+  adminInviteCodeLabel: 'ಆಹ್ವಾನ ಕೋಡ್',
+  adminInviteCodePlaceholder: 'ಅಡ್ಮಿನ್ ಆಹ್ವಾನ ಕೋಡ್ ನಮೂದಿಸಿ',
+  adminInviteCodeHint: 'ನಿರ್ವಾಹಕರ ನೋಂದಣಿಯನ್ನು ಪರಿಶೀಲಿಸಲು ಇದು ಅಗತ್ಯವಿದೆ.',
   close: 'ಸರಿ',
   artisanRegisterTitle: 'ಹೊಸ ಕಲಾವಿದರಾಗಿ ನೋಂದಾಯಿಸಿ',
   artisanRegisterSub:
@@ -60,6 +63,8 @@ const kn = {
   demoArtisanBtn: 'ಡೆಮೊ ಕಲಾವಿದರಾಗಿ ಲಾಗಿನ್ (ರಮೇಶ್)',
   demoCustomerTitle: 'ಡೆಮೊ ಗ್ರಾಹಕರ ಖಾತೆ',
   demoCustomerBtn: 'ಡೆಮೊ ಗ್ರಾಹಕರಾಗಿ ಲಾಗಿನ್ (ಅನನ್ಯಾ)',
+  demoAdminTitle: 'ಡೆಮೊ ಅಡ್ಮಿನ್ ಖಾತೆ',
+  demoAdminBtn: 'ಡೆಮೊ ಅಡ್ಮಿನ್ ಆಗಿ ಲಾಗಿನ್',
   fillTestMobile: 'ಪರೀಕ್ಷಾ ಸಂಖ್ಯೆ ತುಂಬಿಸಿ',
 
   // Navbar & Footer

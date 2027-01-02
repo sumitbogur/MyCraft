@@ -19,6 +19,9 @@ const hi = {
     'ग्राहकों और कॉर्पोरेट खरीदारों के लिए। प्रमाणित भारतीय शिल्प खरीदें, पासपोर्ट जांचें या थोक कोटेशन मांगें।',
   helpAdminNote: 'क्या आप एडमिन हैं?',
   helpAdminLink: 'एडमिन पोर्टल से लॉगिन करें',
+  adminInviteCodeLabel: 'आमंत्रण कोड',
+  adminInviteCodePlaceholder: 'एडमिन आमंत्रण कोड दर्ज करें',
+  adminInviteCodeHint: 'एडमिन पंजीकरण सत्यापित करने के लिए यह आवश्यक है।',
   close: 'ठीक है',
   artisanRegisterTitle: 'नए कारीगर के रूप में पंजीकरण करें',
   artisanRegisterSub:
@@ -60,6 +63,8 @@ const hi = {
   demoArtisanBtn: 'डेमो कारीगर के रूप में साइन इन (रमेश)',
   demoCustomerTitle: 'डेमो ग्राहक खाता',
   demoCustomerBtn: 'डेमो ग्राहक के रूप में साइन इन (अनन्या)',
+  demoAdminTitle: 'डेमो एडमिन खाता',
+  demoAdminBtn: 'डेमो एडमिन के रूप में साइन इन',
   fillTestMobile: 'टेस्ट नंबर भरें',
 
   // Navbar & Footer

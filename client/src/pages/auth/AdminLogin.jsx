@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useAuthLang } from '../../context/AuthLangContext';
 import AuthTopBar from '../../components/features/auth/AuthTopBar';
 import InteractiveHoverButton from '../../components/ui/interactive-hover-button';
 
@@ -10,7 +11,8 @@ function AdminLogin() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const { login } = useAuth();
+  const { login, demoAdminLogin } = useAuth();
+  const { t } = useAuthLang();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -32,10 +34,17 @@ function AdminLogin() {
     }
   };
 
-  const fillDemoAdmin = () => {
-    setEmail('admin@mycraft.in');
-    setPassword('password123');
+  const handleDemoAdminLogin = async () => {
     setError('');
+    setSubmitting(true);
+    try {
+      await demoAdminLogin();
+      navigate('/admin', { replace: true });
+    } catch (err) {
+      setError(err.response?.data?.message || 'Demo admin login failed.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -105,13 +114,19 @@ function AdminLogin() {
             />
           </form>
 
-          <button
-            type="button"
-            onClick={fillDemoAdmin}
-            className="w-full py-2 rounded-xl border border-sand bg-cream hover:bg-sand/50 text-xs font-semibold text-ink transition"
-          >
-            Fill Demo Admin (admin@mycraft.in)
-          </button>
+          <div className="pt-3 border-t border-sand space-y-2">
+            <p className="text-[11px] font-medium text-muted uppercase tracking-wider">
+              {t.demoAdminTitle}
+            </p>
+            <button
+              type="button"
+              onClick={handleDemoAdminLogin}
+              disabled={submitting}
+              className="w-full py-2.5 rounded-xl border border-indigo/30 bg-indigo/5 hover:bg-indigo/10 text-xs font-semibold text-indigo transition disabled:opacity-60"
+            >
+              {t.demoAdminBtn}
+            </button>
+          </div>
 
           <p className="text-center text-xs text-muted pt-1">
             New admin?{' '}
