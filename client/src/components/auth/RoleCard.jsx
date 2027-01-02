@@ -1,6 +1,6 @@
 /**
  * Large role-selection card matching the warm MyCraft aesthetic.
- * Supports 'terracotta' (Artisan) and 'neutral' (Buyer) accent variants.
+ * Supports 'terracotta' (Artisan) and 'neutral' (Customer) accent variants.
  */
 function RoleCard({
   image,

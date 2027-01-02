@@ -3,7 +3,7 @@ import { useAuthLang } from '../../context/AuthLangContext';
 import InteractiveHoverButton from '../ui/interactive-hover-button';
 
 /**
- * Help modal explaining Artisan vs Buyer accounts.
+ * Help modal explaining Artisan vs Customer accounts.
  */
 function AuthHelpModal({ open, onClose }) {
   const { t } = useAuthLang();
@@ -43,8 +43,8 @@ function AuthHelpModal({ open, onClose }) {
           </div>
 
           <div className="p-3.5 rounded-xl bg-cream border border-sand space-y-1">
-            <h3 className="font-semibold text-ink">{t.helpBuyerTitle}</h3>
-            <p className="text-xs text-muted leading-relaxed">{t.helpBuyerDesc}</p>
+            <h3 className="font-semibold text-ink">{t.helpCustomerTitle}</h3>
+            <p className="text-xs text-muted leading-relaxed">{t.helpCustomerDesc}</p>
           </div>
         </div>
 

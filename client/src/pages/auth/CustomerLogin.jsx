@@ -6,13 +6,14 @@ import AuthTopBar from '../../components/auth/AuthTopBar';
 import InteractiveHoverButton from '../../components/ui/interactive-hover-button';
 
 /**
- * Buyer Mobile Number & Inline OTP Verification (/auth/buyer/login).
- * Matches the Artisan OTP screen and redirects to /buyer/dashboard.
+ * Customer Mobile Number & Inline OTP Verification (/auth/customer/login).
+ * Matches the Artisan OTP screen and redirects to /customer/dashboard.
  */
-function BuyerLogin() {
+function CustomerLogin() {
   const [countryCode, setCountryCode] = useState('+91');
   const [mobile, setMobile] = useState('');
   const [otpSentTo, setOtpSentTo] = useState(null);
+  const [devOtp, setDevOtp] = useState('');
 
   const [digits, setDigits] = useState(['', '', '', '', '', '']);
   const [countdown, setCountdown] = useState(0);
@@ -25,10 +26,10 @@ function BuyerLogin() {
   const inputRefs = useRef([]);
   const {
     user,
-    sendBuyerOtp,
-    verifyBuyerOtp,
-    resendBuyerOtp,
-    demoBuyerLogin,
+    sendCustomerOtp,
+    verifyCustomerOtp,
+    resendCustomerOtp,
+    demoCustomerLogin,
   } = useAuth();
   const { t } = useAuthLang();
   const navigate = useNavigate();
@@ -38,7 +39,7 @@ function BuyerLogin() {
     : '/';
 
   useEffect(() => {
-    if (user?.role === 'buyer') {
+    if (user?.role === 'customer') {
       navigate(returnTo, { replace: true });
     }
   }, [user, navigate, returnTo]);
@@ -64,12 +65,13 @@ function BuyerLogin() {
 
     setSending(true);
     try {
-      const data = await sendBuyerOtp(countryCode, cleanDigits);
+      const data = await sendCustomerOtp(countryCode, cleanDigits);
       setOtpSentTo({
         mobileNumber: data.mobileNumber,
         maskedMobile: data.maskedMobile,
       });
       setDigits(['', '', '', '', '', '']);
+      setDevOtp(data.devOtp || '');
       setCountdown(data.cooldownSeconds || 60);
       setInfo(`Verification code sent to ${data.maskedMobile}.`);
       setTimeout(() => inputRefs.current[0]?.focus(), 50);
@@ -147,7 +149,7 @@ function BuyerLogin() {
     setVerifying(true);
 
     try {
-      await verifyBuyerOtp(otpSentTo.mobileNumber, otp);
+      await verifyCustomerOtp(otpSentTo.mobileNumber, otp);
       navigate(returnTo, { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Verification failed.');
@@ -163,8 +165,9 @@ function BuyerLogin() {
     setResending(true);
 
     try {
-      const data = await resendBuyerOtp(otpSentTo.mobileNumber);
+      const data = await resendCustomerOtp(otpSentTo.mobileNumber);
       setCountdown(data.cooldownSeconds || 60);
+      setDevOtp(data.devOtp || '');
       setDigits(['', '', '', '', '', '']);
       setInfo(data.message || 'A new OTP has been sent.');
       inputRefs.current[0]?.focus();
@@ -177,6 +180,7 @@ function BuyerLogin() {
 
   const handleChangeNumber = () => {
     setOtpSentTo(null);
+    setDevOtp('');
     setDigits(['', '', '', '', '', '']);
     setCountdown(0);
     setError('');
@@ -188,7 +192,7 @@ function BuyerLogin() {
     setInfo('');
     setVerifying(true);
     try {
-      await demoBuyerLogin();
+      await demoCustomerLogin();
       navigate(returnTo, { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Demo customer login failed.');
@@ -220,13 +224,13 @@ function BuyerLogin() {
             />
             <div>
               <span className="font-serif text-xl font-bold text-ink">MyCraft</span>
-              <p className="text-[11px] text-muted">{t.buyerPortal}</p>
+              <p className="text-[11px] text-muted">{t.customerPortal}</p>
             </div>
           </div>
 
           <div className="space-y-1">
             <h1 className="font-serif text-2xl sm:text-3xl font-bold text-ink">
-              {t.welcomeBuyer}
+              {t.welcomeCustomer}
             </h1>
             <p className="text-sm text-muted">
               {t.enterMobileSub}
@@ -249,7 +253,7 @@ function BuyerLogin() {
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label
-                  htmlFor="buyer-mobile"
+                  htmlFor="customer-mobile"
                   className="block text-xs font-medium text-ink"
                 >
                   {t.mobileLabel}
@@ -275,7 +279,7 @@ function BuyerLogin() {
                   <option value="+91">+91 (IN)</option>
                 </select>
                 <input
-                  id="buyer-mobile"
+                  id="customer-mobile"
                   type="tel"
                   inputMode="numeric"
                   maxLength={10}
@@ -318,6 +322,20 @@ function BuyerLogin() {
                   {t.verifyMobileSub}{' '}
                   <strong className="text-ink">{otpSentTo.maskedMobile}</strong>.
                 </p>
+                {devOtp && (
+                  <div className="mt-2 flex items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                    <span>
+                      Dev OTP: <strong className="font-mono tracking-widest">{devOtp}</strong>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setDigits(devOtp.split('').slice(0, 6))}
+                      className="rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-amber-700 transition"
+                    >
+                      Auto-fill
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div
@@ -375,10 +393,10 @@ function BuyerLogin() {
             </form>
           )}
 
-          {/* Demo Buyer Account */}
+          {/* Demo Customer Account */}
           <div className="pt-4 border-t border-sand space-y-2.5">
             <p className="text-[11px] font-medium text-muted uppercase tracking-wider">
-              {t.demoBuyerTitle}
+              {t.demoCustomerTitle}
             </p>
             <div className="flex flex-wrap gap-2">
               <InteractiveHoverButton
@@ -386,7 +404,7 @@ function BuyerLogin() {
                 size="sm"
                 onClick={handleDemoLogin}
                 disabled={verifying}
-                text={t.demoBuyerBtn}
+                text={t.demoCustomerBtn}
                 className="flex-1 py-2"
               />
               <InteractiveHoverButton
@@ -415,4 +433,4 @@ function BuyerLogin() {
   );
 }
 
-export default BuyerLogin;
+export default CustomerLogin;

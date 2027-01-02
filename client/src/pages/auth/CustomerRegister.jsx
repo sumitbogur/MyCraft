@@ -5,7 +5,7 @@ import { useAuthLang } from '../../context/AuthLangContext';
 import AuthTopBar from '../../components/auth/AuthTopBar';
 import InteractiveHoverButton from '../../components/ui/interactive-hover-button';
 
-function BuyerRegister() {
+function CustomerRegister() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -26,7 +26,7 @@ function BuyerRegister() {
         name,
         email,
         password,
-        role: 'buyer',
+        role: 'customer',
         language: lang,
       });
       navigate('/shop');
@@ -46,17 +46,17 @@ function BuyerRegister() {
         className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover opacity-[0.22] mix-blend-multiply"
       />
       <div className="relative z-10 max-w-[980px] mx-auto space-y-8">
-        <AuthTopBar fallbackTo="/auth/buyer/login" />
+        <AuthTopBar fallbackTo="/auth/customer/login" />
 
         <div className="max-w-md mx-auto bg-white border border-sand rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
           <div className="space-y-1">
             <span className="inline-block text-[11px] font-semibold uppercase tracking-widest text-muted">
-              {t.buyerTitle}
+              {t.customerTitle}
             </span>
             <h1 className="font-serif text-2xl font-bold text-ink">
-              {t.buyerRegisterTitle}
+              {t.customerRegisterTitle}
             </h1>
-            <p className="text-xs text-muted">{t.buyerRegisterSub}</p>
+            <p className="text-xs text-muted">{t.customerRegisterSub}</p>
           </div>
 
           {error && (
@@ -89,7 +89,7 @@ function BuyerRegister() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="buyer@example.com"
+                placeholder="customer@example.com"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-sand bg-cream text-sm focus:outline-none focus:border-terracotta"
               />
             </div>
@@ -121,7 +121,7 @@ function BuyerRegister() {
             <span className="text-muted">
               {t.haveAccount}{' '}
               <Link
-                to="/auth/buyer/login"
+                to="/auth/customer/login"
                 className="font-semibold text-terracotta hover:underline"
               >
                 {t.loginNow}
@@ -134,4 +134,4 @@ function BuyerRegister() {
   );
 }
 
-export default BuyerRegister;
+export default CustomerRegister;

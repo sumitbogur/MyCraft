@@ -13,6 +13,7 @@ function ArtisanLogin() {
   const [countryCode, setCountryCode] = useState('+91');
   const [mobile, setMobile] = useState('');
   const [otpSentTo, setOtpSentTo] = useState(null); // { mobileNumber, maskedMobile }
+  const [devOtp, setDevOtp] = useState('');
 
   // 6-digit OTP state
   const [digits, setDigits] = useState(['', '', '', '', '', '']);
@@ -74,6 +75,7 @@ function ArtisanLogin() {
         maskedMobile: data.maskedMobile,
       });
       setDigits(['', '', '', '', '', '']);
+      setDevOtp(data.devOtp || '');
       setCountdown(data.cooldownSeconds || 60);
       setInfo(`Verification code sent to ${data.maskedMobile}.`);
       setTimeout(() => inputRefs.current[0]?.focus(), 50);
@@ -173,6 +175,7 @@ function ArtisanLogin() {
     try {
       const data = await resendArtisanOtp(otpSentTo.mobileNumber);
       setCountdown(data.cooldownSeconds || 60);
+      setDevOtp(data.devOtp || '');
       setDigits(['', '', '', '', '', '']);
       setInfo(data.message || 'A new OTP has been sent.');
       inputRefs.current[0]?.focus();
@@ -185,6 +188,7 @@ function ArtisanLogin() {
 
   const handleChangeNumber = () => {
     setOtpSentTo(null);
+    setDevOtp('');
     setDigits(['', '', '', '', '', '']);
     setCountdown(0);
     setError('');
@@ -326,6 +330,20 @@ function ArtisanLogin() {
                   {t.verifyMobileSub}{' '}
                   <strong className="text-ink">{otpSentTo.maskedMobile}</strong>.
                 </p>
+                {devOtp && (
+                  <div className="mt-2 flex items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                    <span>
+                      Dev OTP: <strong className="font-mono tracking-widest">{devOtp}</strong>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setDigits(devOtp.split('').slice(0, 6))}
+                      className="rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-amber-700 transition"
+                    >
+                      Auto-fill
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div

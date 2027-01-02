@@ -5,7 +5,7 @@ import RoleCard from '../../components/auth/RoleCard';
 
 /**
  * Role Selection page (/auth/role-selection).
- * Lets visitors choose between Artisan and Buyer before signing in or registering.
+ * Lets visitors choose between Artisan and Customer before signing in or registering.
  */
 function RoleSelection() {
   const navigate = useNavigate();
@@ -41,13 +41,13 @@ function RoleSelection() {
           />
 
           <RoleCard
-            image="/images/role-buyer.jpg"
+            image="/images/role-customer.jpg"
             imageAlt="Indian handmade crafts arranged on a wooden table"
-            title={t.buyerTitle}
-            description={t.buyerDesc}
-            secondaryText={t.buyerKannada}
+            title={t.customerTitle}
+            description={t.customerDesc}
+            secondaryText={t.customerKannada}
             variant="neutral"
-            onClick={() => navigate('/auth/buyer/login')}
+            onClick={() => navigate('/auth/customer/login')}
           />
         </div>
       </div>
