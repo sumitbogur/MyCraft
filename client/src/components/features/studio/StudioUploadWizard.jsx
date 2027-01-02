@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { Sparkles } from 'lucide-react';
 import api from '../../../api/api';
 import { useAuthLang } from '../../../context/AuthLangContext';
 import { isVoiceGuidanceEnabled, speakText, stopSpeaking } from '../../../utils/voiceGuidance';
+import { ShiningText } from '../../ui/shining-text';
 
 const STEPS = ['photo', 'voice', 'craft', 'price'];
 const MAX_RECORD_SEC = 60;
@@ -282,6 +284,7 @@ export default function StudioUploadWizard({
 
       const { data } = await api.post('/studio/transcribe', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
+        skipLoader: true,
       });
 
       const text = (data?.transcript || '').trim();
@@ -545,12 +548,18 @@ export default function StudioUploadWizard({
                     onClick={handleConvertSpeech}
                     disabled={voiceState === 'converting'}
                     aria-label={t.voiceConvertBtn}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#1F4E46] hover:bg-[#163B35] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white min-h-[44px] disabled:opacity-60 transition"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#1F4E46] hover:bg-[#163B35] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white min-h-[44px] disabled:opacity-80 transition"
                   >
-                    ✨{' '}
-                    {voiceState === 'converting'
-                      ? t.voiceConvertingBtn
-                      : t.voiceConvertBtn}
+                    <Sparkles className="h-4 w-4 shrink-0" />
+                    {voiceState === 'converting' ? (
+                      <ShiningText
+                        text={t.voiceConvertingBtn}
+                        variant="light"
+                        className="text-xs sm:text-sm"
+                      />
+                    ) : (
+                      t.voiceConvertBtn
+                    )}
                   </button>
                   <button
                     type="button"
@@ -747,9 +756,17 @@ export default function StudioUploadWizard({
           <button
             type="submit"
             disabled={loading}
-            className="flex flex-1 items-center justify-center gap-2 rounded-full bg-terracotta hover:bg-terracotta-dark px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60 transition min-h-[44px]"
+            className="flex flex-1 items-center justify-center gap-2 rounded-full bg-terracotta hover:bg-terracotta-dark px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-85 transition min-h-[44px]"
           >
-            {loading ? t.studioGeneratingBtn : t.studioGenerateBtn}
+            {loading ? (
+              <ShiningText
+                text={t.studioGeneratingBtn}
+                variant="light"
+                className="text-sm"
+              />
+            ) : (
+              t.studioGenerateBtn
+            )}
           </button>
         ) : (
           <button

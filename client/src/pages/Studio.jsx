@@ -137,24 +137,29 @@ function Studio() {
         formData.append('photo', photo);
         const uploadRes = await api.post('/studio/upload', formData, {
           headers: { 'Content-Type': 'multipart/form-data' },
+          skipLoader: true,
         });
         targetId = uploadRes.data._id;
       }
 
-      const processRes = await api.post(`/studio/${targetId}/process`, {
-        note: wizardNote,
-        craft: wizardCraft,
-        region: wizardState || wizardRegion,
-        village: wizardVillage,
-        taluk: wizardTaluk,
-        district: wizardDistrict,
-        state: wizardState || wizardRegion,
-        pincode: wizardPincode,
-        materials: wizardMaterials,
-        materialCost: Number(wizardCost),
-        labourHours: Number(wizardHours),
-        weightKg: Number(wizardWeight),
-      });
+      const processRes = await api.post(
+        `/studio/${targetId}/process`,
+        {
+          note: wizardNote,
+          craft: wizardCraft,
+          region: wizardState || wizardRegion,
+          village: wizardVillage,
+          taluk: wizardTaluk,
+          district: wizardDistrict,
+          state: wizardState || wizardRegion,
+          pincode: wizardPincode,
+          materials: wizardMaterials,
+          materialCost: Number(wizardCost),
+          labourHours: Number(wizardHours),
+          weightKg: Number(wizardWeight),
+        },
+        { skipLoader: true }
+      );
 
       const initialDetected =
         processRes.data.confidence === 'low' && !wizardCraft.trim()
@@ -189,12 +194,16 @@ function Studio() {
     setMessage('');
     setRegenerating(true);
     try {
-      const { data } = await api.post(`/studio/${draft._id}/regenerate-story`, {
-        craft: confirmedCraft,
-        region,
-        note,
-        materials: materialsInput,
-      });
+      const { data } = await api.post(
+        `/studio/${draft._id}/regenerate-story`,
+        {
+          craft: confirmedCraft,
+          region,
+          note,
+          materials: materialsInput,
+        },
+        { skipLoader: true }
+      );
       populateReview(data.product, data.sources, confirmedCraft);
       setReusedCache(Boolean(data.reusedCache));
       setEditedFields((f) => ({ ...f, craft: true, copy: false }));
