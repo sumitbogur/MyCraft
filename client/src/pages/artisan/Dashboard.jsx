@@ -17,6 +17,12 @@ import { useAuthLang } from '../../context/AuthLangContext';
 import LanguageSelector from '../../components/features/auth/LanguageSelector';
 import { SpotlightCard } from '../../components/ui/spotlight-card';
 import { LumaSpin } from '../../components/ui/luma-spin';
+import StatusPill from '../../components/features/orders/StatusPill';
+import {
+  formatINR,
+  formatOrderDate,
+  formatOrderId,
+} from '../../utils/orderStatus';
 import {
   Sidebar,
   SidebarBody,
@@ -582,29 +588,111 @@ function Dashboard() {
                   {orders.length === 0 ? (
                     <p className="text-sm text-muted">{c.noOrdersSimple}</p>
                   ) : (
-                    <div className="space-y-3">
+                    <div className="space-y-4">
                       {orders.map((ord) => (
                         <div
                           key={ord._id}
-                          className="p-4 rounded-2xl bg-cream border border-sand flex flex-wrap justify-between gap-4 text-sm"
+                          className="p-4 sm:p-5 rounded-2xl bg-cream/70 border border-sand space-y-3.5 text-sm"
                         >
-                          <div>
-                            <p className="font-semibold text-ink">
-                              {c.orderPrefix}{ord._id.slice(-6).toUpperCase()}
-                            </p>
-                            <p className="text-xs text-muted">
-                              {c.customerLabel} {ord.customerId?.name || c.customerFallback} •{' '}
-                              {new Date(ord.createdAt).toLocaleDateString('en-IN')}
-                            </p>
+                          {/* Order Header */}
+                          <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-sand/80">
+                            <div className="space-y-0.5">
+                              <p className="font-bold text-ink num-lining">
+                                {c.orderPrefix}
+                                {formatOrderId(ord._id).replace('#', '')}
+                              </p>
+                              <p className="text-xs text-muted">
+                                {c.customerLabel}{' '}
+                                <span className="font-medium text-ink/85">
+                                  {ord.customerId?.name || c.customerFallback}
+                                </span>{' '}
+                                • {formatOrderDate(ord.createdAt, lang)}
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <StatusPill status={ord.status} lang={lang} />
+                              <p className="font-bold text-ink text-base num-lining">
+                                {formatINR(ord.totalAmount)}
+                              </p>
+                            </div>
                           </div>
-                          <div className="text-right">
-                            <p className="font-bold text-ink">
-                              ₹{ord.totalAmount?.toLocaleString('en-IN')}
-                            </p>
-                            <span className="text-xs font-semibold uppercase text-forest">
-                              {ord.status}
-                            </span>
+
+                          {/* Ordered Product Items with Image & Details */}
+                          <div className="space-y-2.5">
+                            {(ord.items || []).map((item, idx) => {
+                              const prod =
+                                item.productId && typeof item.productId === 'object'
+                                  ? item.productId
+                                  : null;
+                              const imgSrc =
+                                prod?.images?.ai ||
+                                prod?.images?.raw ||
+                                '/images/cobalt-vase.jpg';
+                              const title = prod?.title || c.craftPrefix;
+                              const qty = Number(item.qty) || 1;
+                              const unitPrice = Number(item.price ?? prod?.price?.total ?? 0);
+
+                              return (
+                                <div
+                                  key={prod?._id || idx}
+                                  className="flex items-center gap-3.5 rounded-xl bg-white border border-sand/80 p-2.5 sm:p-3"
+                                >
+                                  <img
+                                    src={imgSrc}
+                                    alt={title}
+                                    loading="lazy"
+                                    onError={(e) => {
+                                      e.currentTarget.onerror = null;
+                                      e.currentTarget.src = '/images/cobalt-vase.jpg';
+                                    }}
+                                    className="h-16 w-16 rounded-xl object-cover border border-sand bg-cream shrink-0"
+                                  />
+                                  <div className="min-w-0 flex-1 space-y-0.5">
+                                    {prod?._id ? (
+                                      <Link
+                                        to={`/product/${prod._id}`}
+                                        className="font-serif text-sm sm:text-base font-bold text-ink hover:text-terracotta transition truncate block"
+                                      >
+                                        {title}
+                                      </Link>
+                                    ) : (
+                                      <p className="font-serif text-sm sm:text-base font-bold text-ink truncate">
+                                        {title}
+                                      </p>
+                                    )}
+                                    <p className="text-xs text-muted truncate">
+                                      {prod?.craft || c.craftPrefix}
+                                      {prod?.passportCode ? ` • ${prod.passportCode}` : ''}
+                                    </p>
+                                    <p className="text-xs text-ink/80 num-lining">
+                                      {c.qtyLabel} {qty} × {formatINR(unitPrice)}
+                                    </p>
+                                  </div>
+                                  <p className="text-sm font-bold text-ink num-lining shrink-0">
+                                    {formatINR(unitPrice * qty)}
+                                  </p>
+                                </div>
+                              );
+                            })}
                           </div>
+
+                          {/* Shipping location & cancellation reason */}
+                          {(ord.address?.city || ord.cancelReason) && (
+                            <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-muted">
+                              {ord.address?.city && (
+                                <span>
+                                  {ord.address.city}
+                                  {ord.address.state ? `, ${ord.address.state}` : ''}
+                                  {ord.address.pincode ? ` - ${ord.address.pincode}` : ''}
+                                </span>
+                              )}
+                              {ord.status === 'cancelled' && ord.cancelReason && (
+                                <span className="text-red-700 font-medium">
+                                  {ord.cancelReason}
+                                </span>
+                              )}
+                            </div>
+                          )}
                         </div>
                       ))}
                     </div>

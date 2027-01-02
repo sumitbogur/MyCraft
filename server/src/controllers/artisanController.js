@@ -103,7 +103,7 @@ exports.getDashboard = async (req, res) => {
     const [orders, bulkInquiries, passports] = await Promise.all([
       Order.find({ 'items.productId': { $in: productIds } })
         .populate('customerId', 'name')
-        .populate('items.productId', 'title price')
+        .populate('items.productId', 'title price images craft passportCode')
         .sort({ createdAt: -1 }),
       BulkInquiry.find({ artisanId: artisan._id })
         .populate('productId', 'title')
