@@ -17,6 +17,10 @@ function validateEnv() {
     console.warn('[env] No GEMINI_API_KEY (or legacy AI_API_KEY) set — AI Studio will run in fallback mode.');
   }
 
+  if (!process.env.ADMIN_INVITE_CODE || !process.env.ADMIN_INVITE_CODE.trim()) {
+    console.warn('[env] ADMIN_INVITE_CODE is not set — admin registration is locked until configured.');
+  }
+
   if (process.env.NODE_ENV !== 'production') {
     console.warn('[env] Development mode active: demo-login endpoints and devOtp responses are ENABLED.');
   }

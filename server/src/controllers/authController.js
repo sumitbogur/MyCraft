@@ -1,8 +1,19 @@
+const crypto = require('crypto');
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const Artisan = require('../models/Artisan');
+
+function verifyAdminInviteCode(submitted) {
+  const expected = (process.env.ADMIN_INVITE_CODE || '').trim();
+  const actual = String(submitted || '').trim();
+  if (!expected || !actual) return false;
+  const a = Buffer.from(actual);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
 
 const signToken = (user) =>
   jwt.sign(
@@ -12,9 +23,20 @@ const signToken = (user) =>
   );
 
 /**
+ * GET /api/auth/admin/register-config
+ * Tells the client that an invite code is required for admin registration.
+ * Never exposes the invite code itself.
+ */
+exports.getAdminRegisterConfig = (req, res) => {
+  res.json({
+    inviteCodeRequired: true,
+  });
+};
+
+/**
  * POST /api/auth/register
  * Registers a customer, artisan, or admin account.
- * In production, admin self-registration requires a matching ADMIN_INVITE_CODE env value.
+ * Admin registration ALWAYS requires a valid ADMIN_INVITE_CODE verification code.
  */
 exports.register = async (req, res) => {
   if (mongoose.connection.readyState !== 1) {
@@ -35,11 +57,10 @@ exports.register = async (req, res) => {
 
     const safeRole = ['artisan', 'admin', 'customer'].includes(role) ? role : 'customer';
 
-    if (safeRole === 'admin' && process.env.NODE_ENV === 'production') {
-      const expectedCode = (process.env.ADMIN_INVITE_CODE || '').trim();
-      if (!expectedCode || String(inviteCode || '').trim() !== expectedCode) {
+    if (safeRole === 'admin') {
+      if (!verifyAdminInviteCode(inviteCode)) {
         return res.status(403).json({
-          message: 'Valid admin invite code is required to register an admin account in production.',
+          message: 'A valid admin invite code is required to register an admin account.',
         });
       }
     }

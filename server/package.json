@@ -7,7 +7,7 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "seed": "node src/seeds/seed.js",
-    "test": "node --test tests/constants.test.js",
+    "test": "node --test tests/constants.test.js tests/adminRegister.test.js",
     "backfill:phash": "node scripts/backfillPHash.js",
     "seed:price-history": "node scripts/seedPriceHistory.js"
   },

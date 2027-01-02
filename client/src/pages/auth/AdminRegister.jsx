@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import api from '../../api/api';
 import { useAuth } from '../../context/AuthContext';
 import { useAuthLang } from '../../context/AuthLangContext';
 import AuthTopBar from '../../components/features/auth/AuthTopBar';
@@ -9,12 +10,31 @@ function AdminRegister() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [inviteCode, setInviteCode] = useState('');
+  const [inviteCodeRequired, setInviteCodeRequired] = useState(true);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const { register } = useAuth();
-  const { lang } = useAuthLang();
+  const { t, lang } = useAuthLang();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    let active = true;
+    api
+      .get('/auth/admin/register-config', { skipLoader: true })
+      .then(({ data }) => {
+        if (active && data?.inviteCodeRequired) {
+          setInviteCodeRequired(true);
+        }
+      })
+      .catch(() => {
+        // Keep hidden unless the server asks for it (403 on submit)
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -22,15 +42,22 @@ function AdminRegister() {
     setSubmitting(true);
 
     try {
-      await register({
+      const payload = {
         name,
         email,
         password,
         role: 'admin',
         language: lang,
-      });
+      };
+      if (inviteCodeRequired || inviteCode.trim()) {
+        payload.inviteCode = inviteCode.trim();
+      }
+      await register(payload);
       navigate('/admin', { replace: true });
     } catch (err) {
+      if (err.response?.status === 403) {
+        setInviteCodeRequired(true);
+      }
       setError(err.response?.data?.message || 'Admin registration failed.');
     } finally {
       setSubmitting(false);
@@ -110,6 +137,30 @@ function AdminRegister() {
                 className="w-full px-3.5 py-2.5 rounded-xl border border-sand bg-cream text-sm focus:outline-none focus:border-indigo"
               />
             </div>
+
+            {inviteCodeRequired && (
+              <div>
+                <label
+                  htmlFor="admin-invite-code"
+                  className="block text-xs font-medium text-ink mb-1"
+                >
+                  {t.adminInviteCodeLabel}
+                </label>
+                <input
+                  id="admin-invite-code"
+                  type="password"
+                  required
+                  autoComplete="one-time-code"
+                  value={inviteCode}
+                  onChange={(e) => setInviteCode(e.target.value)}
+                  placeholder={t.adminInviteCodePlaceholder}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-sand bg-cream text-sm focus:outline-none focus:border-indigo"
+                />
+                <p className="text-[11px] text-muted mt-1">
+                  {t.adminInviteCodeHint}
+                </p>
+              </div>
+            )}
 
             <InteractiveHoverButton
               type="submit"
