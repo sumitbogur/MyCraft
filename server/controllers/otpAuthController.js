@@ -114,6 +114,7 @@ exports.sendArtisanOtp = async (req, res) => {
       expiresInSeconds: 300,
       cooldownSeconds: 60,
       message: 'Verification code sent to your mobile number.',
+      ...(process.env.NODE_ENV !== 'production' ? { devOtp: otp } : {}),
     });
   } catch (error) {
     res.status(500).json({ message: 'Failed to send OTP', error: error.message });
@@ -189,6 +190,7 @@ exports.resendArtisanOtp = async (req, res) => {
       maskedMobile: maskMobile(normalized),
       cooldownSeconds: 60,
       message: 'A new verification code has been sent.',
+      ...(process.env.NODE_ENV !== 'production' ? { devOtp: otp } : {}),
     });
   } catch (error) {
     res.status(500).json({ message: 'Failed to resend OTP', error: error.message });
@@ -361,10 +363,10 @@ exports.demoArtisanLogin = async (req, res) => {
 };
 
 /**
- * POST /api/auth/buyer/verify-otp
- * Verifies 6-digit OTP for a Buyer, creates/fetches buyer User, and returns JWT.
+ * POST /api/auth/customer/verify-otp
+ * Verifies 6-digit OTP for a Customer, creates/fetches customer User, and returns JWT.
  */
-exports.verifyBuyerOtp = async (req, res) => {
+exports.verifyCustomerOtp = async (req, res) => {
   if (mongoose.connection.readyState !== 1) {
     return res.status(503).json({ message: 'Database not connected' });
   }
@@ -430,16 +432,16 @@ exports.verifyBuyerOtp = async (req, res) => {
     let user = await User.findOne({ mobileNumber: normalized });
     if (!user) {
       user = await User.create({
-        name: 'Buyer',
+        name: 'Customer',
         mobileNumber: normalized,
         isMobileVerified: true,
-        role: 'buyer',
+        role: 'customer',
         language: 'en',
       });
     } else {
-      if (user.role !== 'buyer') {
+      if (user.role !== 'customer') {
         return res.status(403).json({
-          message: 'This mobile number is registered under a non-buyer role.',
+          message: 'This mobile number is registered under a non-customer role.',
         });
       }
       if (!user.isMobileVerified) {
@@ -466,10 +468,10 @@ exports.verifyBuyerOtp = async (req, res) => {
 };
 
 /**
- * POST /api/auth/buyer/demo-login
- * Development-only helper to sign in as the seeded demo buyer (Ananya Sharma).
+ * POST /api/auth/customer/demo-login
+ * Development-only helper to sign in as the seeded demo customer (Ananya Sharma).
  */
-exports.demoBuyerLogin = async (req, res) => {
+exports.demoCustomerLogin = async (req, res) => {
   if (process.env.NODE_ENV === 'production') {
     return res.status(403).json({ message: 'Demo login is disabled in production' });
   }
@@ -478,10 +480,10 @@ exports.demoBuyerLogin = async (req, res) => {
   }
 
   try {
-    const user = await User.findOne({ email: 'buyer@mycraft.in', role: 'buyer' });
+    const user = await User.findOne({ email: 'customer@mycraft.in', role: 'customer' });
     if (!user) {
       return res.status(404).json({
-        message: 'Demo buyer not found. Run "npm run seed" in server/ first.',
+        message: 'Demo customer not found. Run "npm run seed" in server/ first.',
       });
     }
 

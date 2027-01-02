@@ -6,14 +6,14 @@ const {
   resendArtisanOtp,
   verifyArtisanOtp,
   demoArtisanLogin,
-  verifyBuyerOtp,
-  demoBuyerLogin,
+  verifyCustomerOtp,
+  demoCustomerLogin,
   logout,
 } = require('../controllers/otpAuthController');
 
 const router = express.Router();
 
-// Email + password routes (Buyer / Admin)
+// Email + password routes (Customer / Admin)
 router.post('/register', register);
 router.post('/login', login);
 router.get('/me', auth, getMe);
@@ -25,10 +25,10 @@ router.post('/artisan/resend-otp', resendArtisanOtp);
 router.post('/artisan/verify-otp', verifyArtisanOtp);
 router.post('/artisan/demo-login', demoArtisanLogin);
 
-// Buyer Mobile OTP routes
-router.post('/buyer/send-otp', sendArtisanOtp);
-router.post('/buyer/resend-otp', resendArtisanOtp);
-router.post('/buyer/verify-otp', verifyBuyerOtp);
-router.post('/buyer/demo-login', demoBuyerLogin);
+// Customer Mobile OTP routes
+router.post('/customer/send-otp', sendArtisanOtp);
+router.post('/customer/resend-otp', resendArtisanOtp);
+router.post('/customer/verify-otp', verifyCustomerOtp);
+router.post('/customer/demo-login', demoCustomerLogin);
 
 module.exports = router;

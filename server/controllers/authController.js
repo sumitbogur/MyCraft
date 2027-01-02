@@ -13,7 +13,7 @@ const signToken = (user) =>
 
 /**
  * POST /api/auth/register
- * Registers a buyer or artisan account. Admin accounts cannot self-register.
+ * Registers a customer or artisan account. Admin accounts cannot self-register.
  */
 exports.register = async (req, res) => {
   if (mongoose.connection.readyState !== 1) {
@@ -32,7 +32,7 @@ exports.register = async (req, res) => {
       return res.status(409).json({ message: 'Email is already registered' });
     }
 
-    const safeRole = ['artisan', 'admin', 'buyer'].includes(role) ? role : 'buyer';
+    const safeRole = ['artisan', 'admin', 'customer'].includes(role) ? role : 'customer';
     const passwordHash = await bcrypt.hash(password, 10);
 
     const user = await User.create({

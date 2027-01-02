@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 /**
- * User account for Buyers, Artisans (email or mobile OTP), and Admins.
+ * User account for Customers, Artisans (email or mobile OTP), and Admins.
  */
 const userSchema = new mongoose.Schema(
   {
@@ -23,8 +23,8 @@ const userSchema = new mongoose.Schema(
     passwordHash: { type: String, default: '' },
     role: {
       type: String,
-      enum: ['buyer', 'artisan', 'admin'],
-      default: 'buyer',
+      enum: ['customer', 'artisan', 'admin'],
+      default: 'customer',
     },
     language: { type: String, default: 'en' },
   },
