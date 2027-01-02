@@ -1,12 +1,14 @@
-import { Link, Navigate } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { LumaSpin } from './ui/luma-spin';
 
 /**
  * Protects a route by requiring authentication and optionally specific roles.
+ * Passes the attempted location in router state so login can return the user there.
  */
 function ProtectedRoute({ children, allowedRoles, redirectTo = '/auth/role-selection' }) {
   const { user, loading } = useAuth();
+  const location = useLocation();
 
   if (loading) {
     return (
@@ -18,7 +20,7 @@ function ProtectedRoute({ children, allowedRoles, redirectTo = '/auth/role-selec
   }
 
   if (!user) {
-    return <Navigate to={redirectTo} replace />;
+    return <Navigate to={redirectTo} state={{ from: location }} replace />;
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {

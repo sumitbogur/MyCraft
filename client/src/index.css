@@ -51,6 +51,12 @@
   }
 }
 
+/* Lining, tabular numerals for order IDs and prices */
+.num-lining {
+  font-family: 'Lato', 'Noto Sans Devanagari', 'Noto Sans Kannada', ui-sans-serif, system-ui, sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
 /* Skip offscreen layout & paint work for long sections (e.g. Footer) */
 .cv-auto {
   content-visibility: auto;

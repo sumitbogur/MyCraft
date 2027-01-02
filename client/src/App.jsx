@@ -25,6 +25,9 @@ const Studio = lazy(() => import('./pages/Studio'));
 const Admin = lazy(() => import('./pages/Admin'));
 const Verify = lazy(() => import('./pages/Verify'));
 const Cart = lazy(() => import('./pages/Cart'));
+const Checkout = lazy(() => import('./pages/Checkout'));
+const OrderSuccess = lazy(() => import('./pages/OrderSuccess'));
+const Orders = lazy(() => import('./pages/Orders'));
 const Bulk = lazy(() => import('./pages/Bulk'));
 const RoleSelection = lazy(() => import('./pages/auth/RoleSelection'));
 const ArtisanLogin = lazy(() => import('./pages/auth/ArtisanLogin'));
@@ -81,6 +84,24 @@ function AppShell() {
                   <Route path="/verify/:code" element={<Verify />} />
                   <Route path="/bulk" element={<Bulk />} />
                   <Route path="/cart" element={<Cart />} />
+                  <Route path="/checkout" element={<Checkout />} />
+                  <Route
+                    path="/order-success/:orderId"
+                    element={
+                      <ProtectedRoute redirectTo="/auth/buyer/login">
+                        <OrderSuccess />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/account/orders"
+                    element={
+                      <ProtectedRoute redirectTo="/auth/buyer/login">
+                        <Orders />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route path="/orders" element={<Navigate to="/account/orders" replace />} />
                   <Route path="/login" element={<Navigate to="/auth/admin/login" replace />} />
                   <Route path="/auth/role-selection" element={<RoleSelection />} />
                   <Route path="/auth/artisan/login" element={<ArtisanLogin />} />
