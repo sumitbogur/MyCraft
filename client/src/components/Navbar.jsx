@@ -1,17 +1,16 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Home, ShoppingBag, BookOpen, Info, LayoutDashboard, Sparkles, Shield, ShoppingCart } from 'lucide-react';
+import { Home, ShoppingBag, BookOpen, Info, LayoutDashboard, Sparkles, Shield } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useAuthLang } from '../context/AuthLangContext';
-import { useCart } from '../context/CartContext';
 import LanguageSelector from './auth/LanguageSelector';
+import ShoppingCartDrawer from './ShoppingCartDrawer';
 import { InteractiveHoverButton } from './ui/interactive-hover-button';
 import { TubelightNavBar } from './ui/tubelight-navbar';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const { t } = useAuthLang();
-  const { cartCount } = useCart();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -66,22 +65,9 @@ export default function Navbar() {
             <TubelightNavBar items={navItems} layoutId="tubelight-lamp-desktop" />
           </nav>
 
-          {/* Right: Cart, Language Selector & Auth Action */}
+          {/* Right: Cart Drawer, Language Selector & Auth Action */}
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-            <Link
-              to="/cart"
-              aria-label="My Cart"
-              title="My Cart"
-              className="relative inline-flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full border border-sand bg-white text-ink hover:text-terracotta hover:border-terracotta/50 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta focus-visible:ring-offset-2 shrink-0"
-            >
-              <ShoppingCart className="w-4 h-4 shrink-0" />
-              <span className="hidden xl:inline text-xs font-semibold">Cart</span>
-              {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 xl:static min-w-[17px] h-[17px] px-1 rounded-full bg-terracotta text-white text-[10px] font-bold flex items-center justify-center leading-none">
-                  {cartCount}
-                </span>
-              )}
-            </Link>
+            <ShoppingCartDrawer />
 
             <LanguageSelector />
             {user ? (
