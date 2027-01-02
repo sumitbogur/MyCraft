@@ -104,7 +104,7 @@ exports.addProductReview = async (req, res) => {
   try {
     const rating = Number(req.body.rating);
     const statement = (req.body.statement || '').trim();
-    const author = (req.body.author || '').trim() || 'Craft Buyer';
+    const author = (req.body.author || '').trim() || 'Craft Customer';
 
     if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
       return res.status(400).json({ message: 'Rating must be between 1 and 5 stars' });

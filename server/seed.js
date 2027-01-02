@@ -39,10 +39,10 @@ async function seed() {
 
     const passwordHash = await bcrypt.hash('password123', 10);
 
-    // 1. Create Users (Admin, Buyer, and 4 Artisans)
+    // 1. Create Users (Admin, Customer, and 4 Artisans)
     const users = await User.insertMany([
       { name: 'MyCraft Admin', email: 'admin@mycraft.in', passwordHash, role: 'admin', language: 'en' },
-      { name: 'Ananya Sharma', email: 'buyer@mycraft.in', passwordHash, role: 'buyer', language: 'en' },
+      { name: 'Ananya Sharma', email: 'customer@mycraft.in', passwordHash, role: 'customer', language: 'en' },
       { name: 'Ramesh Kumar Prajapati', email: 'ramesh@mycraft.in', passwordHash, role: 'artisan', language: 'hi' },
       { name: 'Meera Devi', email: 'meera@mycraft.in', passwordHash, role: 'artisan', language: 'hi' },
       { name: 'Siddappa Acharya', email: 'siddappa@mycraft.in', passwordHash, role: 'artisan', language: 'kn' },
