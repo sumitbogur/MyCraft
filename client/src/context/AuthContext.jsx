@@ -82,23 +82,23 @@ export function AuthProvider({ children }) {
     return data;
   };
 
-  const sendBuyerOtp = async (countryCode, mobileNumber) => {
-    const { data } = await api.post('/auth/buyer/send-otp', {
+  const sendCustomerOtp = async (countryCode, mobileNumber) => {
+    const { data } = await api.post('/auth/customer/send-otp', {
       countryCode,
       mobileNumber,
     });
     return data;
   };
 
-  const resendBuyerOtp = async (mobileNumber) => {
-    const { data } = await api.post('/auth/buyer/resend-otp', {
+  const resendCustomerOtp = async (mobileNumber) => {
+    const { data } = await api.post('/auth/customer/resend-otp', {
       mobileNumber,
     });
     return data;
   };
 
-  const verifyBuyerOtp = async (mobileNumber, otp) => {
-    const { data } = await api.post('/auth/buyer/verify-otp', {
+  const verifyCustomerOtp = async (mobileNumber, otp) => {
+    const { data } = await api.post('/auth/customer/verify-otp', {
       mobileNumber,
       otp,
     });
@@ -108,8 +108,8 @@ export function AuthProvider({ children }) {
     return data;
   };
 
-  const demoBuyerLogin = async () => {
-    const { data } = await api.post('/auth/buyer/demo-login');
+  const demoCustomerLogin = async () => {
+    const { data } = await api.post('/auth/customer/demo-login');
     localStorage.setItem('mycraft_token', data.token);
     setUser(data.user);
     setArtisan(null);
@@ -145,10 +145,10 @@ export function AuthProvider({ children }) {
         resendArtisanOtp,
         verifyArtisanOtp,
         demoArtisanLogin,
-        sendBuyerOtp,
-        resendBuyerOtp,
-        verifyBuyerOtp,
-        demoBuyerLogin,
+        sendCustomerOtp,
+        resendCustomerOtp,
+        verifyCustomerOtp,
+        demoCustomerLogin,
         updateSessionProfile,
         logout,
       }}
