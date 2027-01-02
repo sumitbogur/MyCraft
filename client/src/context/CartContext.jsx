@@ -24,12 +24,17 @@ export function CartProvider({ children }) {
       if (existing) {
         return prev.map((i) => (i.id === id ? { ...i, qty: i.qty + qty } : i));
       }
+      const artisanName =
+        (typeof product.artisanId === 'object' && product.artisanId?.displayName) ||
+        product.artisanName ||
+        '';
       return [
         ...prev,
         {
           id,
           title: product.title,
-          craft: product.craft,
+          craft: product.craft || product.category || '',
+          artisanName,
           price: product.price.total,
           image: product.images?.ai || product.images?.raw,
           qty,

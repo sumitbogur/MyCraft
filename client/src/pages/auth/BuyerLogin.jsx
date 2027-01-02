@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useAuthLang } from '../../context/AuthLangContext';
 import AuthTopBar from '../../components/auth/AuthTopBar';
@@ -32,12 +32,16 @@ function BuyerLogin() {
   } = useAuth();
   const { t } = useAuthLang();
   const navigate = useNavigate();
+  const location = useLocation();
+  const returnTo = location.state?.from?.pathname
+    ? `${location.state.from.pathname}${location.state.from.search || ''}`
+    : '/';
 
   useEffect(() => {
     if (user?.role === 'buyer') {
-      navigate('/', { replace: true });
+      navigate(returnTo, { replace: true });
     }
-  }, [user, navigate]);
+  }, [user, navigate, returnTo]);
 
   useEffect(() => {
     if (countdown <= 0) return;
@@ -144,7 +148,7 @@ function BuyerLogin() {
 
     try {
       await verifyBuyerOtp(otpSentTo.mobileNumber, otp);
-      navigate('/', { replace: true });
+      navigate(returnTo, { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Verification failed.');
     } finally {
@@ -185,7 +189,7 @@ function BuyerLogin() {
     setVerifying(true);
     try {
       await demoBuyerLogin();
-      navigate('/', { replace: true });
+      navigate(returnTo, { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Demo customer login failed.');
     } finally {

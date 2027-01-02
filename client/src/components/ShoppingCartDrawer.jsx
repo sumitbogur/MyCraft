@@ -80,7 +80,7 @@ export default function ShoppingCartDrawer() {
 
   const handleCheckout = () => {
     setOpen(false);
-    navigate('/cart');
+    navigate('/checkout');
   };
 
   const handleBrowse = () => {

@@ -8,7 +8,8 @@ import LanguageSelector from '../../components/auth/LanguageSelector';
 import { useCart } from '../../context/CartContext';
 import { SpotlightCard } from '../../components/ui/spotlight-card';
 import { LumaSpin } from '../../components/ui/luma-spin';
-import { OrderTracking, orderToTrackingProps } from '../../components/ui/order-tracking';
+import StatusPill from '../../components/orders/StatusPill';
+import { formatINR, formatOrderId } from '../../utils/orderStatus';
 
 const BUYER_COPY = {
   en: {
@@ -200,6 +201,10 @@ function BuyerDashboard() {
   };
 
   const selectTab = (id) => {
+    if (id === 'orders') {
+      navigate('/account/orders');
+      return;
+    }
     if (id === 'shop') {
       navigate('/shop');
       return;
@@ -404,34 +409,28 @@ function BuyerDashboard() {
                     ) : (
                       <div className="space-y-2.5">
                         {orders.slice(0, 5).map((ord) => (
-                          <button
+                          <Link
                             key={ord._id}
-                            type="button"
-                            onClick={() => {
-                              setSelectedOrderId(ord._id);
-                              setActiveTab('orders');
-                            }}
+                            to={`/account/orders?order=${encodeURIComponent(ord._id)}`}
                             className="w-full text-left p-4 rounded-xl bg-cream border border-sand hover:border-terracotta/50 transition flex flex-wrap items-center justify-between gap-3 text-xs"
                           >
-                            <div>
-                              <p className="font-semibold text-ink">
-                                {c.orderPrefix}{ord._id.slice(-6).toUpperCase()}
+                            <div className="space-y-0.5 min-w-0">
+                              <p className="font-bold text-ink tracking-wide num-lining">
+                                {formatOrderId(ord._id)}
                               </p>
-                              <p className="text-muted">
+                              <p className="text-muted truncate">
                                 {ord.items
                                   .map((i) => `${i.productId?.title || c.craftFallback} × ${i.qty}`)
                                   .join(', ')}
                               </p>
                             </div>
-                            <div className="text-right">
-                              <p className="font-bold text-ink">
-                                ₹{ord.totalAmount?.toLocaleString('en-IN')}
+                            <div className="flex flex-col items-end gap-1 shrink-0">
+                              <p className="font-bold text-ink num-lining">
+                                {formatINR(ord.totalAmount)}
                               </p>
-                              <span className="uppercase text-[10px] font-semibold text-forest">
-                                {ord.status} • {ord.paymentStatus}
-                              </span>
+                              <StatusPill status={ord.status} lang={lang} />
                             </div>
-                          </button>
+                          </Link>
                         ))}
                       </div>
                     )}
@@ -439,76 +438,7 @@ function BuyerDashboard() {
                 </div>
               )}
 
-              {/* MY ORDERS TAB */}
-              {activeTab === 'orders' && (
-                <div className="bg-white border border-sand rounded-2xl p-6 space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="font-serif text-2xl font-bold text-ink">
-                      {c.myOrdersTitle} ({orders.length})
-                    </h2>
-                    <Link
-                      to="/cart"
-                      className="px-4 py-2 rounded-xl bg-terracotta text-white text-xs font-semibold shrink-0"
-                    >
-                      {c.goToCart} ({cartCount})
-                    </Link>
-                  </div>
-
-                  <div className="grid gap-6 xl:grid-cols-5 items-start">
-                    <div className="xl:col-span-3 space-y-3">
-                      {orders.length === 0 ? (
-                        <p className="text-sm text-muted">{c.noOrdersSimple}</p>
-                      ) : (
-                        orders.map((ord) => {
-                          const isSelected = (selectedOrderId || orders[0]?._id) === ord._id;
-                          return (
-                            <SpotlightCard
-                              key={ord._id}
-                              color="rgba(192, 86, 33, 0.14)"
-                              size={280}
-                              className={`bg-cream p-4 shadow-sm hover:shadow-md transition cursor-pointer ${
-                                isSelected ? 'border-terracotta ring-1 ring-terracotta/30' : 'border-sand'
-                              }`}
-                              onClick={() => setSelectedOrderId(ord._id)}
-                            >
-                              <div className="flex flex-wrap justify-between gap-4 text-sm">
-                                <div>
-                                  <p className="font-semibold text-ink">
-                                    {c.orderPrefix}{ord._id.slice(-6).toUpperCase()}
-                                  </p>
-                                  <p className="text-xs text-muted">
-                                    {ord.items
-                                      .map((i) => `${i.productId?.title || c.craftFallback} × ${i.qty}`)
-                                      .join(', ')}{' '}
-                                    • {new Date(ord.createdAt).toLocaleDateString('en-IN')}
-                                  </p>
-                                </div>
-                                <div className="text-right">
-                                  <p className="font-bold text-ink">
-                                    ₹{ord.totalAmount?.toLocaleString('en-IN')}
-                                  </p>
-                                  <span className="text-xs font-semibold uppercase text-forest">
-                                    {ord.status}
-                                  </span>
-                                </div>
-                              </div>
-                            </SpotlightCard>
-                          );
-                        })
-                      )}
-                    </div>
-
-                    <div className="xl:col-span-2 flex justify-center xl:justify-end">
-                      <OrderTracking
-                        {...orderToTrackingProps(
-                          orders.find((o) => o._id === selectedOrderId) || orders[0],
-                          lang
-                        )}
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
+              {/* MY ORDERS TAB (redirects via sidebar to /account/orders) */}
 
               {/* MY PROFILE TAB (Profile & Help) */}
               {activeTab === 'profile' && (
