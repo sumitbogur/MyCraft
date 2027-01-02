@@ -9,6 +9,7 @@ import OrderCard from '../components/orders/OrderCard';
 import TrackingTimeline from '../components/orders/TrackingTimeline';
 import EmptyState from '../components/orders/EmptyState';
 import { LumaSpin } from '../components/ui/luma-spin';
+import CustomerSidebar from '../components/CustomerSidebar';
 
 /**
  * Master-detail Orders & Tracking page (/account/orders).
@@ -81,6 +82,13 @@ function Orders() {
     setMobileDetailOpen(false);
   };
 
+  const handleCancelOrder = async (orderId, reason) => {
+    const { data } = await api.patch(`/orders/${orderId}/cancel`, { reason });
+    setOrders((prev) =>
+      prev.map((o) => (String(o._id) === String(orderId) ? data : o))
+    );
+  };
+
   return (
     <div className="relative min-h-[100dvh] overflow-x-clip">
       <img
@@ -91,7 +99,9 @@ function Orders() {
         className="pointer-events-none select-none fixed inset-0 w-full h-full object-cover opacity-[0.10] z-0"
       />
 
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-6 lg:py-8 flex flex-col md:flex-row gap-6">
+        <CustomerSidebar activeId="orders" />
+        <main className="flex-1 min-w-0 space-y-6">
         <header className="space-y-1">
           <h1 className="font-serif text-3xl sm:text-4xl font-bold text-ink leading-tight">
             {t.ordersPageTitle}
@@ -169,7 +179,12 @@ function Orders() {
             {/* Right: Desktop Sticky Tracking Panel */}
             <div className="hidden lg:block lg:col-span-3 lg:sticky lg:top-24 min-w-0">
               {selectedOrder ? (
-                <TrackingTimeline order={selectedOrder} lang={lang} t={t} />
+                <TrackingTimeline
+              order={selectedOrder}
+              lang={lang}
+              t={t}
+              onCancelOrder={handleCancelOrder}
+            />
               ) : (
                 <div className="rounded-3xl border border-sand bg-white p-10 text-center text-sm text-muted">
                   {t.ordersSelectPrompt}
@@ -178,6 +193,7 @@ function Orders() {
             </div>
           </div>
         )}
+        </main>
       </div>
 
       {/* Mobile Full-Screen Order Detail Sheet */}
@@ -200,7 +216,12 @@ function Orders() {
               {t.ordersBackToList}
             </button>
 
-            <TrackingTimeline order={selectedOrder} lang={lang} t={t} />
+            <TrackingTimeline
+              order={selectedOrder}
+              lang={lang}
+              t={t}
+              onCancelOrder={handleCancelOrder}
+            />
           </motion.div>
         )}
       </AnimatePresence>

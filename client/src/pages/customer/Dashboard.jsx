@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import api from '../../api/api';
 import { useAuth } from '../../context/AuthContext';
@@ -10,8 +10,9 @@ import { SpotlightCard } from '../../components/ui/spotlight-card';
 import { LumaSpin } from '../../components/ui/luma-spin';
 import StatusPill from '../../components/orders/StatusPill';
 import { formatINR, formatOrderId } from '../../utils/orderStatus';
+import CustomerSidebar from '../../components/CustomerSidebar';
 
-const BUYER_COPY = {
+const CUSTOMER_COPY = {
   en: {
     mobileTitle: 'Customer Dashboard',
     menu: 'Menu ☰',
@@ -155,26 +156,22 @@ const BUYER_COPY = {
   },
 };
 
-const SIDEBAR_ITEMS = [
-  { id: 'overview' },
-  { id: 'orders' },
-  { id: 'shop' },
-  { id: 'verify' },
-  { id: 'bulk' },
-  { id: 'profile' },
-];
-
-function BuyerDashboard() {
-  const { user, logout } = useAuth();
+function CustomerDashboard() {
+  const { user } = useAuth();
   const { lang, setLang } = useAuthLang();
-  const c = BUYER_COPY[lang] || BUYER_COPY.en;
+  const c = CUSTOMER_COPY[lang] || CUSTOMER_COPY.en;
   const { cartCount } = useCart();
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const [activeTab, setActiveTab] = useState('overview');
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState(location.state?.tab || 'overview');
+
+  useEffect(() => {
+    if (location.state?.tab) {
+      setActiveTab(location.state.tab);
+    }
+  }, [location.state?.tab]);
   const [orders, setOrders] = useState([]);
-  const [selectedOrderId, setSelectedOrderId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [voiceGuidance, setVoiceGuidance] = useState(false);
@@ -195,11 +192,6 @@ function BuyerDashboard() {
     loadOrders();
   }, []);
 
-  const handleLogout = async () => {
-    await logout();
-    navigate('/auth/buyer/login', { replace: true });
-  };
-
   const selectTab = (id) => {
     if (id === 'orders') {
       navigate('/account/orders');
@@ -218,92 +210,22 @@ function BuyerDashboard() {
       return;
     }
     setActiveTab(id);
-    setSidebarOpen(false);
   };
 
-  const buyerName = user?.name || 'Buyer';
+  const customerName = user?.name || 'Customer';
   const totalSpent = orders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
   const activeOrders = orders.filter((o) => o.status !== 'delivered').length;
 
   return (
-    <div className="relative min-h-[calc(100vh-4rem)] bg-cream overflow-hidden">
+    <div className="relative min-h-[calc(100vh-4rem)] bg-cream overflow-x-clip">
       <img
         src="/images/bg-dashboard-mandala.jpg"
         alt=""
         aria-hidden="true"
         className="pointer-events-none select-none fixed inset-0 w-full h-full object-cover opacity-[0.38] mix-blend-multiply z-0"
       />
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-6 lg:py-8 flex flex-col lg:flex-row gap-6">
-        {/* Mobile sidebar toggle */}
-        <div className="lg:hidden flex items-center justify-between bg-white border border-sand rounded-2xl p-3">
-          <span className="font-serif font-bold text-ink text-sm">
-            {c.mobileTitle}
-          </span>
-          <button
-            type="button"
-            onClick={() => setSidebarOpen((o) => !o)}
-            className="px-3 py-1.5 rounded-xl border border-sand bg-cream text-xs font-semibold"
-          >
-            {sidebarOpen ? c.closeMenu : c.menu}
-          </button>
-        </div>
-
-        {/* Sidebar Navigation */}
-        <aside
-          className={`${
-            sidebarOpen ? 'block' : 'hidden'
-          } lg:block w-full lg:w-64 shrink-0 bg-white border border-sand rounded-2xl p-4 h-fit space-y-1.5`}
-        >
-          <div className="px-2 py-2 mb-2 border-b border-sand flex items-center gap-3">
-            <div className="w-11 h-11 rounded-full bg-terracotta/15 text-terracotta font-serif font-bold text-lg flex items-center justify-center border border-sand shrink-0">
-              {buyerName.charAt(0).toUpperCase()}
-            </div>
-            <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-terracotta">
-                {c.workspace}
-              </p>
-              <p className="font-serif font-bold text-sm text-ink truncate">
-                {buyerName}
-              </p>
-              <p className="text-[11px] text-muted truncate">
-                {user?.mobileNumber || user?.email}
-              </p>
-            </div>
-          </div>
-
-          {SIDEBAR_ITEMS.map((item) => {
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => selectTab(item.id)}
-                className={`relative w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                  isActive ? 'text-white' : 'text-ink hover:bg-cream'
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="buyer-dash-tab"
-                    className="absolute inset-0 rounded-xl bg-terracotta"
-                    transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                  />
-                )}
-                <span className="relative z-10">{c.tabs[item.id]}</span>
-              </button>
-            );
-          })}
-
-          <div className="pt-2 mt-2 border-t border-sand">
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-red-700 hover:bg-red-50 transition"
-            >
-              {c.logout}
-            </button>
-          </div>
-        </aside>
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-6 lg:py-8 flex flex-col md:flex-row gap-6">
+        <CustomerSidebar activeId={activeTab} onSelectTab={selectTab} />
 
         {/* Main Content */}
         <main className="flex-1 min-w-0 space-y-6">
@@ -452,7 +374,7 @@ function BuyerDashboard() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <LanguageSelector id="buyer-profile" />
+                      <LanguageSelector id="customer-profile" />
                       <button
                         type="button"
                         onClick={() => setVoiceGuidance((v) => !v)}
@@ -468,7 +390,7 @@ function BuyerDashboard() {
                     </div>
                   </div>
 
-                  {/* Buyer Identity Card */}
+                  {/* Customer Identity Card */}
                   <SpotlightCard
                     color="rgba(192, 86, 33, 0.14)"
                     size={320}
@@ -477,11 +399,11 @@ function BuyerDashboard() {
                     <div className="flex items-center justify-between gap-4">
                       <div className="flex items-center gap-4 min-w-0">
                         <div className="w-14 h-14 rounded-full bg-terracotta/15 text-terracotta font-serif font-bold text-xl flex items-center justify-center border border-sand shrink-0">
-                          {buyerName.charAt(0).toUpperCase()}
+                          {customerName.charAt(0).toUpperCase()}
                         </div>
                         <div className="min-w-0">
                           <h3 className="font-serif text-lg font-bold text-ink truncate">
-                            {buyerName}
+                            {customerName}
                           </h3>
                           <p className="text-xs text-muted">{c.verifiedCustomer}</p>
                           <p className="text-xs text-muted mt-0.5 truncate">
@@ -618,4 +540,4 @@ function BuyerDashboard() {
   );
 }
 
-export default BuyerDashboard;
+export default CustomerDashboard;
