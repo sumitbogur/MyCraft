@@ -398,12 +398,12 @@ mycraft/
 
 | Document | Purpose |
 | --- | --- |
-| [CODEBASE_REPORT.md](./CODEBASE_REPORT.md) | Technical audit: schemas, endpoints, routes and metrics |
-| [PROJECT_OVERVIEW_REPORT.md](./PROJECT_OVERVIEW_REPORT.md) | Project overview and presentation Q&A |
-| [PROGRESS_REPORT.md](./PROGRESS_REPORT.md) | Milestone log |
-| [AI_WORKFLOW.md](./AI_WORKFLOW.md) | AI Studio pipeline and prompt guide |
-| [AI_TASK_HANDLING.md](./AI_TASK_HANDLING.md) | AI engines, guardrails and fallback rules |
-| [CONTENT_WORKFLOW.md](./CONTENT_WORKFLOW.md) | Trilingual content generation workflow |
+| [CODEBASE_REPORT.md](./docs/CODEBASE_REPORT.md) | Technical audit: schemas, endpoints, routes and metrics |
+| [PROJECT_OVERVIEW_REPORT.md](./docs/PROJECT_OVERVIEW_REPORT.md) | Project overview and presentation Q&A |
+| [PROGRESS_REPORT.md](./docs/PROGRESS_REPORT.md) | Milestone log |
+| [AI_WORKFLOW.md](./docs/AI_WORKFLOW.md) | AI Studio pipeline and prompt guide |
+| [AI_TASK_HANDLING.md](./docs/AI_TASK_HANDLING.md) | AI engines, guardrails and fallback rules |
+| [CONTENT_WORKFLOW.md](./docs/CONTENT_WORKFLOW.md) | Trilingual content generation workflow |
 
 <br/>
 
