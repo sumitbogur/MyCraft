@@ -1,12 +1,28 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
+import {
+  LayoutDashboard,
+  Package,
+  PlusCircle,
+  ShoppingBag,
+  Boxes,
+  ShieldCheck,
+  UserCircle,
+  LogOut,
+} from 'lucide-react';
 import api from '../../api/api';
 import { useAuth } from '../../context/AuthContext';
 import { useAuthLang } from '../../context/AuthLangContext';
 import LanguageSelector from '../../components/auth/LanguageSelector';
 import { SpotlightCard } from '../../components/ui/spotlight-card';
 import { LumaSpin } from '../../components/ui/luma-spin';
+import {
+  Sidebar,
+  SidebarBody,
+  SidebarItem,
+  useSidebar,
+} from '../../components/ui/sidebar';
 import {
   isVoiceGuidanceEnabled,
   setVoiceGuidanceEnabled,
@@ -44,7 +60,7 @@ const DASHBOARD_COPY = {
     mockPreview: 'Mock Preview',
     noOrdersYet: 'No orders placed for your crafts yet.',
     orderPrefix: 'Order #',
-    buyerLabel: 'Buyer:',
+    customerLabel: 'Customer:',
     customerFallback: 'Customer',
     craftPrefix: 'Craft',
     myProductsTitle: 'My Products',
@@ -131,7 +147,7 @@ const DASHBOARD_COPY = {
     mockPreview: 'ಮಾದರಿ ನೋಟ',
     noOrdersYet: 'ನಿಮ್ಮ ಕಲೆಗಳಿಗೆ ಇನ್ನೂ ಯಾವುದೇ ಆರ್ಡರ್‌ಗಳು ಬಂದಿಲ್ಲ.',
     orderPrefix: 'ಆರ್ಡರ್ #',
-    buyerLabel: 'ಖರೀದಿದಾರರು:',
+    customerLabel: 'ಖರೀದಿದಾರರು:',
     customerFallback: 'ಗ್ರಾಹಕ',
     craftPrefix: 'ಕಲೆ',
     myProductsTitle: 'ನನ್ನ ಕಲೆಗಳು',
@@ -218,7 +234,7 @@ const DASHBOARD_COPY = {
     mockPreview: 'नमूना दृश्य',
     noOrdersYet: 'आपके शिल्पों के लिए अभी तक कोई ऑर्डर नहीं आया है।',
     orderPrefix: 'ऑर्डर #',
-    buyerLabel: 'खरीदार:',
+    customerLabel: 'खरीदार:',
     customerFallback: 'ग्राहक',
     craftPrefix: 'शिल्प',
     myProductsTitle: 'मेरे शिल्प',
@@ -279,14 +295,79 @@ const DASHBOARD_COPY = {
 };
 
 const SIDEBAR_ITEMS = [
-  { id: 'overview' },
-  { id: 'products' },
-  { id: 'add-product' },
-  { id: 'orders' },
-  { id: 'bulk' },
-  { id: 'passports' },
-  { id: 'profile' },
+  { id: 'overview', Icon: LayoutDashboard },
+  { id: 'products', Icon: Package },
+  { id: 'add-product', Icon: PlusCircle },
+  { id: 'orders', Icon: ShoppingBag },
+  { id: 'bulk', Icon: Boxes },
+  { id: 'passports', Icon: ShieldCheck },
+  { id: 'profile', Icon: UserCircle },
 ];
+
+function ArtisanSidebarInner({
+  c,
+  artisan,
+  artisanDisplayName,
+  user,
+  activeTab,
+  onSelectTab,
+  onLogout,
+}) {
+  const { open } = useSidebar();
+
+  return (
+    <SidebarBody title={c.mobileTitle} className="justify-between gap-6">
+      <div className="space-y-4">
+        {/* Identity Header */}
+        <div
+          className={`flex items-center gap-3 pb-3 border-b border-sand ${
+            open ? 'px-1.5' : 'md:justify-center'
+          }`}
+        >
+          <img
+            src={artisan?.avatar || '/images/artisan-1.svg'}
+            alt={artisanDisplayName}
+            className="h-10 w-10 rounded-full object-cover border border-sand shrink-0 bg-cream"
+          />
+          <div className={`min-w-0 ${open ? 'block' : 'md:hidden'}`}>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-terracotta truncate">
+              {c.workspace}
+            </p>
+            <p className="font-serif text-sm font-bold text-ink truncate">
+              {artisanDisplayName}
+            </p>
+            <p className="text-[11px] text-muted truncate">
+              {user?.mobileNumber || user?.email}
+            </p>
+          </div>
+        </div>
+
+        {/* Navigation Items */}
+        <div className="flex flex-col gap-1.5">
+          {SIDEBAR_ITEMS.map(({ id, Icon }) => (
+            <SidebarItem
+              key={id}
+              label={c.tabs[id]}
+              icon={<Icon className="h-5 w-5" />}
+              active={activeTab === id}
+              onClick={() => onSelectTab(id)}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Footer Logout */}
+      <div className="border-t border-sand pt-3">
+        <SidebarItem
+          label={c.logout}
+          icon={<LogOut className="h-5 w-5" />}
+          onClick={onLogout}
+          danger
+        />
+      </div>
+    </SidebarBody>
+  );
+}
 
 function Dashboard() {
   const { user, artisan: ctxArtisan, logout, updateSessionProfile } = useAuth();
@@ -296,7 +377,6 @@ function Dashboard() {
   const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState('overview');
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -444,90 +524,28 @@ function Dashboard() {
 
   const selectTab = (id) => {
     setActiveTab(id);
-    setSidebarOpen(false);
   };
 
   return (
-    <div className="relative min-h-[calc(100vh-4rem)] bg-cream overflow-hidden">
+    <div className="relative min-h-[calc(100vh-4rem)] bg-cream overflow-x-clip">
       <img
         src="/images/bg-dashboard-mandala.jpg"
         alt=""
         aria-hidden="true"
         className="pointer-events-none select-none fixed inset-0 w-full h-full object-cover opacity-[0.38] mix-blend-multiply z-0"
       />
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-6 lg:py-8 flex flex-col lg:flex-row gap-6">
-        {/* Mobile sidebar toggle */}
-        <div className="lg:hidden flex items-center justify-between bg-white border border-sand rounded-2xl p-3">
-          <span className="font-serif font-bold text-ink text-sm">
-            {c.mobileTitle}
-          </span>
-          <button
-            type="button"
-            onClick={() => setSidebarOpen((o) => !o)}
-            className="px-3 py-1.5 rounded-xl border border-sand bg-cream text-xs font-semibold"
-          >
-            {sidebarOpen ? c.closeMenu : c.menu}
-          </button>
-        </div>
-
-        {/* Sidebar Navigation */}
-        <aside
-          className={`${
-            sidebarOpen ? 'block' : 'hidden'
-          } lg:block w-full lg:w-64 shrink-0 bg-white border border-sand rounded-2xl p-4 h-fit space-y-1.5`}
-        >
-          <div className="px-2 py-2 mb-2 border-b border-sand flex items-center gap-3">
-            <img
-              src={artisan?.avatar || '/images/artisan-1.svg'}
-              alt={artisanDisplayName}
-              className="w-11 h-11 rounded-full object-cover border border-sand shrink-0 bg-cream"
-            />
-            <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-terracotta">
-                {c.workspace}
-              </p>
-              <p className="font-serif font-bold text-sm text-ink truncate">
-                {artisanDisplayName}
-              </p>
-              <p className="text-[11px] text-muted truncate">
-                {user?.mobileNumber || user?.email}
-              </p>
-            </div>
-          </div>
-
-          {SIDEBAR_ITEMS.map((item) => {
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => selectTab(item.id)}
-                className={`relative w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                  isActive ? 'text-white' : 'text-ink hover:bg-cream'
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="artisan-dash-tab"
-                    className="absolute inset-0 rounded-xl bg-terracotta"
-                    transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                  />
-                )}
-                <span className="relative z-10">{c.tabs[item.id]}</span>
-              </button>
-            );
-          })}
-
-          <div className="pt-2 mt-2 border-t border-sand">
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium text-red-700 hover:bg-red-50 transition"
-            >
-              {c.logout}
-            </button>
-          </div>
-        </aside>
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-6 lg:py-8 flex flex-col md:flex-row gap-6">
+        <Sidebar>
+          <ArtisanSidebarInner
+            c={c}
+            artisan={artisan}
+            artisanDisplayName={artisanDisplayName}
+            user={user}
+            activeTab={activeTab}
+            onSelectTab={selectTab}
+            onLogout={handleLogout}
+          />
+        </Sidebar>
 
         {/* Main Content */}
         <main className="flex-1 min-w-0 space-y-6">
@@ -643,7 +661,7 @@ function Dashboard() {
                                   {c.orderPrefix}{ord._id.slice(-6).toUpperCase()}
                                 </p>
                                 <p className="text-muted">
-                                  {c.buyerLabel} {ord.buyerId?.name || c.customerFallback}
+                                  {c.customerLabel} {ord.customerId?.name || c.customerFallback}
                                 </p>
                               </div>
                               <div className="text-right">
@@ -836,7 +854,7 @@ function Dashboard() {
                               {c.orderPrefix}{ord._id.slice(-6).toUpperCase()}
                             </p>
                             <p className="text-xs text-muted">
-                              {c.buyerLabel} {ord.buyerId?.name || c.customerFallback} •{' '}
+                              {c.customerLabel} {ord.customerId?.name || c.customerFallback} •{' '}
                               {new Date(ord.createdAt).toLocaleDateString('en-IN')}
                             </p>
                           </div>
@@ -1226,7 +1244,7 @@ function Dashboard() {
                     )}
                   </div>
 
-                  {/* Switch to Buyer Marketplace */}
+                  {/* Switch to Customer Marketplace */}
                   <SpotlightCard
                     color="rgba(192, 86, 33, 0.12)"
                     size={260}
