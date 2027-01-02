@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useAuthLang } from '../context/AuthLangContext';
 import InteractiveHoverButton from '../components/ui/interactive-hover-button';
 import { InteractiveCheckout } from '../components/ui/interactive-checkout';
+import { OrderTracking, orderToTrackingProps } from '../components/ui/order-tracking';
 
 function Cart() {
   const { items, addToCart, updateQty, removeFromCart, clearCart, syncPrices, cartTotal } = useCart();
@@ -22,6 +23,7 @@ function Cart() {
   });
   const [recommended, setRecommended] = useState(mockProducts.slice(0, 3));
   const [orders, setOrders] = useState([]);
+  const [selectedOrderId, setSelectedOrderId] = useState(null);
   const [placedOrder, setPlacedOrder] = useState(null);
   const [priceNotice, setPriceNotice] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -133,14 +135,19 @@ function Cart() {
         </div>
 
         {placedOrder && (
-          <div className="p-5 rounded-2xl bg-forest/10 border border-forest/30 space-y-1">
-            <p className="font-semibold text-forest">
-              ✓ Order Confirmed! (Mock Payment: Paid)
-            </p>
-            <p className="text-xs text-ink">
-              Order ID: <strong>{placedOrder._id}</strong> • Total:{' '}
-              <strong>₹{placedOrder.totalAmount.toLocaleString('en-IN')}</strong>
-            </p>
+          <div className="grid gap-6 lg:grid-cols-5 items-start">
+            <div className="lg:col-span-3 p-5 rounded-2xl bg-forest/10 border border-forest/30 space-y-1">
+              <p className="font-semibold text-forest">
+                ✓ Order Confirmed! (Mock Payment: Paid)
+              </p>
+              <p className="text-xs text-ink">
+                Order ID: <strong>{placedOrder._id}</strong> • Total:{' '}
+                <strong>₹{placedOrder.totalAmount.toLocaleString('en-IN')}</strong>
+              </p>
+            </div>
+            <div className="lg:col-span-2 flex justify-center lg:justify-end">
+              <OrderTracking {...orderToTrackingProps(placedOrder, lang)} />
+            </div>
           </div>
         )}
 
@@ -239,7 +246,7 @@ function Cart() {
           }
         />
 
-        {/* Order History */}
+        {/* Order History + Live Order Tracking */}
         {user && (
           <div className="space-y-4">
             <h2 className="font-serif text-2xl font-bold text-ink">
@@ -248,33 +255,51 @@ function Cart() {
             {orders.length === 0 ? (
               <p className="text-sm text-muted">You have not placed any orders yet.</p>
             ) : (
-              <div className="space-y-3">
-                {orders.map((order) => (
-                  <div
-                    key={order._id}
-                    className="bg-white border border-sand rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4"
-                  >
-                    <div className="space-y-1">
-                      <p className="text-xs text-muted">
-                        Order #{order._id.slice(-6).toUpperCase()} •{' '}
-                        {new Date(order.createdAt).toLocaleDateString('en-IN')}
-                      </p>
-                      <p className="text-sm font-semibold text-ink">
-                        {order.items
-                          .map((i) => `${i.productId?.title || 'Craft'} × ${i.qty}`)
-                          .join(', ')}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-base font-bold text-ink">
-                        ₹{order.totalAmount.toLocaleString('en-IN')}
-                      </p>
-                      <span className="text-xs font-semibold uppercase px-2.5 py-0.5 rounded-full bg-forest/10 text-forest">
-                        {order.status} • {order.paymentStatus}
-                      </span>
-                    </div>
-                  </div>
-                ))}
+              <div className="grid gap-6 lg:grid-cols-5 items-start">
+                <div className="lg:col-span-3 space-y-3">
+                  {orders.map((order) => {
+                    const isSelected = (selectedOrderId || orders[0]?._id) === order._id;
+                    return (
+                      <button
+                        key={order._id}
+                        type="button"
+                        onClick={() => setSelectedOrderId(order._id)}
+                        className={`w-full text-left bg-white border rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 transition ${
+                          isSelected ? 'border-terracotta ring-1 ring-terracotta/30' : 'border-sand hover:border-terracotta/40'
+                        }`}
+                      >
+                        <div className="space-y-1">
+                          <p className="text-xs text-muted">
+                            Order #{order._id.slice(-6).toUpperCase()} •{' '}
+                            {new Date(order.createdAt).toLocaleDateString('en-IN')}
+                          </p>
+                          <p className="text-sm font-semibold text-ink">
+                            {order.items
+                              .map((i) => `${i.productId?.title || 'Craft'} × ${i.qty}`)
+                              .join(', ')}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-base font-bold text-ink">
+                            ₹{order.totalAmount.toLocaleString('en-IN')}
+                          </p>
+                          <span className="text-xs font-semibold uppercase px-2.5 py-0.5 rounded-full bg-forest/10 text-forest">
+                            {order.status} • {order.paymentStatus}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="lg:col-span-2 flex justify-center lg:justify-end">
+                  <OrderTracking
+                    {...orderToTrackingProps(
+                      orders.find((o) => o._id === selectedOrderId) || orders[0],
+                      lang
+                    )}
+                  />
+                </div>
               </div>
             )}
           </div>

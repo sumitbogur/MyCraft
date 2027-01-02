@@ -8,6 +8,7 @@ import LanguageSelector from '../../components/auth/LanguageSelector';
 import { useCart } from '../../context/CartContext';
 import { SpotlightCard } from '../../components/ui/spotlight-card';
 import { LumaSpin } from '../../components/ui/luma-spin';
+import { OrderTracking, orderToTrackingProps } from '../../components/ui/order-tracking';
 
 const BUYER_COPY = {
   en: {
@@ -172,6 +173,7 @@ function BuyerDashboard() {
   const [activeTab, setActiveTab] = useState('overview');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [orders, setOrders] = useState([]);
+  const [selectedOrderId, setSelectedOrderId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [voiceGuidance, setVoiceGuidance] = useState(false);
@@ -402,9 +404,14 @@ function BuyerDashboard() {
                     ) : (
                       <div className="space-y-2.5">
                         {orders.slice(0, 5).map((ord) => (
-                          <div
+                          <button
                             key={ord._id}
-                            className="p-4 rounded-xl bg-cream border border-sand flex flex-wrap items-center justify-between gap-3 text-xs"
+                            type="button"
+                            onClick={() => {
+                              setSelectedOrderId(ord._id);
+                              setActiveTab('orders');
+                            }}
+                            className="w-full text-left p-4 rounded-xl bg-cream border border-sand hover:border-terracotta/50 transition flex flex-wrap items-center justify-between gap-3 text-xs"
                           >
                             <div>
                               <p className="font-semibold text-ink">
@@ -424,7 +431,7 @@ function BuyerDashboard() {
                                 {ord.status} • {ord.paymentStatus}
                               </span>
                             </div>
-                          </div>
+                          </button>
                         ))}
                       </div>
                     )}
@@ -447,42 +454,59 @@ function BuyerDashboard() {
                     </Link>
                   </div>
 
-                  {orders.length === 0 ? (
-                    <p className="text-sm text-muted">{c.noOrdersSimple}</p>
-                  ) : (
-                    <div className="space-y-3">
-                      {orders.map((ord) => (
-                        <SpotlightCard
-                          key={ord._id}
-                          color="rgba(192, 86, 33, 0.14)"
-                          size={280}
-                          className="bg-cream border-sand p-4 shadow-sm hover:shadow-md transition"
-                        >
-                          <div className="flex flex-wrap justify-between gap-4 text-sm">
-                            <div>
-                              <p className="font-semibold text-ink">
-                                {c.orderPrefix}{ord._id.slice(-6).toUpperCase()}
-                              </p>
-                              <p className="text-xs text-muted">
-                                {ord.items
-                                  .map((i) => `${i.productId?.title || c.craftFallback} × ${i.qty}`)
-                                  .join(', ')}{' '}
-                                • {new Date(ord.createdAt).toLocaleDateString('en-IN')}
-                              </p>
-                            </div>
-                            <div className="text-right">
-                              <p className="font-bold text-ink">
-                                ₹{ord.totalAmount?.toLocaleString('en-IN')}
-                              </p>
-                              <span className="text-xs font-semibold uppercase text-forest">
-                                {ord.status}
-                              </span>
-                            </div>
-                          </div>
-                        </SpotlightCard>
-                      ))}
+                  <div className="grid gap-6 xl:grid-cols-5 items-start">
+                    <div className="xl:col-span-3 space-y-3">
+                      {orders.length === 0 ? (
+                        <p className="text-sm text-muted">{c.noOrdersSimple}</p>
+                      ) : (
+                        orders.map((ord) => {
+                          const isSelected = (selectedOrderId || orders[0]?._id) === ord._id;
+                          return (
+                            <SpotlightCard
+                              key={ord._id}
+                              color="rgba(192, 86, 33, 0.14)"
+                              size={280}
+                              className={`bg-cream p-4 shadow-sm hover:shadow-md transition cursor-pointer ${
+                                isSelected ? 'border-terracotta ring-1 ring-terracotta/30' : 'border-sand'
+                              }`}
+                              onClick={() => setSelectedOrderId(ord._id)}
+                            >
+                              <div className="flex flex-wrap justify-between gap-4 text-sm">
+                                <div>
+                                  <p className="font-semibold text-ink">
+                                    {c.orderPrefix}{ord._id.slice(-6).toUpperCase()}
+                                  </p>
+                                  <p className="text-xs text-muted">
+                                    {ord.items
+                                      .map((i) => `${i.productId?.title || c.craftFallback} × ${i.qty}`)
+                                      .join(', ')}{' '}
+                                    • {new Date(ord.createdAt).toLocaleDateString('en-IN')}
+                                  </p>
+                                </div>
+                                <div className="text-right">
+                                  <p className="font-bold text-ink">
+                                    ₹{ord.totalAmount?.toLocaleString('en-IN')}
+                                  </p>
+                                  <span className="text-xs font-semibold uppercase text-forest">
+                                    {ord.status}
+                                  </span>
+                                </div>
+                              </div>
+                            </SpotlightCard>
+                          );
+                        })
+                      )}
                     </div>
-                  )}
+
+                    <div className="xl:col-span-2 flex justify-center xl:justify-end">
+                      <OrderTracking
+                        {...orderToTrackingProps(
+                          orders.find((o) => o._id === selectedOrderId) || orders[0],
+                          lang
+                        )}
+                      />
+                    </div>
+                  </div>
                 </div>
               )}
 
