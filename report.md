@@ -9,10 +9,10 @@
 
 ### Frontend & UI
 - **Navigation & Trilingual UI:** Centered **Tubelight NavBar** (`Home`, `Shop`, `Craft Stories`, `About`) with mobile bottom-dock navigation, plus a Tubelight **Language Selector** (`EN`, `ಕನ್ನಡ`, `हिन्दी`) across pages.
-- **Role-Based Auth & OTP Flow:** Dedicated Role Selection (`/auth/role-selection`), Artisan & Buyer mobile OTP login/registration, and profile completion for first-time artisans.
+- **Role-Based Auth & OTP Flow:** Dedicated Role Selection (`/auth/role-selection`), Artisan & Customer mobile OTP login/registration, and profile completion for first-time artisans.
 - **Home, Shop & Craft Stories:** Product catalog with **SpotlightCard** pointer-tracking glow, **AnimatedMarqueeHero** Hall of Fame, Craft Stories, and real `.jpg` product imagery.
 - **About Us:** Scroll-linked SVG thread experience (*The Thread of MyCraft*) with Craft Map of India, Fair Share Counter, and trilingual copy.
-- **Dashboards:** Artisan Dashboard (`Overview`, `My Products`, `Add New Product`, `Orders`, `Bulk Inquiries`, `My Craft Passport`, `My Profile`) and Buyer Dashboard with **SpotlightCard** effects and mandala backgrounds.
+- **Dashboards:** Artisan Dashboard (`Overview`, `My Products`, `Add New Product`, `Orders`, `Bulk Inquiries`, `My Craft Passport`, `My Profile`) and Customer Dashboard with **SpotlightCard** effects and mandala backgrounds.
 - **AI Studio (`/studio`):** 4-step trilingual wizard (upload photo + craft details → **Generate with AI** → side-by-side raw vs `sharp`-enhanced `-ai.jpg` preview, editable `en`/`kn`/`hi` title, story & care instructions, `AI suggested` / `Template draft` / `Artisan edited` badges, live price breakdown → **Save Draft** & **Submit for Approval**).
 - **Production Build:** `npm run build` in `client/` passes cleanly with zero errors.
 

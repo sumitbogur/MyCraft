@@ -11,7 +11,7 @@
 ### The Problem
 Indian rural artisans create extraordinary handmade crafts, yet they struggle with:
 1. **Language & Digital Literacy Barriers:** Writing product listings in English/Hindi/Kannada and photographing crafts in studio lighting.
-2. **Unfair Middlemen Margins:** Buyers rarely know how much of their money actually reaches the maker.
+2. **Unfair Middlemen Margins:** Customers rarely know how much of their money actually reaches the maker.
 3. **Fake / Mass-Produced Imitations:** Difficult to verify whether a product is genuinely handmade by a real artisan.
 
 ### Our Solution (MyCraft)
@@ -45,7 +45,7 @@ Every role has its own dedicated login and registration route with zero intersec
 | Role | Login Route | Register Route | Dashboard / Workspace |
 |---|---|---|---|
 | **Artisan** | `/auth/artisan/login` (Mobile OTP) | `/auth/artisan/register` + `/artisan/complete-profile` | `/artisan/dashboard`, `/studio` (AI Studio) |
-| **Customer** | `/auth/buyer/login` (Mobile OTP) | `/auth/buyer/register` | `/buyer/dashboard`, `/shop`, `/cart` |
+| **Customer** | `/auth/customer/login` (Mobile OTP) | `/auth/customer/register` | `/customer/dashboard`, `/shop`, `/cart` |
 | **Admin** | `/auth/admin/login` (Email + Password) | `/auth/admin/register` | `/admin` |
 
 - **Pending Artisan Rule:** Newly registered artisans start with `approved: false`. They can access their dashboard and save drafts in AI Studio, but **cannot submit/publish** products until approved by Admin.
@@ -106,7 +106,7 @@ Implemented in `StudioUploadWizard.jsx`, `Studio.jsx`, `studioController.js`, an
 **Q3: How does duplicate photo detection catch resized or cropped images?**  
 - Besides SHA-256 (`photoHash`), `passportService.js` computes a 64-bit perceptual **dHash (`photoPHash`)** using `sharp` (`9×8` greyscale pixel differences) and flags any existing passport with Hamming distance `<= 10` for Admin side-by-side review.
 
-**Q4: How do you ensure a buyer can never tamper with product prices at checkout?**  
+**Q4: How do you ensure a customer can never tamper with product prices at checkout?**  
 - `orderController.js` ignores client-supplied prices and fetches live `product.price.total` from MongoDB for every item. If the live price differs from `expectedPrice`, it returns HTTP `409` so the customer sees and confirms the updated total.
 
 **Q5: Why is `MediaRecorder` audio sometimes `0:00` and how did you fix it?**  

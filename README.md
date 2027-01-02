@@ -1,6 +1,6 @@
 # MyCraft: Craft Marketplace for Indian Artisans
 
-A college-level MERN project. A website where Indian artisans sell handmade crafts, where every product tells the story of its maker, and where AI does the boring digital work (photo cleanup, descriptions, translation, price suggestion). Buyers can verify that a craft is original.
+A college-level MERN project. A website where Indian artisans sell handmade crafts, where every product tells the story of its maker, and where AI does the boring digital work (photo cleanup, descriptions, translation, price suggestion). Customers can verify that a craft is original.
 
 > Keep it simple. No Docker, no heavy infrastructure. Build the basic version first, then improve the design and features step by step.
 
@@ -8,7 +8,7 @@ A college-level MERN project. A website where Indian artisans sell handmade craf
 
 ## 1. The Idea in One Paragraph
 
-Artisans in India make beautiful crafts but struggle with photos, English descriptions, pricing and online selling. MyCraft lets an artisan upload a rough phone photo and a short voice note or text. AI cleans the photo, writes the product story in local and international languages, and suggests a fair price. Buyers browse by craft, region or occasion, read the maker's story, verify authenticity through a QR code, and place single or bulk orders.
+Artisans in India make beautiful crafts but struggle with photos, English descriptions, pricing and online selling. MyCraft lets an artisan upload a rough phone photo and a short voice note or text. AI cleans the photo, writes the product story in local and international languages, and suggests a fair price. Customers browse by craft, region or occasion, read the maker's story, verify authenticity through a QR code, and place single or bulk orders.
 
 ## 2. Tech Stack (MERN only)
 
@@ -29,7 +29,7 @@ No Docker, no Redis, no queues. Anything extra is optional.
 
 | Role    | What they can do                                                                    |
 | ------- | ----------------------------------------------------------------------------------- |
-| Buyer   | Browse, search, view stories, verify a craft, add to cart, order, send bulk inquiry |
+| Customer | Browse, search, view stories, verify a craft, add to cart, order, send bulk inquiry |
 | Artisan | Register, use the AI Studio to add products, see orders                             |
 | Admin   | Approve artisans and products, view bulk inquiries, see flagged duplicates          |
 
@@ -70,7 +70,7 @@ Artisan reviews the draft, edits text, sets the final price
 Product status: draft -> pending admin approval -> live
 ```
 
-### 5.2 Buyer workflow
+### 5.2 Customer workflow
 
 ```
 Home -> Browse by craft/region/category -> Product page
@@ -81,7 +81,7 @@ Home -> Browse by craft/region/category -> Product page
 ### 5.3 Verify authenticity workflow
 
 ```
-Buyer scans QR on the product or types the code on /verify
+Customer scans QR on the product or types the code on /verify
      -> Backend looks up the passport
      -> Shows: raw vs AI photo, creation date, artisan, location, GI tag, edition number, hash
 ```
@@ -89,9 +89,9 @@ Buyer scans QR on the product or types the code on /verify
 ### 5.4 Bulk order workflow
 
 ```
-Corporate buyer opens Bulk Portal -> picks product(s) + quantity
+Corporate customer opens Bulk Portal -> picks product(s) + quantity
      -> System estimates lead time (quantity / artisan daily capacity) and price
-     -> Buyer may request a paid sample
+     -> Customer may request a paid sample
      -> Inquiry saved -> Admin reviews, sends quote -> status: quoted -> accepted -> in production -> shipped
 ```
 
@@ -128,7 +128,7 @@ products     { artisanId, title, story{en,hi,...}, category, craft, state, isGI,
                material, packaging, platformFee }, status, passportCode, createdAt }
 passports    { code, productId, artisanId, photoHash, contentHash, editionNo,
                duplicateFlag, createdAt }
-orders       { buyerId, items[{productId, qty, price}], address, status, paymentStatus, createdAt }
+orders       { customerId, items[{productId, qty, price}], address, status, paymentStatus, createdAt }
 bulkInquiries{ company, email, productId, artisanId, quantity, targetDate,
                sampleRequested, estimatedDays, quote, status }
 ```
