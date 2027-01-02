@@ -1,12 +1,100 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
+import {
+  LayoutDashboard,
+  Clock,
+  UserCheck,
+  Flag,
+  Boxes,
+  Package,
+  History,
+  LogOut,
+} from 'lucide-react';
 import api from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import InteractiveHoverButton from '../components/ui/interactive-hover-button';
 import { SpotlightCard } from '../components/ui/spotlight-card';
 import { LumaSpin } from '../components/ui/luma-spin';
+import {
+  Sidebar,
+  SidebarBody,
+  SidebarItem,
+  useSidebar,
+} from '../components/ui/sidebar';
+
+const ADMIN_NAV_ITEMS = [
+  { id: 'overview', label: 'Overview', Icon: LayoutDashboard },
+  { id: 'pending-products', label: 'Pending Products', Icon: Clock },
+  { id: 'pending-artisans', label: 'Pending Artisans', Icon: UserCheck },
+  { id: 'flags', label: 'Duplicate Flags', Icon: Flag },
+  { id: 'bulk', label: 'Bulk Inquiries', Icon: Boxes },
+  { id: 'all-products', label: 'All Products', Icon: Package },
+  { id: 'price-history', label: 'Price History', Icon: History },
+];
+
+function AdminSidebarInner({ user, activeSection, onSelectSection, onLogout, counts }) {
+  const { open } = useSidebar();
+  const displayName = user?.name || 'Admin';
+
+  return (
+    <SidebarBody title="Admin Dashboard" className="justify-between gap-6">
+      <div className="space-y-4">
+        {/* Identity Header */}
+        <div
+          className={`flex items-center gap-3 pb-3 border-b border-sand ${
+            open ? 'px-1.5' : 'md:justify-center'
+          }`}
+        >
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-sand bg-indigo/15 font-serif text-base font-bold text-indigo">
+            {displayName.charAt(0).toUpperCase()}
+          </div>
+          <div className={`min-w-0 ${open ? 'block' : 'md:hidden'}`}>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-indigo truncate">
+              Admin
+            </p>
+            <p className="font-serif text-sm font-bold text-ink truncate">
+              {displayName}
+            </p>
+          </div>
+        </div>
+
+        {/* Navigation Items */}
+        <div className="flex flex-col gap-1.5">
+          {ADMIN_NAV_ITEMS.map(({ id, label, Icon }) => {
+            const count = counts[id];
+            const itemLabel =
+              typeof count === 'number' && open ? `${label} (${count})` : label;
+            return (
+              <SidebarItem
+                key={id}
+                label={itemLabel}
+                icon={<Icon className="h-5 w-5" />}
+                active={activeSection === id}
+                onClick={() => onSelectSection(id)}
+              />
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Footer Logout */}
+      <div className="border-t border-sand pt-3">
+        <SidebarItem
+          label="Logout"
+          icon={<LogOut className="h-5 w-5" />}
+          onClick={onLogout}
+          danger
+        />
+      </div>
+    </SidebarBody>
+  );
+}
 
 function Admin() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [activeSection, setActiveSection] = useState('overview');
   const [pendingArtisans, setPendingArtisans] = useState([]);
   const [pendingProducts, setPendingProducts] = useState([]);
   const [allProducts, setAllProducts] = useState([]);
@@ -16,6 +104,11 @@ function Admin() {
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/auth/artisan/login', { replace: true });
+  };
 
   const loadAll = async () => {
     setLoading(true);
@@ -79,84 +172,115 @@ function Admin() {
     }
   };
 
+  const sectionCounts = {
+    'pending-products': pendingProducts.length,
+    'pending-artisans': pendingArtisans.length,
+    flags: flags.length,
+    bulk: inquiries.length,
+    'all-products': allProducts.length,
+    'price-history': priceChanges.length,
+  };
+
+  const showSection = (id) => activeSection === 'overview' || activeSection === id;
+
   return (
-    <div className="relative min-h-[calc(100vh-4rem)] bg-cream overflow-hidden">
+    <div className="relative min-h-[calc(100vh-4rem)] bg-cream overflow-x-clip">
       <img
         src="/images/bg-dashboard-mandala.jpg"
         alt=""
         aria-hidden="true"
         className="pointer-events-none select-none fixed inset-0 w-full h-full object-cover opacity-[0.35] mix-blend-multiply z-0"
       />
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <span className="text-xs font-semibold uppercase tracking-widest text-indigo">
-            Admin Dashboard
-          </span>
-          <h1 className="font-serif text-3xl font-bold text-ink mt-1">
-            Welcome, {user?.name}
-          </h1>
-          <p className="text-sm text-muted mt-1">
-            Review artisan registrations, approve AI Studio products, check
-            duplicate photo flags, and manage bulk inquiries.
-          </p>
-        </div>
-        <InteractiveHoverButton
-          type="button"
-          size="sm"
-          onClick={loadAll}
-          text="Refresh"
-        />
-      </div>
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-6 lg:py-8 flex flex-col md:flex-row gap-6">
+        <Sidebar>
+          <AdminSidebarInner
+            user={user}
+            activeSection={activeSection}
+            onSelectSection={setActiveSection}
+            onLogout={handleLogout}
+            counts={sectionCounts}
+          />
+        </Sidebar>
 
-      {/* Summary Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <SpotlightCard color="rgba(192, 86, 33, 0.14)" size={260} className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition">
-          <p className="text-xs text-muted">Pending Products</p>
-          <p className="font-serif text-3xl font-bold text-terracotta mt-1">
-            {pendingProducts.length}
-          </p>
-        </SpotlightCard>
-        <SpotlightCard color="rgba(192, 86, 33, 0.14)" size={260} className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition">
-          <p className="text-xs text-muted">Pending Artisans</p>
-          <p className="font-serif text-3xl font-bold text-indigo mt-1">
-            {pendingArtisans.length}
-          </p>
-        </SpotlightCard>
-        <SpotlightCard color="rgba(192, 86, 33, 0.14)" size={260} className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition">
-          <p className="text-xs text-muted">Duplicate Photo Flags</p>
-          <p className="font-serif text-3xl font-bold text-red-600 mt-1">
-            {flags.length}
-          </p>
-        </SpotlightCard>
-        <SpotlightCard color="rgba(192, 86, 33, 0.14)" size={260} className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition">
-          <p className="text-xs text-muted">Bulk Inquiries</p>
-          <p className="font-serif text-3xl font-bold text-forest mt-1">
-            {inquiries.length}
-          </p>
-        </SpotlightCard>
-      </div>
+        <main className="flex-1 min-w-0 space-y-6">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <span className="text-xs font-semibold uppercase tracking-widest text-indigo">
+                Admin Dashboard
+              </span>
+              <h1 className="font-serif text-3xl font-bold text-ink mt-1">
+                Welcome, {user?.name}
+              </h1>
+              <p className="text-sm text-muted mt-1">
+                Review artisan registrations, approve AI Studio products, check
+                duplicate photo flags, and manage bulk inquiries.
+              </p>
+            </div>
+            <InteractiveHoverButton
+              type="button"
+              size="sm"
+              onClick={loadAll}
+              text="Refresh"
+            />
+          </div>
 
-      {message && (
-        <div className="p-3.5 rounded-xl bg-forest/10 border border-forest/20 text-sm text-forest font-medium">
-          {message}
-        </div>
-      )}
-      {error && (
-        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
-          {error}
-        </div>
-      )}
+          {/* Summary Cards */}
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <SpotlightCard color="rgba(192, 86, 33, 0.14)" size={260} className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition">
+              <p className="text-xs text-muted">Pending Products</p>
+              <p className="font-serif text-3xl font-bold text-terracotta mt-1">
+                {pendingProducts.length}
+              </p>
+            </SpotlightCard>
+            <SpotlightCard color="rgba(192, 86, 33, 0.14)" size={260} className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition">
+              <p className="text-xs text-muted">Pending Artisans</p>
+              <p className="font-serif text-3xl font-bold text-indigo mt-1">
+                {pendingArtisans.length}
+              </p>
+            </SpotlightCard>
+            <SpotlightCard color="rgba(192, 86, 33, 0.14)" size={260} className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition">
+              <p className="text-xs text-muted">Duplicate Photo Flags</p>
+              <p className="font-serif text-3xl font-bold text-red-600 mt-1">
+                {flags.length}
+              </p>
+            </SpotlightCard>
+            <SpotlightCard color="rgba(192, 86, 33, 0.14)" size={260} className="bg-white border-sand p-5 shadow-sm hover:shadow-md transition">
+              <p className="text-xs text-muted">Bulk Inquiries</p>
+              <p className="font-serif text-3xl font-bold text-forest mt-1">
+                {inquiries.length}
+              </p>
+            </SpotlightCard>
+          </div>
 
-      {loading ? (
-        <div className="py-16 flex flex-col items-center justify-center gap-4 text-sm text-muted">
-          <LumaSpin label="Loading dashboard" />
-          <span>Loading dashboard...</span>
-        </div>
-      ) : (
-        <div className="space-y-8">
-          {/* 1. Pending Products */}
-          <section className="bg-white border border-sand rounded-3xl p-6 space-y-4">
+          {message && (
+            <div className="p-3.5 rounded-xl bg-forest/10 border border-forest/20 text-sm text-forest font-medium">
+              {message}
+            </div>
+          )}
+          {error && (
+            <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+              {error}
+            </div>
+          )}
+
+          {loading ? (
+            <div className="py-16 flex flex-col items-center justify-center gap-4 text-sm text-muted">
+              <LumaSpin label="Loading dashboard" />
+              <span>Loading dashboard...</span>
+            </div>
+          ) : (
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeSection}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-8"
+              >
+                {/* 1. Pending Products */}
+                {showSection('pending-products') && (
+                <section className="bg-white border border-sand rounded-3xl p-6 space-y-4">
             <h2 className="font-serif text-xl font-bold text-ink">
               Pending Products ({pendingProducts.length})
             </h2>
@@ -211,8 +335,10 @@ function Admin() {
               </div>
             )}
           </section>
+          )}
 
           {/* 2. Pending Artisans */}
+          {showSection('pending-artisans') && (
           <section className="bg-white border border-sand rounded-3xl p-6 space-y-4">
             <h2 className="font-serif text-xl font-bold text-ink">
               Pending Artisans ({pendingArtisans.length})
@@ -246,8 +372,10 @@ function Admin() {
               </div>
             )}
           </section>
+          )}
 
           {/* 3. Flagged Duplicate Photos */}
+          {showSection('flags') && (
           <section className="bg-white border border-sand rounded-3xl p-6 space-y-4">
             <h2 className="font-serif text-xl font-bold text-ink">
               Flagged Duplicate Photos ({flags.length})
@@ -325,8 +453,10 @@ function Admin() {
               </div>
             )}
           </section>
+          )}
 
           {/* 4. Bulk Inquiries */}
+          {showSection('bulk') && (
           <section className="bg-white border border-sand rounded-3xl p-6 space-y-4">
             <h2 className="font-serif text-xl font-bold text-ink">
               Bulk Inquiries ({inquiries.length})
@@ -367,8 +497,10 @@ function Admin() {
               </div>
             )}
           </section>
+          )}
 
           {/* 5. All Added Products (Manage / Delete) */}
+          {showSection('all-products') && (
           <section className="bg-white border border-sand rounded-3xl p-6 space-y-4">
             <h2 className="font-serif text-xl font-bold text-ink">
               All Products ({allProducts.length})
@@ -416,8 +548,10 @@ function Admin() {
               </div>
             )}
           </section>
+          )}
 
           {/* 6. Recent Price Changes (Read-only) */}
+          {showSection('price-history') && (
           <section className="bg-white border border-sand rounded-3xl p-6 space-y-4">
             <h2 className="font-serif text-xl font-bold text-ink">
               Recent Price Changes ({priceChanges.length})
@@ -463,8 +597,11 @@ function Admin() {
               </div>
             )}
           </section>
-        </div>
-      )}
+          )}
+              </motion.div>
+            </AnimatePresence>
+          )}
+        </main>
       </div>
     </div>
   );
